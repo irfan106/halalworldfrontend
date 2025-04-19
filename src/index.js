@@ -5,8 +5,9 @@ import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { ApolloClient, InMemoryCache, ApolloProvider } from "@apollo/client";
 
+// Update the uri to point to the local backend
 const client = new ApolloClient({
-  uri: "https://halalworldbackend.onrender.com/api-graph",
+  uri: "http://localhost:5000/api-graph", // Use localhost instead of the production URL
   cache: new InMemoryCache(),
 });
 

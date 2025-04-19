@@ -1,0 +1,113 @@
+import React, { useEffect, useState } from "react";
+import { useQuery } from "@apollo/client";
+import { useParams } from "react-router-dom";
+import RestaurantHeader from "./RestaurantHeader";
+import RestaurantList from "./RestaurantList";
+import PrefectureFilter from "./PrefectureFilter";
+import {
+  Grid,
+  Container,
+  Box,
+  CircularProgress,
+  Typography,
+} from "@mui/material";
+import { GET_RESTAURANTS, GET_PREFECTURES } from "./restaurantQueries";
+
+const RestaurantLayout = () => {
+  const { countryId } = useParams();
+  const [offset, setOffset] = useState(0);
+  const [selectedPrefectures, setSelectedPrefectures] = useState([]);
+  const limit = 15;
+  useEffect(() => {
+    setSelectedPrefectures([]);
+    setOffset(0);
+  }, [countryId]);
+
+  const {
+    loading: loadingRestaurants,
+    error: errorRestaurants,
+    data: dataRestaurants,
+  } = useQuery(GET_RESTAURANTS, {
+    variables: {
+      country: countryId,
+      prefectures: selectedPrefectures,
+      limit,
+      offset,
+    },
+  });
+
+  const {
+    loading: loadingPrefectures,
+    error: errorPrefectures,
+    data: dataPrefectures,
+  } = useQuery(GET_PREFECTURES, { variables: { country: countryId } });
+
+  const handleNextPage = () => setOffset(offset + limit);
+  const handlePrevPage = () => setOffset(Math.max(offset - limit, 0));
+
+  const handlePrefectureToggle = (prefecture) => {
+    setSelectedPrefectures((prev) =>
+      prev.includes(prefecture)
+        ? prev.filter((item) => item !== prefecture)
+        : [...prev, prefecture]
+    );
+    setOffset(0);
+  };
+
+  const isLoading = loadingRestaurants || loadingPrefectures;
+  const error = errorRestaurants || errorPrefectures;
+
+  return (
+    <>
+      <RestaurantHeader />
+      <Container style={{ marginTop: "3%" }}>
+        {isLoading ? (
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              minHeight: "50vh",
+            }}
+          >
+            <CircularProgress />
+          </Box>
+        ) : error ? (
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              minHeight: "50vh",
+              color: "error.main",
+            }}
+          >
+            <Typography variant="h6">Error: {error.message}</Typography>
+          </Box>
+        ) : (
+          <Grid container spacing={4}>
+            <Grid item xs={3}>
+              <PrefectureFilter
+                prefectures={dataPrefectures?.getPrefectures || []}
+                selectedPrefectures={selectedPrefectures}
+                onToggle={handlePrefectureToggle}
+              />
+            </Grid>
+            <Grid item xs={9}>
+              <RestaurantList
+                restaurants={dataRestaurants?.restaurants || []}
+                countryId={countryId}
+                hasMore={dataRestaurants?.restaurants?.length === limit}
+                onNextPage={handleNextPage}
+                onPrevPage={handlePrevPage}
+                offset={offset}
+              />
+            </Grid>
+          </Grid>
+        )}
+      </Container>
+    </>
+  );
+};
+
+export default RestaurantLayout;

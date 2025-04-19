@@ -1,29 +1,30 @@
-import React from 'react';
-import Header from '../helpers/Header';
-import RestaurantSection from './RestaurantSection';
-import MosqueSection from './MosqueSection';
-import ENumberCheckSection from './ENumberCheckSection';
+import React from "react";
+import Header from "../helpers/Header";
+import RestaurantSection from "./RestaurantSection";
+import MosqueSection from "./MosqueSection";
+import ENumberCheckSection from "./ENumberCheckSection";
+import { Stack } from "@mui/material";
 
 const Home = () => {
   return (
-    <>
-      <section>
+    <Stack gap={10}>
+      <Stack>
         <Header
           heading="Discover Halal World"
           subHeading="Your Gateway To Halal Dining And Prayer And Much More"
           subSubHeading="Find Halal Restaurants and Mosques Worldwide"
         />
-      </section>
-      <section style={{marginTop:'3%', marginBottom:'5%'}}>
+      </Stack>
+      <Stack>
         <RestaurantSection />
-      </section>
-      <section style={{marginTop:'3%', marginBottom:'5%'}}>
+      </Stack>
+      <Stack>
         <MosqueSection />
-      </section>
-      <section style={{marginTop:'3%', marginBottom:'5%'}}>
+      </Stack>
+      <Stack>
         <ENumberCheckSection />
-      </section>
-    </>
+      </Stack>
+    </Stack>
   );
 };
 

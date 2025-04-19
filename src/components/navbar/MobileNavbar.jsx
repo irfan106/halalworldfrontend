@@ -1,10 +1,21 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { AppBar, Toolbar, Typography, IconButton, Drawer, List, ListItem, ListItemText } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
-import ExpandLess from '@mui/icons-material/ExpandLess';
-import ExpandMore from '@mui/icons-material/ExpandMore';
-import Collapse from '@mui/material/Collapse';
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  IconButton,
+  Drawer,
+  List,
+  ListItem,
+  ListItemText,
+  Stack,
+} from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import ExpandLess from "@mui/icons-material/ExpandLess";
+import ExpandMore from "@mui/icons-material/ExpandMore";
+import Collapse from "@mui/material/Collapse";
+import SiteLogo from "../../assets/Logo-5.png";
 
 const MobileNavbar = () => {
   const [isDrawerOpen, setDrawerOpen] = useState(false);
@@ -30,38 +41,59 @@ const MobileNavbar = () => {
   };
 
   const navLinks = [
-    { to: '/', text: 'Home' },
-    { to: '/', text: 'Restaurants', toggle: toggleRestaurants, open: openRestaurants, subLinks: [
-      { to: '/restaurants/cand', text: 'Canada' },
-      { to: '/restaurants/jp', text: 'Japan' },
-      { to: '/restaurants/sk', text: 'South Korea' },
-    ] },
-    { to: '/', text: 'Mosques', toggle: toggleMosques, open: openMosques, subLinks: [
-      { to: '/mosques/cand', text: 'Canada' },
-      { to: '/mosques/jp', text: 'Japan' },
-      { to: '/mosques/sk', text: 'South Korea' },
-    ] },
-    { to: '/numbers', text: 'Numbers' },
-    { to: '/about', text: 'About' },
-    { to: '/contact', text: 'Contact Us' },
+    { to: "/", text: "HOME" },
+    {
+      to: "/",
+      text: "RESTAURANTS",
+      toggle: toggleRestaurants,
+      open: openRestaurants,
+      subLinks: [
+        { to: "/restaurants/jp", text: "JAPAN" },
+        { to: "/restaurants/sk", text: "SOUTH KOREA" },
+        { to: "/restaurants/cand", text: "CANADA" },
+      ],
+    },
+    {
+      to: "/",
+      text: "MOSQUES",
+      toggle: toggleMosques,
+      open: openMosques,
+      subLinks: [
+        { to: "/mosques/jp", text: "JAPAN" },
+        { to: "/mosques/sk", text: "SOUTH KOREA" },
+        { to: "/mosques/cand", text: "CANADA" },
+      ],
+    },
+    { to: "/numbers", text: "E-NUMBER CHECK" },
+    { to: "/about", text: "ABOUT US" },
+    { to: "/contact", text: "CONTACT US" },
   ];
 
   return (
     <div>
-      <AppBar position="static" style={{ backgroundColor: '#141414', zIndex: 2 }}>
+      <AppBar position="static" style={{ backgroundColor: "#fff", zIndex: 2 }}>
         <Toolbar>
           <IconButton
             size="large"
             edge="start"
-            color="inherit"
+            color="#000"
             aria-label="menu"
             sx={{ mr: 2, zIndex: 2 }}
             onClick={toggleDrawer}
           >
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1, zIndex: 2 }}>
-            Company Name
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+            <Link to="/">
+              <img
+                src={SiteLogo}
+                alt="Halal World"
+                style={{
+                  height: "70px",
+                  marginRight: "20px",
+                }}
+              />
+            </Link>
           </Typography>
         </Toolbar>
       </AppBar>
@@ -72,26 +104,55 @@ const MobileNavbar = () => {
         onClose={handleClose}
         BackdropProps={{ invisible: true }}
         sx={{
-          '& .MuiDrawer-paper': {
-            height: 'auto',
-            width: '100%',
-            maxWidth: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            marginTop: '50px',
-            zIndex: 2,
+          "& .MuiDrawer-paper": {
+            height: "auto",
+            width: "100%",
+            maxWidth: "100%",
+            display: "flex",
+            flexDirection: "column",
+            textAlign: "center",
+            marginTop: "4.8rem",
           },
         }}
       >
-        <List style={{ backgroundColor: '#161616', color: '#ffffff', width: '100%' }}>
+        <List
+          sx={{
+            backgroundColor: "#fff",
+            color: "#000",
+            width: "100%",
+            "& .MuiListItem-root": {
+              justifyContent: "center",
+              paddingLeft: "16px",
+              paddingRight: "16px",
+            },
+            "& .MuiListItemText-root": {
+              textAlign: "center",
+              margin: 0,
+            },
+          }}
+        >
           {navLinks.map((link) => (
             <React.Fragment key={link.text}>
               {link.subLinks ? (
                 <React.Fragment>
-                  <ListItem button onClick={link.toggle} sx={{ textAlign: 'center' }}>
+                  <ListItem
+                    button
+                    onClick={link.toggle}
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                    }}
+                  >
                     <ListItemText primary={link.text} />
-                    {link.open ? <ExpandLess /> : <ExpandMore />}
+                    {link.open ? (
+                      <ExpandLess
+                        sx={{ position: "absolute", right: "16px" }}
+                      />
+                    ) : (
+                      <ExpandMore
+                        sx={{ position: "absolute", right: "16px" }}
+                      />
+                    )}
                   </ListItem>
                   <Collapse in={link.open} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding>
@@ -102,7 +163,6 @@ const MobileNavbar = () => {
                           component={Link}
                           to={subLink.to}
                           onClick={handleClose}
-                          sx={{ justifyContent: 'center', textAlign: 'center' }}
                         >
                           <ListItemText primary={subLink.text} />
                         </ListItem>
@@ -116,7 +176,6 @@ const MobileNavbar = () => {
                   onClick={handleClose}
                   component={Link}
                   to={link.to}
-                  sx={{ textAlign: 'center' }}
                 >
                   <ListItemText primary={link.text} />
                 </ListItem>
