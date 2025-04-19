@@ -1,9 +1,9 @@
 import React from "react";
-import Header from "../helpers/Header";
 import RestaurantSection from "./RestaurantSection";
 import MosqueSection from "./MosqueSection";
 import ENumberCheckSection from "./ENumberCheckSection";
 import { Stack } from "@mui/material";
+import Header from "../common-component/Header";
 
 const Home = () => {
   return (

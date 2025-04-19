@@ -1,4 +1,4 @@
-import { Stack, CircularProgress, Box } from "@mui/material";
+import { Stack, CircularProgress, Box, Typography } from "@mui/material";
 import React, { useState } from "react";
 import Enumber from "./Enumber";
 import EnumberHeader from "./EnumberHeader";
@@ -48,7 +48,19 @@ const EnumberLayout = () => {
       </Box>
     );
   } else if (error) {
-    content = <p>Error: {error.message}</p>;
+    content = (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "50vh",
+          color: "error.main",
+        }}
+      >
+        <Typography variant="h6">Error: {error.message}</Typography>
+      </Box>
+    );
   } else {
     content = <Enumber filteredEnumbers={filteredEnumbers} />;
   }

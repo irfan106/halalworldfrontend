@@ -1,23 +1,29 @@
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useParams } from "react-router-dom";
-import RestaurantHeader from "./RestaurantHeader";
 import RestaurantList from "./RestaurantList";
-import PrefectureFilter from "./PrefectureFilter";
 import {
   Grid,
   Container,
   Box,
   CircularProgress,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { GET_RESTAURANTS, GET_PREFECTURES } from "./restaurantQueries";
+import GeneralHeader from "../common-component/GeneralHeader";
+import PrefectureFilter from "../common-component/PrefectureFilter";
 
 const RestaurantLayout = () => {
   const { countryId } = useParams();
   const [offset, setOffset] = useState(0);
   const [selectedPrefectures, setSelectedPrefectures] = useState([]);
   const limit = 15;
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md")); // detects mobile view
+
   useEffect(() => {
     setSelectedPrefectures([]);
     setOffset(0);
@@ -59,7 +65,10 @@ const RestaurantLayout = () => {
 
   return (
     <>
-      <RestaurantHeader />
+      <GeneralHeader
+        heading="Explore Restaurants"
+        subheading="Find delicious restaurants in your area"
+      />
       <Container style={{ marginTop: "3%" }}>
         {isLoading ? (
           <Box
@@ -86,14 +95,25 @@ const RestaurantLayout = () => {
           </Box>
         ) : (
           <Grid container spacing={4}>
-            <Grid item xs={3}>
-              <PrefectureFilter
-                prefectures={dataPrefectures?.getPrefectures || []}
-                selectedPrefectures={selectedPrefectures}
-                onToggle={handlePrefectureToggle}
-              />
-            </Grid>
-            <Grid item xs={9}>
+            {isMobile && (
+              <Grid item xs={12}>
+                <PrefectureFilter
+                  prefectures={dataPrefectures?.getRestaurantPrefectures || []}
+                  selectedPrefectures={selectedPrefectures}
+                  onToggle={handlePrefectureToggle}
+                />
+              </Grid>
+            )}
+            {!isMobile && (
+              <Grid item md={3}>
+                <PrefectureFilter
+                  prefectures={dataPrefectures?.getRestaurantPrefectures || []}
+                  selectedPrefectures={selectedPrefectures}
+                  onToggle={handlePrefectureToggle}
+                />
+              </Grid>
+            )}
+            <Grid item xs={12} lg={8} md={isMobile ? 12 : 9}>
               <RestaurantList
                 restaurants={dataRestaurants?.restaurants || []}
                 countryId={countryId}

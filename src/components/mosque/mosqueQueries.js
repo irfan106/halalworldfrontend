@@ -25,6 +25,6 @@ export const GET_MOSQUES = gql`
 
 export const GET_PREFECTURES = gql`
   query GetPrefectures($country: String!) {
-    getMosquePrefectures(country: $country)
+    getMosquesPrefectures(country: $country)
   }
 `;

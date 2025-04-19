@@ -1,20 +1,34 @@
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { useParams } from "react-router-dom";
-import MosqueHeader from "./MosqueHeader";
 import MosqueList from "./MosqueList";
-import { Container, Box, CircularProgress, Typography } from "@mui/material";
+import {
+  Container,
+  Box,
+  CircularProgress,
+  Typography,
+  Grid,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 import { GET_MOSQUES, GET_PREFECTURES } from "./mosqueQueries";
+import GeneralHeader from "../common-component/GeneralHeader";
+import PrefectureFilter from "../common-component/PrefectureFilter";
 
 const MosqueLayout = () => {
   const { countryId } = useParams();
   const [offset, setOffset] = useState(0);
   const [selectedPrefectures, setSelectedPrefectures] = useState([]);
   const limit = 15;
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+
   useEffect(() => {
     setSelectedPrefectures([]);
     setOffset(0);
   }, [countryId]);
+
   const {
     loading: loadingMosques,
     error: errorMosques,
@@ -53,39 +67,65 @@ const MosqueLayout = () => {
 
   return (
     <>
-      <MosqueHeader />
-      <Container sx={{ mt: 4 }}>
+      <GeneralHeader
+        heading="Explore Mosques"
+        subheading="Find mosques in your area"
+      />
+      <Container style={{ marginTop: "3%" }}>
         {isLoading ? (
           <Box
             sx={{
               display: "flex",
               justifyContent: "center",
-              minHeight: "50vh",
               alignItems: "center",
+              minHeight: "50vh",
             }}
           >
             <CircularProgress />
           </Box>
         ) : error ? (
-          <Typography color="error" sx={{ textAlign: "center", mt: 4 }}>
-            Error: {error.message}
-          </Typography>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              minHeight: "50vh",
+              color: "error.main",
+            }}
+          >
+            <Typography variant="h6">Error: {error.message}</Typography>
+          </Box>
         ) : (
-          <MosqueList
-            mosques={dataMosques?.mosques || []}
-            prefectures={[
-              ...new Set(
-                dataPrefectures?.allMosques?.map((m) => m.prefecture) || []
-              ),
-            ]}
-            countryId={countryId}
-            selectedPrefectures={selectedPrefectures}
-            onPrefectureToggle={handlePrefectureToggle}
-            onNextPage={handleNextPage}
-            onPrevPage={handlePrevPage}
-            hasMore={dataMosques?.mosques?.length === limit}
-            offset={offset}
-          />
+          <Grid container spacing={4}>
+            {isMobile && (
+              <Grid item xs={12}>
+                <PrefectureFilter
+                  prefectures={dataPrefectures?.getMosquesPrefectures || []}
+                  selectedPrefectures={selectedPrefectures}
+                  onToggle={handlePrefectureToggle}
+                />
+              </Grid>
+            )}
+            {!isMobile && (
+              <Grid item md={3}>
+                <PrefectureFilter
+                  prefectures={dataPrefectures?.getMosquesPrefectures || []}
+                  selectedPrefectures={selectedPrefectures}
+                  onToggle={handlePrefectureToggle}
+                />
+              </Grid>
+            )}
+            <Grid item xs={12} lg={8} md={isMobile ? 12 : 9}>
+              <MosqueList
+                mosques={dataMosques?.mosques || []}
+                countryId={countryId}
+                onNextPage={handleNextPage}
+                onPrevPage={handlePrevPage}
+                hasMore={dataMosques?.mosques?.length === limit}
+                offset={offset}
+              />
+            </Grid>
+          </Grid>
         )}
       </Container>
     </>
