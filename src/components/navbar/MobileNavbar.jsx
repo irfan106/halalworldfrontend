@@ -9,7 +9,6 @@ import {
   List,
   ListItem,
   ListItemText,
-  Stack,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import ExpandLess from "@mui/icons-material/ExpandLess";

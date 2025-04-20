@@ -7,13 +7,13 @@ import {
   Container,
   Box,
   CircularProgress,
-  Typography,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
 import { GET_RESTAURANTS, GET_PREFECTURES } from "./restaurantQueries";
 import GeneralHeader from "../common-component/GeneralHeader";
 import PrefectureFilter from "../common-component/PrefectureFilter";
+import ErrorPage from "../common-component/ErrorPage";
 
 const RestaurantLayout = () => {
   const { countryId } = useParams();
@@ -22,7 +22,7 @@ const RestaurantLayout = () => {
   const limit = 15;
 
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md")); // detects mobile view
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   useEffect(() => {
     setSelectedPrefectures([]);
@@ -82,17 +82,7 @@ const RestaurantLayout = () => {
             <CircularProgress />
           </Box>
         ) : error ? (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              minHeight: "50vh",
-              color: "error.main",
-            }}
-          >
-            <Typography variant="h6">Error: {error.message}</Typography>
-          </Box>
+          <ErrorPage error={error} />
         ) : (
           <Grid container spacing={4}>
             {isMobile && (

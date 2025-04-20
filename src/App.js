@@ -3,11 +3,11 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Home from "./components/home/Home";
 import Navbar from "./components/navbar/Navbar";
 import About from "./components/about/About";
-import Contact from "./components/contact/Contact";
 import Footer from "./components/footer/Footer";
 import EnumberLayout from "./components/eNumber/EnumberLayout";
 import RestaurantLayout from "./components/restaurant/RestaurantLayout";
 import MosqueLayout from "./components/mosque/MosqueLayout";
+import { Contact } from "./components/contact";
 
 const App = () => {
   return (

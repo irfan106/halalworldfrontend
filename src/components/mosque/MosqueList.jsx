@@ -34,19 +34,20 @@ const MosqueList = ({
             container
             spacing={3}
             sx={{
+              justifyContent: { xs: "center", sm: "flex-start" },
               "& > .MuiGrid-item": {
                 display: "flex",
-                flexDirection: "column",
+                justifyContent: "center",
               },
             }}
           >
             {mosques?.map((mosque) => (
-              <Grid item xs={12} sm={8} md={4} lg={4} key={mosque._id}>
+              <Grid item xs={12} sm={6} md={6} lg={4} key={mosque._id}>
                 <MosqueCard mosque={mosque} countryId={countryId} />
               </Grid>
             ))}
           </Grid>
-          <Box sx={{ mt: 4, mb: 2 }}>
+          <Box sx={{ mt: 4, mb: 2, display: "flex", justifyContent: "center" }}>
             <PaginationControls
               onPrev={onPrevPage}
               onNext={onNextPage}

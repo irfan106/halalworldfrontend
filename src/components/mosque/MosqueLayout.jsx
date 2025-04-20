@@ -6,7 +6,6 @@ import {
   Container,
   Box,
   CircularProgress,
-  Typography,
   Grid,
   useMediaQuery,
   useTheme,
@@ -14,6 +13,7 @@ import {
 import { GET_MOSQUES, GET_PREFECTURES } from "./mosqueQueries";
 import GeneralHeader from "../common-component/GeneralHeader";
 import PrefectureFilter from "../common-component/PrefectureFilter";
+import ErrorPage from "../common-component/ErrorPage";
 
 const MosqueLayout = () => {
   const { countryId } = useParams();
@@ -84,17 +84,7 @@ const MosqueLayout = () => {
             <CircularProgress />
           </Box>
         ) : error ? (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              minHeight: "50vh",
-              color: "error.main",
-            }}
-          >
-            <Typography variant="h6">Error: {error.message}</Typography>
-          </Box>
+          <ErrorPage error={error} />
         ) : (
           <Grid container spacing={4}>
             {isMobile && (

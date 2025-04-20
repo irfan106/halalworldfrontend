@@ -1,8 +1,9 @@
-import { Stack, CircularProgress, Box, Typography } from "@mui/material";
+import { Stack, CircularProgress, Box } from "@mui/material";
 import React, { useState } from "react";
 import Enumber from "./Enumber";
 import EnumberHeader from "./EnumberHeader";
 import { useQuery, gql } from "@apollo/client";
+import ErrorPage from "../common-component/ErrorPage";
 
 const GET_ENUMBERS = gql`
   query GetENumbers {
@@ -48,19 +49,7 @@ const EnumberLayout = () => {
       </Box>
     );
   } else if (error) {
-    content = (
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          minHeight: "50vh",
-          color: "error.main",
-        }}
-      >
-        <Typography variant="h6">Error: {error.message}</Typography>
-      </Box>
-    );
+    content = <ErrorPage error={error} />;
   } else {
     content = <Enumber filteredEnumbers={filteredEnumbers} />;
   }
