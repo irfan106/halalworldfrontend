@@ -99,24 +99,19 @@ export const Contact = () => {
           formData.message || generalMessage || "No message provided",
         entries_data: entriesString,
         current_year: now.getFullYear().toString(),
-        organization: "Your Organization Name",
+        organization: "Halal World",
 
         has_entries: entries.length > 0 ? "yes" : "no",
         first_entry_type: entries[0]?.errorType || "None",
         first_entry_location: entries[0]?.location || "None",
       };
 
-      console.log("Final EmailJS Payload:", {
-        ...templateParams,
-        entries_data: "[ENTRIES_DATA]",
-      });
-
       await emailjs.send(
-        "service_trub2go",
-        "template_dbzbj77",
+        process.env.REACT_APP_EMAILJS_SERVICE_ID,
+        process.env.REACT_APP_EMAILJS_TEMPLATE_ID,
         templateParams,
-        "YiOisvC6CpWDoWqfu"
-      );
+        process.env.REACT_APP_EMAILJS_PUBLIC_KEY
+      );      
 
       setLoading(false);
       setSubmitted(true);

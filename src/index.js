@@ -7,7 +7,7 @@ import { ApolloClient, InMemoryCache, ApolloProvider } from "@apollo/client";
 
 // Update the uri to point to the local backend
 const client = new ApolloClient({
-  uri: "http://localhost:5000/api-graph", // Use localhost instead of the production URL
+  uri: "https://us-central1-halal-world-dc9dd.cloudfunctions.net/api/api-graph", // Use localhost instead of the production URL
   cache: new InMemoryCache(),
 });
 
