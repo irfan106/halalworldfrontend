@@ -87,7 +87,6 @@ const DesktopNavbar = () => {
                 marginRight: "20px",
                 marginLeft: "20px",
               }}
-              loading="lazy"
             />
           </Link>
         </Typography>

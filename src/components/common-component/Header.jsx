@@ -23,7 +23,6 @@ const Header = ({ heading, subHeading, subSubHeading, headerstyle }) => {
       <Box
         component="img"
         src={backgroundImage}
-        loading="lazy"
         alt="Background"
         sx={{
           position: "absolute",
