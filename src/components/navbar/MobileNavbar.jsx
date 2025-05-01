@@ -91,6 +91,7 @@ const MobileNavbar = () => {
                   height: "70px",
                   marginRight: "20px",
                 }}
+                loading="lazy"
               />
             </Link>
           </Typography>

@@ -90,6 +90,7 @@ const RestaurantSection = () => {
                   src={country.image}
                   alt={country.name}
                   className={classes.image}
+                  loading="lazy"
                 />
                 <span className={classes.countryName}>{country.name}</span>
               </Card>
