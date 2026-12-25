@@ -37,7 +37,8 @@ const writePage = (route, { title, description, image }) => {
     `<meta property="og:image" content="${escape(photo)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
   ].join("");
-  const file = path.join(BUILD, `${route.slice(1)}.html`);
+  const file = path.resolve(BUILD, `${route.slice(1)}.html`);
+  if (!file.startsWith(path.resolve(BUILD) + path.sep)) throw new Error(`Unsafe path: ${route}`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   // A function, so "$" in a place name isn't read as a replacement pattern.
   fs.writeFileSync(file, template.replace("</head>", () => `${tags}</head>`));
@@ -54,7 +55,8 @@ const loadPlaces = async (type, country) => {
   });
   const { data } = await response.json();
   if (!data?.places) throw new Error(`no ${type} for ${country}`);
-  return data.places.filter(Boolean);
+  // Ids become file names, so skip any that could point outside the build.
+  return data.places.filter((place) => place && /^[\w-]+$/.test(place._id));
 };
 
 const describe = (type, place, country) => {
