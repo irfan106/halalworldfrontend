@@ -1,4 +1,4 @@
-import { buildAdditiveIndex, findByNumber, scanLabel, toAdditive } from "./additives";
+import { buildAdditiveIndex, findByNumber as lookUp, scanLabel, toAdditive } from "./additives";
 
 const additives = [
   { _id: "1", Number: "E120", Name: "Cochineal/Carmines (C.I. 75470)", HalalStatusFirst: "Haraam according to Hanafi Fiqqah", Tag: "Haram" },
@@ -27,9 +27,9 @@ test("ignores numbers that are not additives", () => {
 });
 
 test("reads ranges and falls back to the base number", () => {
-  expect(findByNumber(index, "150c").code).toBe("E150(a-d)");
-  expect(findByNumber(index, "471a").code).toBe("E471");
-  expect(findByNumber(index, "160")).toBeUndefined();
+  expect(lookUp(index, "150c").code).toBe("E150(a-d)");
+  expect(lookUp(index, "471a").code).toBe("E471");
+  expect(lookUp(index, "160")).toBeUndefined();
 });
 
 test("recognises additive names on labels", () => {

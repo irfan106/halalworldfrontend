@@ -2,6 +2,12 @@ import React from "react";
 import { Link } from "react-router-dom";
 import heroFood from "../../assets/hero-food.jpg";
 import { COUNTRIES } from "../../lib/countries";
+import { placePath } from "../../lib/places";
+import { clearRecent, useRecentPlaces } from "../../lib/recentPlaces";
+import { useWithExtras } from "../../lib/usePlaces";
+import PlaceRow from "../explore/PlaceRow";
+import CityArt from "../trip/CityArt";
+import { GuideCards, TripTools } from "../trip/TripPage";
 import usePageTitle from "../../lib/usePageTitle";
 import HomeSearch from "./HomeSearch";
 import LabelTeaser from "./LabelTeaser";
@@ -17,7 +23,7 @@ const POPULAR = [
 
 const CountryCard = ({ country, large }) => (
   <article className={large ? "country country--large" : "country"}>
-    <img src={country.photo} alt={country.photoAlt} />
+    <CityArt scene={country.scene} label={country.sceneLabel} keepTop={!large} />
     <div className="country__text">
       <h3>{country.name}</h3>
       <ul>
@@ -31,6 +37,26 @@ const CountryCard = ({ country, large }) => (
     </div>
   </article>
 );
+
+const RecentPlaces = () => {
+  const recent = useWithExtras(useRecentPlaces());
+  if (recent.length === 0) return null;
+  return (
+    <section className="wrap home-section">
+      <div className="home-section__head">
+        <h2>Recently viewed</h2>
+        <button type="button" className="text-button" onClick={clearRecent}>
+          Clear
+        </button>
+      </div>
+      <ul className="place-list recent">
+        {recent.slice(0, 4).map((place) => (
+          <PlaceRow key={place.id} place={place} to={placePath(place)} />
+        ))}
+      </ul>
+    </section>
+  );
+};
 
 const Home = () => {
   usePageTitle("");
@@ -58,6 +84,8 @@ const Home = () => {
         </div>
       </section>
 
+      <RecentPlaces />
+
       <section className="wrap home-section">
         <h2>Choose a country</h2>
         <div className="countries">
@@ -65,6 +93,12 @@ const Home = () => {
           <CountryCard country={COUNTRIES.sk} />
           <CountryCard country={COUNTRIES.cand} />
         </div>
+      </section>
+
+      <section className="wrap home-section">
+        <h2>Plan the whole day</h2>
+        <TripTools />
+        <GuideCards />
       </section>
 
       <LabelTeaser />

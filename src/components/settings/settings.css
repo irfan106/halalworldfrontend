@@ -1,0 +1,123 @@
+.settings-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.settings {
+  gap: 16px;
+  width: min(420px, 100vw);
+  padding: 20px 24px 32px;
+}
+
+.settings__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings__head h2 {
+  font-size: 1.5rem;
+}
+
+.settings .menu-button {
+  display: grid;
+}
+
+.settings__rules {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.settings__rules label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings__rules .hw-icon {
+  color: var(--green);
+  font-size: 1.5rem;
+}
+
+.settings__rules span {
+  flex: 1;
+}
+
+.settings__rules input {
+  appearance: none;
+  flex: none;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: radial-gradient(circle at 14px 50%, var(--line-strong) 8.5px, transparent 9.5px) #fff;
+  cursor: pointer;
+}
+
+.settings__rules input:checked {
+  border-color: var(--green);
+  background: radial-gradient(circle at 31px 50%, #fff 8.5px, transparent 9.5px) var(--green);
+}
+
+.settings__note {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.settings__size {
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings__size legend {
+  margin-bottom: 10px;
+  font: 700 1.1875rem/1.3 var(--display);
+}
+
+.settings__size > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.settings__size label {
+  position: relative;
+}
+
+.settings__size input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.settings__size span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  font-weight: 600;
+}
+
+.settings__size input:checked + span {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.settings__size input:focus-visible + span {
+  outline: 3px solid var(--turmeric);
+  outline-offset: 2px;
+}

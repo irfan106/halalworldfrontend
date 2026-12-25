@@ -2,6 +2,8 @@
 // phone numbers into website fields, uses "N/A" for blanks and has a few
 // misspelled areas, so all of that is cleaned up here.
 
+import links from "../data/blocked-links.json";
+
 const AREA_FIXES = [
   [/인천/, "Incheon"],
   [/서울/, "Seoul"],
@@ -35,13 +37,18 @@ const splitName = (value) => {
   return match ? [match[1], match[2]] : [text, ""];
 };
 
+// Some listed domains expired and now show gambling pages, or nothing at all.
+const BLOCKED_HOSTS = new Set([...links.unsafe, ...links.gone]);
+
 const toWebsite = (value) => {
   const text = clean(value);
-  if (/^https?:\/\/\S+$/i.test(text)) return text;
-  if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(text) && /[a-z]/i.test(text)) {
-    return `https://${text}`;
+  let url = "";
+  if (/^https?:\/\/\S+$/i.test(text)) url = text;
+  else if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(text) && /[a-z]/i.test(text)) {
+    url = `https://${text}`;
   }
-  return "";
+  const host = url.replace(/^https?:\/\//i, "").split(/[/?#:]/)[0].replace(/^www\./i, "").toLowerCase();
+  return BLOCKED_HOSTS.has(host) ? "" : url;
 };
 
 // Fields can hold several numbers, split by slashes, commas or only spaces.
@@ -125,6 +132,19 @@ export const FILTERS = [
   { key: "muslimMenu", label: "Muslim menu", value: "yes" },
 ];
 
+export const matchesFilters = (place, keys) =>
+  keys.every((key) => place.facts[key] === FILTERS.find((filter) => filter.key === key)?.value);
+
+// Good enough to suggest without being asked: no pork, and either certified,
+// alcohol-free or with a Muslim menu.
+export const isSuggestable = ({ facts }) =>
+  facts.pork !== "yes" &&
+  (facts.certified === "yes" || facts.muslimMenu === "yes" || (facts.pork === "no" && facts.alcohol === "no"));
+
+// The mosque list also holds prayer rooms in shops, hotels and restaurants.
+export const isMosque = ({ type, name }) =>
+  type === "mosques" && /mosque|masjid|camii|islam|muslim|darus|mus(a|ha|ho)lla/i.test(name);
+
 export const describeFact = (place, fact) => {
   const value = place.facts[fact.key];
   return value === "unknown" ? ["Not stated", "unknown"] : fact[value];
@@ -140,7 +160,7 @@ const FACT_SCORES = {
   muslimMenu: { yes: 4, no: 0 },
 };
 
-const halalScore = ({ facts, station, image }) =>
+export const halalScore = ({ facts, station, image }) =>
   Object.entries(FACT_SCORES).reduce((total, [key, scores]) => total + (scores[facts[key]] || 0), 0) +
   (station ? 1 : 0) +
   (image ? 1 : 0);
@@ -149,9 +169,7 @@ export const filterPlaces = (places, { query = "", area = "", filters = [], sort
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = places.filter((place) => {
     if (area && place.area !== area) return false;
-    if (filters.some((key) => place.facts[key] !== FILTERS.find((f) => f.key === key)?.value)) {
-      return false;
-    }
+    if (!matchesFilters(place, filters)) return false;
     const text = [place.name, place.localName, place.area, place.address, place.station, place.description]
       .join(" ")
       .toLowerCase();
@@ -187,4 +205,4 @@ export const mapEmbedUrl = (place) =>
   `https://www.google.com/maps?q=${mapQuery(place)}&output=embed`;
 
 export const placePath = (place) =>
-  `/${place.type}/${place.country}?place=${encodeURIComponent(place.id)}`;
+  `/${place.type}/${place.country}/${encodeURIComponent(place.id)}`;

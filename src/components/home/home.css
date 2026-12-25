@@ -106,6 +106,32 @@
   padding-top: 88px;
 }
 
+.home-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+.recent {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 40px;
+}
+
+.recent .place-row {
+  padding-left: 0;
+}
+
+.recent .place-row:hover {
+  background: none;
+}
+
+.home-section .guide-cards {
+  margin-top: 40px;
+}
+
 .countries {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
@@ -120,20 +146,20 @@
   flex-direction: column;
 }
 
-.country img {
+.country svg {
+  display: block;
   width: 100%;
   border-radius: 6px;
-  object-fit: cover;
 }
 
-.country--large img {
+.country--large svg {
   flex: 1;
   height: 0;
   min-height: 380px;
 }
 
-.country:not(.country--large) img {
-  height: 190px;
+.country:not(.country--large) svg {
+  height: 232px;
 }
 
 .country__text {
@@ -301,13 +327,17 @@
     padding-top: 56px;
   }
 
+  .recent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .countries {
     display: flex;
     flex-direction: column;
     gap: 32px;
   }
 
-  .country--large img {
+  .country--large svg {
     flex: none;
     height: 240px;
     min-height: 0;

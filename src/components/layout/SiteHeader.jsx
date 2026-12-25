@@ -4,7 +4,7 @@ import { Drawer } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
-import logo from "../../assets/Logo-5.png";
+import SettingsButton from "../settings/SettingsButton";
 import { useSavedPlaces } from "../../lib/savedPlaces";
 import { readJson } from "../../lib/storage";
 import { COUNTRIES } from "../../lib/countries";
@@ -21,8 +21,9 @@ const SiteHeader = () => {
   const links = [
     { section: "restaurants", to: `/restaurants/${country}`, label: "Restaurants" },
     { section: "mosques", to: `/mosques/${country}`, label: "Mosques" },
+    { section: "shops", to: `/shops/${country}`, label: "Shops" },
+    { section: "trip", to: "/trip", label: "Plan a trip" },
     { section: "numbers", to: "/numbers", label: "Ingredient checker" },
-    { section: "about", to: "/about", label: "About" },
   ];
   const renderLink = (link) => (
     <Link
@@ -48,7 +49,7 @@ const SiteHeader = () => {
     <header className="site-header">
       <div className="wrap site-header__bar">
         <Link to="/" className="site-logo">
-          <img src={logo} alt="Halal World home" width="500" height="260" />
+          <img src="/logo-full.svg" alt="Halal World home" />
         </Link>
 
         <nav className="site-nav" aria-label="Main">
@@ -56,6 +57,7 @@ const SiteHeader = () => {
         </nav>
 
         <div className="site-header__end">
+          <SettingsButton />
           {savedLink}
           <Link to="/contact?type=addition" className="button site-header__suggest">
             Suggest a place

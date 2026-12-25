@@ -17,6 +17,12 @@ test("tells websites and phone numbers apart", () => {
   expect(restaurant({ officialPage: "javascript:alert(1)" })).toMatchObject({ website: "", phone: "" });
 });
 
+test("drops links to websites that were taken over", () => {
+  expect(restaurant({ officialPage: "http://wasou.co/" }).website).toBe("");
+  expect(restaurant({ officialPage: "https://www.crustysmtl.ca/menu?a=1" }).website).toBe("");
+  expect(restaurant({ officialPage: "http://notwasou.co/" }).website).toBe("http://notwasou.co/");
+});
+
 test("reads the first complete phone number", () => {
   const phone = (contact) => toPlace({ _id: "1", name: "A", contact }, "mosques", "jp").phone;
   expect(phone(",+81-3-3971-5631")).toBe("+81-3-3971-5631");

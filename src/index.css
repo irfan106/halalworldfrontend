@@ -285,6 +285,10 @@ select.field {
   border-color: var(--ink);
 }
 
+.filter-chip:disabled {
+  cursor: default;
+}
+
 .filter-chip[aria-pressed="true"] {
   border-color: var(--green);
   background: var(--green);
@@ -300,6 +304,17 @@ select.field {
 .notice p {
   margin: 12px 0 24px;
   color: var(--muted);
+}
+
+.notice__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.hw-icon {
+  flex: none;
 }
 
 .page-head {

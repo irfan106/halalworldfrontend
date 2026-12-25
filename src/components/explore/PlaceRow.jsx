@@ -1,16 +1,10 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import CheckIcon from "@mui/icons-material/Check";
-import PriorityHighIcon from "@mui/icons-material/PriorityHigh";
-import RemoveIcon from "@mui/icons-material/Remove";
+import { describeDistance } from "../../lib/geo";
+import { describeOpening } from "../../lib/hours";
 import { describeFact, FACTS } from "../../lib/places";
+import { FactIcon } from "../icons";
 import SaveButton from "./SaveButton";
-
-export const FACT_ICONS = {
-  good: CheckIcon,
-  warn: PriorityHighIcon,
-  neutral: RemoveIcon,
-};
 
 // Only facts that help someone choose are listed here. The full set, including
 // what isn't known, is in the details.
@@ -19,9 +13,11 @@ const rowFacts = (place) =>
     ({ key, text: [, tone] }) => tone === "good" || tone === "warn" || (key === "certified" && tone === "neutral")
   );
 
-const PlaceRow = ({ place, to, linkProps, selected }) => {
+const PlaceRow = ({ place, to, linkProps, selected, km, children }) => {
   const [imageFailed, setImageFailed] = useState(false);
-  const facts = place.type === "restaurants" ? rowFacts(place) : [];
+  const isRestaurant = place.type === "restaurants";
+  const facts = isRestaurant ? rowFacts(place) : [];
+  const opening = describeOpening(place);
 
   return (
     <li className={selected ? "place-row place-row--selected" : "place-row"}>
@@ -32,23 +28,27 @@ const PlaceRow = ({ place, to, linkProps, selected }) => {
           </Link>
           {place.localName && <span className="place-row__local">{place.localName}</span>}
         </h3>
-        <p className="place-row__where">{place.station || place.address || place.area}</p>
-        {place.type === "restaurants" &&
+        <p className="place-row__where">
+          {km !== undefined && <strong>{describeDistance(km, place.isApproximate)}</strong>}
+          <span>{place.station || place.address || place.area}</span>
+        </p>
+        {opening && (
+          <p className={opening.open ? "opening opening--open" : "opening"}>{opening.text}</p>
+        )}
+        {isRestaurant &&
           (facts.length > 0 ? (
             <ul className="facts-inline">
-              {facts.map(({ key, text: [label, tone] }) => {
-                const Icon = FACT_ICONS[tone];
-                return (
-                  <li key={key} className={`fact fact--${tone}`}>
-                    <Icon aria-hidden="true" />
-                    {label}
-                  </li>
-                );
-              })}
+              {facts.map(({ key, text: [label, tone] }) => (
+                <li key={key} className={`fact fact--${tone}`}>
+                  <FactIcon fact={key} value={place.facts[key]} />
+                  {label}
+                </li>
+              ))}
             </ul>
           ) : (
             <p className="place-row__unknown">No halal details given, ask before ordering</p>
           ))}
+        {children}
       </div>
       {place.image && !imageFailed && (
         <img

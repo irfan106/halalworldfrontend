@@ -1,15 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useQuery } from "@apollo/client";
 import { Drawer, useMediaQuery } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import NearMeIcon from "@mui/icons-material/NearMeOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import { COUNTRIES, COUNTRY_LIST } from "../../lib/countries";
-import { countAreas, FILTERS, filterPlaces, toPlace } from "../../lib/places";
+import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
+import { countAreas, FILTERS, filterPlaces } from "../../lib/places";
+import { describeRules, useRules } from "../../lib/preferences";
+import { addRecent } from "../../lib/recentPlaces";
 import { writeJson } from "../../lib/storage";
+import { describeSearch, suggestChanges } from "../../lib/suggestions";
 import usePageTitle from "../../lib/usePageTitle";
+import { usePlaces } from "../../lib/usePlaces";
 import NotFound from "../layout/NotFound";
-import { GET_MOSQUES, GET_RESTAURANTS } from "./placeQueries";
+import LoadingRows from "./LoadingRows";
 import PlaceDetail from "./PlaceDetail";
 import PlaceRow from "./PlaceRow";
 import "./explore.css";
@@ -33,18 +38,17 @@ const getTitle = (type, country) => {
     : `Mosques in ${country.name}`;
 };
 
-const LoadingRows = () => (
-  <div role="status">
-    <span className="visually-hidden">Loading places</span>
-    {Array.from({ length: 6 }, (_, index) => (
-      <div key={index} className="loading-row" aria-hidden="true">
-        <span style={{ width: "38%" }} />
-        <span style={{ width: "62%" }} />
-        <span style={{ width: "50%" }} />
-      </div>
-    ))}
-  </div>
-);
+// Up and down arrows move between places in the list.
+const moveFocus = (event) => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  if (!step || !event.target.matches("h3 a")) return;
+  const links = [...event.currentTarget.querySelectorAll("h3 a")];
+  const next = links[links.indexOf(event.target) + step];
+  if (next) {
+    event.preventDefault();
+    next.focus();
+  }
+};
 
 const Explore = ({ type, country }) => {
   const [params, setParams] = useSearchParams();
@@ -56,13 +60,27 @@ const Explore = ({ type, country }) => {
   const query = params.get("q") || "";
   const area = params.get("area") || "";
   const only = params.get("only") || "";
+  const position = usePosition();
   const sorts = SORTS[type];
   const defaultSort = sorts[0][0];
-  const sort = sorts.some(([key]) => key === params.get("sort")) ? params.get("sort") : defaultSort;
+  const sort =
+    [...sorts, ["near"]].some(([key]) => key === params.get("sort")) ? params.get("sort") : defaultSort;
+  const isNear = sort === "near" && position.status === "ready";
   const placeId = params.get("place");
+  // The visitor's own rules are added to whatever is picked on this page,
+  // unless they chose to see everything this time.
+  const myRules = useRules();
+  const rulesOff = params.get("rules") === "off";
+  const rules = useMemo(
+    () => (type === "restaurants" && !rulesOff ? myRules : []),
+    [type, rulesOff, myRules]
+  );
   const filters = useMemo(
-    () => (type === "restaurants" ? only.split(",").filter((key) => FILTERS.some((f) => f.key === key)) : []),
-    [only, type]
+    () =>
+      type === "restaurants"
+        ? FILTERS.map(({ key }) => key).filter((key) => only.split(",").includes(key) || rules.includes(key))
+        : [],
+    [only, type, rules]
   );
 
   const title = getTitle(type, country);
@@ -70,20 +88,27 @@ const Explore = ({ type, country }) => {
 
   useEffect(() => writeJson("halalworld.country", country.code), [country.code]);
 
-  const { loading, error, data, refetch } = useQuery(
-    type === "restaurants" ? GET_RESTAURANTS : GET_MOSQUES,
-    // Show the places that did load even if a few records are invalid.
-    { variables: { country: country.code }, errorPolicy: "all", notifyOnNetworkStatusChange: true }
-  );
-
-  const places = useMemo(
-    () => (data?.places || []).filter(Boolean).map((raw) => toPlace(raw, type, country.code)),
-    [data, type, country.code]
-  );
+  const { places, loading, error, refetch } = usePlaces(type, country.code);
   const areas = useMemo(() => countAreas(places), [places]);
-  const results = useMemo(
-    () => filterPlaces(places, { query, area, filters, sort }),
-    [places, query, area, filters, sort]
+  const distances = useMemo(() => {
+    if (!isNear) return null;
+    return new Map(
+      places.filter((place) => place.coords).map((place) => [place.id, distanceKm(position.coords, place.coords)])
+    );
+  }, [isNear, places, position.coords]);
+  const results = useMemo(() => {
+    const found = filterPlaces(places, { query, area, filters, sort: sort === "near" ? defaultSort : sort });
+    // Places without a known location go last.
+    return distances
+      ? found.sort((a, b) => (distances.get(a.id) ?? Infinity) - (distances.get(b.id) ?? Infinity))
+      : found;
+  }, [places, query, area, filters, sort, defaultSort, distances]);
+  const hiddenByRules = useMemo(
+    () =>
+      rules.length > 0
+        ? filterPlaces(places, { query, area, filters: only.split(",").filter(Boolean) }).length - results.length
+        : 0,
+    [rules, places, query, area, only, results.length]
   );
 
   // Changing any filter starts the list again and drops the open place.
@@ -122,7 +147,25 @@ const Explore = ({ type, country }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
 
+  // "/" jumps to the search box, as on many sites.
+  const searchBox = useRef(null);
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === "/" && !event.target.closest("input, textarea, select, dialog")) {
+        event.preventDefault();
+        searchBox.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const openPlace = places.find((place) => place.id === placeId);
+  useEffect(() => {
+    if (openPlace) addRecent(openPlace);
+    // Only when a different place is opened, not when its details arrive.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openPlace?.id]);
   const selected = openPlace || (isWide ? results[0] : undefined);
 
   const placeLink = (place) => {
@@ -142,7 +185,7 @@ const Explore = ({ type, country }) => {
     setParams(next, { replace: true });
   };
 
-  const hasFilters = Boolean(query || area || filters.length);
+  const hasFilters = Boolean(query || area || only);
   const clearFilters = () => {
     sentQuery.current = "";
     setText("");
@@ -150,10 +193,20 @@ const Explore = ({ type, country }) => {
   };
   const toggleFilter = (key) =>
     update({
-      only: (filters.includes(key) ? filters.filter((f) => f !== key) : [...filters, key]).join(","),
+      only: (filters.includes(key) ? filters.filter((f) => f !== key) : [...filters, key])
+        .filter((f) => !rules.includes(f))
+        .join(","),
     });
+  const showNearest = () => {
+    requestPosition();
+    update({ sort: "near" });
+  };
 
   const noun = type === "restaurants" ? ["restaurant", "restaurants"] : ["place", "places"];
+  const suggestions = useMemo(
+    () => (results.length === 0 && !loading ? suggestChanges(places, { query, area, filters }) : []),
+    [results.length, loading, places, query, area, filters]
+  );
   const countText = `${results.length.toLocaleString("en")} ${results.length === 1 ? noun[0] : noun[1]}`;
 
   return (
@@ -177,9 +230,11 @@ const Explore = ({ type, country }) => {
         <div className="search-field">
           <SearchIcon aria-hidden="true" />
           <input
+            ref={searchBox}
             className="field"
             type="search"
             aria-label="Search by name, city or station"
+            aria-keyshortcuts="/"
             placeholder={type === "restaurants" ? "Name, dish, city or station" : "Name, city or address"}
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -201,8 +256,13 @@ const Explore = ({ type, country }) => {
           className="field"
           aria-label="Sort by"
           value={sort}
-          onChange={(event) => update({ sort: event.target.value === defaultSort ? "" : event.target.value })}
+          onChange={(event) =>
+            event.target.value === "near"
+              ? showNearest()
+              : update({ sort: event.target.value === defaultSort ? "" : event.target.value })
+          }
         >
+          <option value="near">Nearest to me</option>
           {sorts.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
@@ -211,25 +271,47 @@ const Explore = ({ type, country }) => {
         </select>
       </div>
 
-      {type === "restaurants" && (
-        <div className="filter-row" role="group" aria-label="Only show places with">
-          {FILTERS.map((filter) => (
-            <button
-              key={filter.key}
-              type="button"
-              className="filter-chip"
-              aria-pressed={filters.includes(filter.key)}
-              onClick={() => toggleFilter(filter.key)}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
+      <div className="filter-row" role="group" aria-label="Narrow the list">
+        <button type="button" className="filter-chip filter-chip--near" aria-pressed={isNear} onClick={() => (isNear ? update({ sort: "" }) : showNearest())}>
+          <NearMeIcon aria-hidden="true" />
+          {position.status === "asking" ? "Finding you…" : "Near me"}
+        </button>
+        {type === "restaurants" &&
+          FILTERS.map((filter) => {
+            const isRule = rules.includes(filter.key);
+            return (
+              <button
+                key={filter.key}
+                type="button"
+                className="filter-chip"
+                aria-pressed={filters.includes(filter.key)}
+                disabled={isRule}
+                title={isRule ? "On because it's one of your halal rules" : undefined}
+                onClick={() => toggleFilter(filter.key)}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+      </div>
+
+      {sort === "near" && POSITION_MESSAGES[position.status] && (
+        <p className="explore__message" role="alert">{POSITION_MESSAGES[position.status]}</p>
+      )}
+      {type === "restaurants" && myRules.length > 0 && !loading && (
+        <p className="explore__message">
+          {rulesOff
+            ? "Your halal rules are off for this list. "
+            : `Your halal rules are on: ${describeRules(myRules)}. ${hiddenByRules.toLocaleString("en")} hidden. `}
+          <button type="button" className="text-button" onClick={() => update({ rules: rulesOff ? "" : "off" })}>
+            {rulesOff ? "Turn them back on" : "Show everything this time"}
+          </button>
+        </p>
       )}
 
       {loading ? (
         <LoadingRows />
-      ) : error && places.length === 0 ? (
+      ) : error ? (
         <div className="notice">
           <h2>The list didn't load</h2>
           <p>Check your internet connection, then try again.</p>
@@ -251,17 +333,36 @@ const Explore = ({ type, country }) => {
 
             {results.length === 0 ? (
               <div className="notice">
-                <h2>Nothing matches yet</h2>
-                <p>
-                  Try a nearby city or remove a filter. Many places haven't stated every detail, so
-                  they drop out when you filter on it.
-                </p>
-                <button type="button" className="button button--primary" onClick={clearFilters}>
+                <h2>{describeSearch({ query, area, filters }, noun[1])}</h2>
+                {suggestions.length > 0 ? (
+                  <>
+                    <p>These come close:</p>
+                    <div className="notice__options">
+                      {suggestions.map(({ key, label, changes, removes }) => (
+                        <button
+                          key={key}
+                          type="button"
+                          className="button"
+                          onClick={() => {
+                            if ("q" in changes) setText("");
+                            update(rules.includes(removes) ? { ...changes, rules: "off" } : changes);
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p>Many places haven't stated every detail, so they drop out when you filter on it.</p>
+                )}
+                <button type="button" className="text-button" onClick={clearFilters}>
                   Clear search and filters
                 </button>
               </div>
             ) : (
-              <ul className="place-list">
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+              <ul className="place-list" onKeyDown={moveFocus}>
                 {results.slice(0, shown).map((place) => (
                   <PlaceRow
                     key={place.id}
@@ -269,6 +370,7 @@ const Explore = ({ type, country }) => {
                     to={placeLink(place)}
                     linkProps={{ replace: isWide, state: { fromList: !isWide } }}
                     selected={isWide && place.id === selected?.id}
+                    km={distances?.get(place.id)}
                   />
                 ))}
               </ul>

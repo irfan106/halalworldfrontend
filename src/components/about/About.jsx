@@ -58,6 +58,32 @@ const About = () => {
       </section>
 
       <section>
+        <h2>Where the information comes from</h2>
+        <p>
+          Restaurant and mosque details come from our own listings. Map positions, shops and
+          most opening hours come from{" "}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+            OpenStreetMap contributors
+          </a>
+          , matched by address, so a pin can be a street away. Other hours come from the
+          restaurant's own website. We show hours, Friday prayer times and certifiers only where we
+          have a source.
+        </p>
+        <p>
+          We don't certify anything ourselves. The stamp in our logo is our name, not a halal
+          certificate, and it doesn't vouch for any place listed here.
+        </p>
+      </section>
+
+      <section>
+        <h2>Your location and settings</h2>
+        <p>
+          "Near me" uses your location only while the page is open. We don't store it or send it
+          anywhere. Saved places, halal rules and recently viewed places stay in your browser.
+        </p>
+      </section>
+
+      <section>
         <h2>Help keep it accurate</h2>
         <p>
           Restaurants close, menus change and certificates expire. Use this site as a starting point
