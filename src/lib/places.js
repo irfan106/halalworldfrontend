@@ -1,0 +1,190 @@
+// Turns raw API records into one consistent shape. The source data mixes
+// phone numbers into website fields, uses "N/A" for blanks and has a few
+// misspelled areas, so all of that is cleaned up here.
+
+const AREA_FIXES = [
+  [/인천/, "Incheon"],
+  [/서울/, "Seoul"],
+  [/^Geonggi-do$/, "Gyeonggi-do"],
+];
+
+// This host has stopped serving its photos, so skip the failing requests.
+const DEAD_IMAGE_HOSTS = ["static.halalfoodinjapan.com"];
+
+const clean = (value) => {
+  const text = String(value ?? "").trim();
+  return /^(n\/?a|null|undefined|-)?$/i.test(text) ? "" : text;
+};
+
+const cleanArea = (value) => {
+  const text = clean(value);
+  const fix = AREA_FIXES.find(([pattern]) => pattern.test(text));
+  return fix ? fix[1] : text;
+};
+
+const cleanDescription = (value) =>
+  clean(value)
+    .replace(/\s*Reviews$/, "")
+    .replace(/,(?=[^\s\d])/g, ", ")
+    .trim();
+
+// "Song Jung (송정)" -> ["Song Jung", "송정"]
+const splitName = (value) => {
+  const text = clean(value);
+  const match = text.match(/^([^(]+?)\s*\((.*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af].*)\)$/);
+  return match ? [match[1], match[2]] : [text, ""];
+};
+
+const toWebsite = (value) => {
+  const text = clean(value);
+  if (/^https?:\/\/\S+$/i.test(text)) return text;
+  if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(text) && /[a-z]/i.test(text)) {
+    return `https://${text}`;
+  }
+  return "";
+};
+
+// Fields can hold several numbers, split by slashes, commas or only spaces.
+// Take the first one: add space-separated parts until it is long enough.
+const toPhone = (value) => {
+  const numbers = clean(value)
+    .split(/[/,;]/)
+    .map((part) => part.replace(/\([^)]*[a-z][^)]*\)?/gi, "").trim())
+    .filter((part) => /^[\d\s()+-]+$/.test(part));
+  for (const number of numbers) {
+    let phone = "";
+    for (const part of number.split(/\s+/)) {
+      phone = `${phone} ${part}`.trim();
+      if (phone.replace(/\D/g, "").length >= 10) break;
+    }
+    if (phone.replace(/\D/g, "").length >= 8) return phone;
+  }
+  return "";
+};
+
+const toFact = (value) => {
+  const text = clean(value).toLowerCase();
+  return text === "yes" || text === "no" ? text : "unknown";
+};
+
+const toSeats = (value) => {
+  const match = clean(value).match(/^(\d+\+?)\s*(seats)?$/i);
+  return match ? match[1] : "";
+};
+
+const toImage = (value) => {
+  const url = clean(value);
+  return /^https?:\/\//.test(url) &&
+    !DEAD_IMAGE_HOSTS.some((host) => url.includes(host))
+    ? url
+    : "";
+};
+
+export const toPlace = (raw, type, country) => {
+  const [name, localName] = splitName(raw.name);
+  const link = type === "mosques" ? raw.officialPageLink : raw.officialPage;
+  const website = toWebsite(link);
+  return {
+    id: raw._id,
+    type,
+    country,
+    name,
+    localName,
+    area: cleanArea(raw.prefecture),
+    address: clean(raw.location),
+    description: cleanDescription(raw.description),
+    station: clean(raw.access),
+    website,
+    phone: toPhone(raw.contact) || (website ? "" : toPhone(link)),
+    image: toImage(raw.imgUrl),
+    seats: toSeats(raw.totalSeats),
+    facts: {
+      certified: toFact(raw.halalCertification),
+      pork: toFact(raw.pork),
+      alcohol: toFact(raw.alcohol),
+      prayerRoom: toFact(raw.prayerRoom),
+      muslimMenu: toFact(raw.muslimMenu),
+    },
+  };
+};
+
+// How each fact reads for each value, and whether it needs attention.
+export const FACTS = [
+  { key: "certified", label: "Halal certified", yes: ["Halal certified", "good"], no: ["Not certified", "neutral"] },
+  { key: "pork", label: "Pork", yes: ["Serves pork", "warn"], no: ["No pork", "good"] },
+  { key: "alcohol", label: "Alcohol", yes: ["Serves alcohol", "warn"], no: ["No alcohol", "good"] },
+  { key: "prayerRoom", label: "Prayer room", yes: ["Prayer room", "good"], no: ["No prayer room", "neutral"] },
+  { key: "muslimMenu", label: "Muslim menu", yes: ["Muslim menu", "good"], no: ["No Muslim menu", "neutral"] },
+];
+
+export const FILTERS = [
+  { key: "certified", label: "Halal certified", value: "yes" },
+  { key: "pork", label: "No pork", value: "no" },
+  { key: "alcohol", label: "No alcohol", value: "no" },
+  { key: "prayerRoom", label: "Prayer room", value: "yes" },
+  { key: "muslimMenu", label: "Muslim menu", value: "yes" },
+];
+
+export const describeFact = (place, fact) => {
+  const value = place.facts[fact.key];
+  return value === "unknown" ? ["Not stated", "unknown"] : fact[value];
+};
+
+// Certified places come first, then places that state no pork and no alcohol.
+// Serving pork counts against a place more than not saying either way.
+const FACT_SCORES = {
+  certified: { yes: 100, no: 0 },
+  pork: { yes: -50, no: 20 },
+  alcohol: { yes: -10, no: 10 },
+  prayerRoom: { yes: 2, no: 0 },
+  muslimMenu: { yes: 4, no: 0 },
+};
+
+const halalScore = ({ facts, station, image }) =>
+  Object.entries(FACT_SCORES).reduce((total, [key, scores]) => total + (scores[facts[key]] || 0), 0) +
+  (station ? 1 : 0) +
+  (image ? 1 : 0);
+
+export const filterPlaces = (places, { query = "", area = "", filters = [], sort = "halal" }) => {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = places.filter((place) => {
+    if (area && place.area !== area) return false;
+    if (filters.some((key) => place.facts[key] !== FILTERS.find((f) => f.key === key)?.value)) {
+      return false;
+    }
+    const text = [place.name, place.localName, place.area, place.address, place.station, place.description]
+      .join(" ")
+      .toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+
+  // While searching, a match in the name beats a match in the small print.
+  const nameHit = (place) =>
+    words.length > 0 && words.every((word) => place.name.toLowerCase().includes(word)) ? 1 : 0;
+  const compare = {
+    halal: (a, b) => halalScore(b) - halalScore(a),
+    name: (a, b) => a.name.localeCompare(b.name),
+    area: (a, b) => a.area.localeCompare(b.area) || a.name.localeCompare(b.name),
+  }[sort];
+  return matches.sort((a, b) => nameHit(b) - nameHit(a) || compare(a, b));
+};
+
+export const countAreas = (places) => {
+  const counts = {};
+  places.forEach(({ area }) => {
+    if (area) counts[area] = (counts[area] || 0) + 1;
+  });
+  return Object.entries(counts).sort(([a], [b]) => a.localeCompare(b));
+};
+
+const mapQuery = (place) =>
+  encodeURIComponent([place.name, place.address || place.area].filter(Boolean).join(", "));
+
+export const directionsUrl = (place) =>
+  `https://www.google.com/maps/search/?api=1&query=${mapQuery(place)}`;
+
+export const mapEmbedUrl = (place) =>
+  `https://www.google.com/maps?q=${mapQuery(place)}&output=embed`;
+
+export const placePath = (place) =>
+  `/${place.type}/${place.country}?place=${encodeURIComponent(place.id)}`;

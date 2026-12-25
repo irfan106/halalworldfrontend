@@ -5,9 +5,12 @@ import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { ApolloClient, InMemoryCache, ApolloProvider } from "@apollo/client";
 
-// Update the uri to point to the local backend
+// Uses the live backend unless REACT_APP_API_URL is set
+// (for example in .env.development.local, to use the local backend)
 const client = new ApolloClient({
-  uri: "https://us-central1-halal-world-dc9dd.cloudfunctions.net/api/api-graph", // Use localhost instead of the production URL
+  uri:
+    process.env.REACT_APP_API_URL ||
+    "https://us-central1-halal-world-dc9dd.cloudfunctions.net/api/api-graph",
   cache: new InMemoryCache(),
 });
 
