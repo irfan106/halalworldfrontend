@@ -1,70 +1,172 @@
-# Getting Started with Create React App
+<p align="center">
+  <img src="public/stamp.svg" alt="Halal World logo" width="150" />
+</p>
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+<h1 align="center">Halal World</h1>
 
-## Available Scripts
+<p align="center">
+  Halal food and a place to pray, wherever you land.<br />
+  Restaurants, mosques, prayer rooms and shops in Japan, South Korea and Canada.
+</p>
 
-In the project directory, you can run:
+<p align="center">
+  <a href="https://halal-world-dc9dd.web.app"><b>Open the website</b></a>
+  &nbsp;|&nbsp;
+  <a href="https://github.com/irfan106/halalworldbackend">Backend repository</a>
+</p>
 
-### `npm start`
+![Home page with a search box above landmarks from Japan, South Korea and Canada](docs/screenshots/home.webp)
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+This repository holds the website. It is a React app that reads its listings from the
+[Halal World GraphQL API](https://github.com/irfan106/halalworldbackend).
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## What it does
 
-### `npm test`
+### Eat
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Restaurants:** 1,333 listings (Japan 942, South Korea 361, Canada 30). Search by name, dish, city or
+  station, pick a type of food, or sort by distance from you. Filter by halal certified, no pork, no alcohol,
+  prayer room and Muslim menu.
+- **Halal shops:** 189 supermarkets, groceries, butchers and spice shops, with an "Open now" filter.
+- **Ingredient checker:** paste a food label in English, Japanese or Korean and see which ingredients are halal,
+  depend on their source, are doubtful or are haram. The full list of 390 additives can be searched too.
 
-### `npm run build`
+### Pray
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- **Mosques and prayer rooms:** 254 listings, with today's prayer times.
+- **Airport prayer rooms:** which terminal and floor at 13 airports, and whether it is before or after security.
+- **Ramadan times:** suhoor and iftar for every day of the month in 19 cities, with a choice of calculation method.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Travel
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- **Food along your route:** choose two cities and see where to eat and pray at each main stop.
+- **City guides:** one day in Tokyo, Kyoto, Osaka, Seoul, Busan or Toronto, planned around meals and prayers.
+- **Convenience store guide:** what to look for on a label, with Japanese and Korean words.
 
-### `npm run eject`
+### On every page
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- **My rules:** set your own halal rules once and they apply everywhere. Text size is here too.
+- **Saved places:** keep restaurants and mosques in the browser and compare them side by side. No account needed.
+- **Suggest a place, report a mistake, or write to us:** messages arrive in a Google Form.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The site never guesses. When a listing doesn't say whether a place serves pork or alcohol, it shows "Not stated".
+Halal World does not certify any place itself.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Screenshots
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+| Restaurants | A restaurant's details |
+| --- | --- |
+| ![Restaurant search with pictures of each type of food](docs/screenshots/restaurants.webp) | ![Panel showing halal details for one restaurant](docs/screenshots/place.webp) |
+| **Ingredient checker** | **Mosques and prayer rooms** |
+| ![Box to paste a food label, beside what each answer means](docs/screenshots/ingredients.webp) | ![Mosque search with today's prayer times](docs/screenshots/mosques.webp) |
+| **Ramadan times** | **Food along your route** |
+| ![Suhoor and iftar times for Tokyo](docs/screenshots/ramadan.webp) | ![Stops between Tokyo and Kyoto with restaurants at each](docs/screenshots/route.webp) |
+| **City guide** | **Airport prayer rooms** |
+| ![One day in Kyoto, starting at Fushimi Inari](docs/screenshots/guide.webp) | ![Prayer rooms by terminal at Tokyo Haneda](docs/screenshots/airports.webp) |
 
-## Learn More
+### On a phone
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+![Home, restaurants and ingredient checker on a phone](docs/screenshots/phone.webp)
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Built with
 
-### Code Splitting
+- [React 18](https://react.dev) with Create React App and [React Router 6](https://reactrouter.com)
+- [Apollo Client](https://www.apollographql.com/docs/react) for the GraphQL API
+- Plain CSS for all styling, with [MUI](https://mui.com) for icons and side panels
+- [adhan](https://github.com/batoulapps/adhan-js) to calculate prayer times in the browser
+- [Firebase Hosting](https://firebase.google.com/docs/hosting)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Run it on your computer
 
-### Analyzing the Bundle Size
+You need [Node.js](https://nodejs.org) 22 or newer.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+```sh
+git clone https://github.com/irfan106/halalworldfrontend.git
+cd halalworldfrontend
+npm install
+npm start
+```
 
-### Making a Progressive Web App
+The site opens at http://localhost:3000 and uses the live API, so it works without the backend.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+### Use a local backend instead
 
-### Advanced Configuration
+Start the [backend](https://github.com/irfan106/halalworldbackend) first, then create a file called
+`.env.development.local`:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+```sh
+REACT_APP_API_URL=http://localhost:5001/demo-halal-world/us-central1/api/api-graph
+```
 
-### Deployment
+Restart `npm start` after changing it. Git ignores this file, and `npm run build` doesn't read it.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## Commands
 
-### `npm run build` fails to minify
+| Command | What it does |
+| --- | --- |
+| `npm start` | Runs the site locally and reloads when you save. |
+| `npm test` | Runs the tests. Add `-- --watchAll=false` to run them once. |
+| `npm run build` | Makes the production site in `build/`, then a link preview for every page. |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### Link previews
+
+Apps such as WhatsApp read a page's title and picture without running JavaScript. After each build,
+[`scripts/create-link-previews.js`](scripts/create-link-previews.js) asks the live API for every listing and writes a
+small HTML file for each page, about 1,600 in all. If the API can't be reached, the build still finishes without them.
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `REACT_APP_API_URL` | The live API | Where the site gets its listings |
+| `SITE_URL` | `https://halal-world-dc9dd.web.app` | Links inside the previews |
+| `PREVIEW_API_URL` | The live API | Where the previews get their listings |
+
+## Deploy
+
+You need the [Firebase CLI](https://firebase.google.com/docs/cli) and access to the `halal-world-dc9dd` project.
+
+```sh
+npm run build
+firebase deploy --only hosting
+```
+
+## Where things are
+
+```
+public/              Logo, icons and pictures for shared links
+scripts/             Link previews, run after each build
+src/
+  components/
+    home/            Home page
+    explore/         Restaurant and mosque lists, cards and filters
+    place/           The full page of one restaurant or mosque
+    shops/           Halal shops
+    ingredients/     Ingredient checker and additive list
+    trip/            Routes, city guides, Ramadan, airports, store guide
+    saved/           Saved places and comparing them
+    settings/        My rules and text size
+    contact/         Suggest, report and write to us
+    about/           About page
+    layout/          Header, footer and "page not found"
+    controls/        Dropdown used across the site
+    icons/           Icons drawn for this site
+  data/              Shops, airports, cities, guides, routes and map positions
+  lib/               Halal rules, prayer times, opening hours, saved places
+```
+
+### Contact form
+
+The form sends to a Google Form. Its address and question ids are in [`src/lib/message.js`](src/lib/message.js).
+Google doesn't let the site read its reply, so if that Google Form is closed or its questions are replaced, visitors
+still see "Message sent". Update the ids if you ever change the form.
+
+## Where the information comes from
+
+- Restaurant and mosque details come from Halal World's own listings.
+- Map positions, shops and most opening hours are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- Prayer times are calculated and can differ from a mosque's own by a few minutes.
+
+Details change, so confirm with the place before you rely on them.
+
+## Contact
+
+[Telegram](https://t.me/+DiLXpa9pNHFiN2U1) or [ir.irfan106@gmail.com](mailto:ir.irfan106@gmail.com)
