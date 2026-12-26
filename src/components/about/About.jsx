@@ -6,6 +6,7 @@ import RulesIcon from "@mui/icons-material/Tune";
 import { PAGES } from "../../lib/pageMeta";
 import { VERDICTS } from "../../lib/additives";
 import usePageTitle from "../../lib/usePageTitle";
+import { COUNTS_VISITS } from "../../lib/visits";
 import Contribute from "../home/Contribute";
 import { FactIcon, MuslimMenuIcon } from "../icons";
 import VerdictIcon from "../ingredients/VerdictIcon";
@@ -160,6 +161,16 @@ const About = () => {
               </li>
             ))}
           </ul>
+          {COUNTS_VISITS && (
+            <p className="about__note">
+              We count visits with{" "}
+              <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">
+                GoatCounter
+              </a>
+              , without cookies. It counts the page, the site you came from, your country, language, browser and screen
+              size, and doesn't store your IP address. What you type in search isn't sent.
+            </p>
+          )}
         </section>
       </div>
       <Contribute className="wrap about__contribute" />

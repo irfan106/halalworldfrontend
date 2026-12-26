@@ -127,6 +127,12 @@ search engines, and `404.html`.
 | `SITE_URL` | `https://halal-world.co.in` | Links inside the pages and sitemap |
 | `PREVIEW_API_URL` | The live API | Where the pages get their listings |
 
+### Visit counts
+
+The live site counts page views with [GoatCounter](https://www.goatcounter.com), without cookies.
+[`src/lib/visits.js`](src/lib/visits.js) sends the page, its title, the site the visitor came from and the screen width,
+and never what they typed. If you run your own copy, change `ACCOUNT` there, or empty it to turn counting off.
+
 ## Deploy
 
 You need the [Firebase CLI](https://firebase.google.com/docs/cli) and access to the `halal-world-dc9dd` project.

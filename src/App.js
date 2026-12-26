@@ -22,6 +22,7 @@ import "./components/explore/explore.css";
 import { COUNTRIES } from "./lib/countries";
 import { SITE } from "./lib/pageMeta";
 import { readJson } from "./lib/storage";
+import { useVisitCount } from "./lib/visits";
 
 // Reopens the country viewed last, or Japan the first time.
 const LastCountry = ({ section }) => {
@@ -47,6 +48,7 @@ const Main = ({ children }) => {
   const main = useRef(null);
   const firstRender = useRef(true);
   const lastPath = useRef(pathname);
+  useVisitCount(pathname);
 
   useEffect(() => {
     const isFirst = firstRender.current;
