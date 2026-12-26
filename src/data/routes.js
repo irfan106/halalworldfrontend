@@ -50,6 +50,13 @@ const LINES = {
   ],
 };
 
+// The trip to show before the visitor chooses one.
+export const DEFAULT_TRIPS = {
+  jp: ["Tokyo", "Kyoto"],
+  sk: ["Seoul", "Busan"],
+  cand: ["Toronto", "Montreal"],
+};
+
 export const stopNames = (country) => Object.keys(STOPS[country]).sort((a, b) => a.localeCompare(b));
 
 export const stopCoords = (country, name) => {

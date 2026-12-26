@@ -1,100 +1,149 @@
-import React, { useMemo } from "react";
-import { scanLabel, VERDICTS } from "../../lib/additives";
+import React, { useMemo, useRef } from "react";
+import ClearIcon from "@mui/icons-material/Close";
+import PasteIcon from "@mui/icons-material/ContentPaste";
+import { EXAMPLE_LABELS } from "../../data/exampleLabels";
+import { listFindings, scanLabel, summarise, VERDICTS } from "../../lib/additives";
+import VerdictIcon from "./VerdictIcon";
+import "./packet.css";
 
-const EXAMPLE =
-  "小麦粉、砂糖、ショートニング、豚脂、乳化剤、ゼラチン、香料. Wheat flour, sugar, emulsifier (E471), acid (E330), colour (E120, E160a), lecithin, salt.";
+const MEANINGS = {
+  halal: "Nothing against it in our list.",
+  depends: "Fine from plants, not from pork or alcohol. Ask the maker.",
+  doubtful: "Can come from an animal or alcohol. Ask the maker or skip it.",
+  haram: "Don't eat it.",
+};
 
+const countWords = (findings) => {
+  const count = (wanted) => findings.filter(({ status }) => wanted(status)).length;
+  return [
+    [count((status) => status === "haram"), "haram"],
+    [count((status) => status !== "haram" && status !== "halal"), "to check"],
+    [count((status) => status === "halal"), "halal"],
+  ]
+    .filter(([number]) => number > 0)
+    .map(([number, word]) => `${number} ${word}`)
+    .join(", ");
+};
+
+// One big wrapper: the label on the left, what we found on the right. The
+// whole wrapper takes the colour of the answer.
 const LabelChecker = ({ text, onChange, index, loading }) => {
+  const box = useRef(null);
   const hasText = text.trim().length > 0;
   const result = useMemo(
     () => (hasText && !loading ? scanLabel(text, index) : null),
     [text, hasText, loading, index]
   );
-  const total = result
-    ? result.additives.length + result.warnings.length + result.unknownCodes.length
-    : 0;
+  const findings = result ? listFindings(result) : [];
+  const [tone, headline] = result
+    ? summarise(findings)
+    : ["empty", hasText ? "Reading the label…" : "What's on the label?"];
+
+  const change = (value) => {
+    onChange(value);
+    box.current?.focus();
+  };
+  // Browsers ask first, and the visitor may say no: then they paste by hand.
+  const paste = () =>
+    navigator.clipboard
+      .readText()
+      .then((copied) => change(copied || text))
+      .catch(() => box.current?.focus());
 
   return (
-    <section className="checker" aria-label="Check a label">
-      <div className="checker__input">
-        <label htmlFor="label-text">Ingredients on the label</label>
-        <textarea
-          id="label-text"
-          className="field"
-          value={text}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder="For example: sugar, gelatin, E471, 豚肉, 젤라틴"
-        />
-        <div className="checker__actions">
-          {hasText ? (
-            <button type="button" className="text-button" onClick={() => onChange("")}>
-              Clear
-            </button>
-          ) : (
-            <button type="button" className="text-button" onClick={() => onChange(EXAMPLE)}>
-              Try an example
-            </button>
-          )}
+    <section id="label" className={`wrapper packet--${tone}`} aria-label="Check a label">
+      <div className="wrapper__inside">
+        <div className="wrapper__top">
+          <h2 aria-live="polite">{headline}</h2>
+          {findings.length > 0 && <p>{countWords(findings)}</p>}
         </div>
-        <p className="checker__limits">
-          This reads E-numbers, common additive names, and words for pork, lard, gelatin and alcohol in
-          English, Japanese and Korean. It can't confirm that a whole product is halal, so look for a
-          certification mark too.
-        </p>
-      </div>
 
-      <div className="checker__result" aria-live="polite">
-        {!hasText && <p className="checker__empty">Your label will appear here with anything to watch for highlighted.</p>}
-        {hasText && loading && <p className="checker__empty">Loading the additive list…</p>}
-        {result && (
-          <>
-            <p className="checker__label">
-              {result.segments.map((segment, position) =>
-                segment.status ? (
-                  <mark key={position} className={`mark mark--${segment.status}`}>
-                    {segment.text}
-                  </mark>
-                ) : (
-                  <React.Fragment key={position}>{segment.text}</React.Fragment>
+        <div className="wrapper__panels">
+          <div className="wrapper__panel">
+            <div className="wrapper__panel-top">
+              <label htmlFor="label-text">Ingredients</label>
+              {hasText ? (
+                <button type="button" className="text-button" onClick={() => change("")}>
+                  <ClearIcon aria-hidden="true" />
+                  Clear
+                </button>
+              ) : (
+                navigator.clipboard?.readText && (
+                  <button type="button" className="text-button" onClick={paste}>
+                    <PasteIcon aria-hidden="true" />
+                    Paste
+                  </button>
                 )
               )}
-            </p>
-            {total === 0 && (
-              <p className="checker__empty">
-                We didn't recognise any additives or warning words here. That doesn't mean the product
-                is halal, only that nothing matched our list.
+            </div>
+            {/* The marks sit behind the text you type, line for line. */}
+            <div className="label-input">
+              <p aria-hidden="true">
+                {(result?.segments || [{ text }]).map((segment, position) =>
+                  segment.status ? (
+                    <mark key={position} className={`mark--${segment.status}`}>{segment.text}</mark>
+                  ) : (
+                    <React.Fragment key={position}>{segment.text}</React.Fragment>
+                  )
+                )}{" "}
               </p>
+              <textarea
+                ref={box}
+                id="label-text"
+                spellCheck="false"
+                value={text}
+                onChange={(event) => onChange(event.target.value)}
+                placeholder="For example: sugar, gelatin, E471, 豚肉, 젤라틴"
+              />
+            </div>
+          </div>
+
+          <div className="wrapper__panel">
+            {findings.length > 0 ? (
+              <ul className="findings">
+                {findings.map(({ code, name, note, status, verdict }) => (
+                  <li key={code}>
+                    <strong>{code}</strong>
+                    <em className={`mark mark--${status}`}>{verdict}</em>
+                    {name && <span>{name}</span>}
+                    {note && <small>{note}</small>}
+                  </li>
+                ))}
+              </ul>
+            ) : result ? (
+              <p className="wrapper__nothing">
+                No additives or warning words from our list are on this label. That doesn't mean the
+                product is halal, only that nothing matched.
+              </p>
+            ) : (
+              <>
+                <h3>What the answers mean</h3>
+                <dl className="meanings">
+                  {Object.entries(VERDICTS).map(([key, label]) => (
+                    <div key={key}>
+                      <dt className={`verdict verdict--${key}`}>
+                        <VerdictIcon status={key} />
+                        {label}
+                      </dt>
+                      <dd>{MEANINGS[key]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
             )}
-            <ul className="checker__findings">
-              {result.warnings.map(({ word, meaning, status }) => (
-                <li key={word}>
-                  <span className={`mark mark--${status}`}>{word}</span>
-                  <p>
-                    <strong>{meaning}</strong>
-                  </p>
-                </li>
-              ))}
-              {result.additives.map((additive) => (
-                <li key={additive.id}>
-                  <span className={`mark mark--${additive.verdict}`}>{additive.code}</span>
-                  <p>
-                    <strong>{VERDICTS[additive.verdict]}</strong>
-                    {additive.name && `, ${additive.name}`}
-                    {additive.note && <span className="checker__note">{additive.note}</span>}
-                  </p>
-                </li>
-              ))}
-              {result.unknownCodes.map((code) => (
-                <li key={code}>
-                  <span className="mark mark--unknown">{code}</span>
-                  <p>
-                    <strong>Not in our list</strong>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+          </div>
+        </div>
+
+        <div className="wrapper__bottom">
+          <div className="pills" role="group" aria-label="Try an example">
+            {EXAMPLE_LABELS.map(([name, ingredients]) => (
+              <button key={name} type="button" aria-pressed={text === ingredients} onClick={() => onChange(ingredients)}>
+                {name}
+              </button>
+            ))}
+          </div>
+          <p>This can't confirm a whole product is halal. Look for a certification mark too.</p>
+        </div>
       </div>
     </section>
   );

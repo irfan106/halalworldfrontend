@@ -1,0 +1,320 @@
+/* Ramadan starts when the crescent is seen, so this page opens at night. */
+.explore-head.ramadan-head {
+  background: linear-gradient(#143c47, #1f5f68);
+  color: #fff;
+}
+
+.ramadan-head .wrap {
+  min-height: 324px;
+  justify-content: center;
+}
+
+.ramadan-head .explore-head__top {
+  max-width: 660px;
+}
+
+.ramadan-head .explore-head__top > p {
+  max-width: 30em;
+  font-size: 1.0625rem;
+}
+
+.ramadan-scene {
+  bottom: 0;
+  width: 470px;
+  height: 324px;
+}
+
+.ramadan-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto;
+  align-items: end;
+  gap: 12px;
+  width: 100%;
+}
+
+.ramadan-controls label {
+  color: #fff;
+}
+
+.ramadan-controls .button {
+  min-height: 48px;
+  border-color: transparent;
+  background: #fff;
+}
+
+.ramadan {
+  padding-top: 32px;
+}
+
+.ramadan h2 {
+  font-size: 1.75rem;
+}
+
+.ramadan > div > p {
+  margin-top: 6px;
+}
+
+/* The chosen day. It stays in view while you look through the month. */
+.fast {
+  position: sticky;
+  top: calc(var(--header-height) + 10px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: 40px;
+  padding: 12px 12px 12px 34px;
+  border-radius: 48px;
+  background: var(--green);
+  color: #fff;
+}
+
+.fast h2 {
+  font-size: 1.625rem;
+}
+
+.fast dl {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.fast dl > div {
+  min-width: 164px;
+  padding: 9px 24px 7px;
+  border-radius: 38px;
+  text-align: center;
+}
+
+.fast dt {
+  font-size: 0.9375rem;
+}
+
+.fast dd {
+  margin: 0;
+  font: 700 1.875rem/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.fast .fast__iftar {
+  background: var(--turmeric);
+  color: var(--ink);
+}
+
+.moons {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moons button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 12px;
+  width: 100%;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.moons button:hover {
+  border-color: var(--green);
+}
+
+.moons button[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green-tint);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+.moon circle {
+  fill: #143c47;
+}
+
+.moon path {
+  fill: var(--turmeric);
+}
+
+.moons__date {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.moons__date strong {
+  display: block;
+  font: 700 1.0625rem/1.3 var(--display);
+}
+
+.moons__times {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The day the month leads to. */
+.moons__eid {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 18px;
+  border-radius: 24px;
+  background: var(--turmeric);
+  font-size: 0.9375rem;
+}
+
+.moons__eid strong {
+  font: 700 1.1875rem/1.3 var(--display);
+}
+
+.moons__eid--row {
+  grid-column: 1 / -1;
+}
+
+.ramadan-food {
+  margin-top: 64px;
+}
+
+.ramadan-food > p {
+  margin-top: 6px;
+}
+
+.ramadan-food .pills {
+  margin: 20px 0;
+}
+
+.ramadan-food > .button {
+  margin-top: 24px;
+}
+
+@media (max-width: 1200px) {
+  .ramadan-scene {
+    width: 340px;
+    height: 230px;
+  }
+
+  .ramadan-head .explore-head__top {
+    max-width: min(620px, calc(100% - 350px));
+  }
+
+  .ramadan-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .ramadan-controls .button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .moons {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .ramadan-scene {
+    width: 270px;
+    height: 180px;
+  }
+
+  .ramadan-head .explore-head__top {
+    max-width: calc(100% - 280px);
+  }
+
+  .moons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .ramadan-head .wrap {
+    justify-content: start;
+    padding-bottom: 0;
+  }
+
+  .ramadan-head .explore-head__top {
+    max-width: none;
+  }
+
+  .ramadan-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ramadan-controls .button {
+    justify-self: stretch;
+  }
+
+  .ramadan-scene {
+    width: 100%;
+    height: 176px;
+    margin-top: 8px;
+  }
+
+  .ramadan {
+    padding-top: 20px;
+  }
+
+  .ramadan h2 {
+    font-size: 1.5rem;
+  }
+
+  .fast {
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+    padding: 14px 10px 10px;
+    border-radius: 32px;
+  }
+
+  .fast__day {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 10px;
+    padding-inline: 14px;
+  }
+
+  .fast h2 {
+    font-size: 1.125rem;
+  }
+
+  .fast__day p {
+    font-size: 0.875rem;
+  }
+
+  .fast dl {
+    flex: 1;
+  }
+
+  .fast dl > div {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 10px 4px;
+    border-radius: 24px;
+  }
+
+  .fast dt {
+    font-size: 0.875rem;
+  }
+
+  .fast dd {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .moons {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    gap: 10px;
+  }
+}

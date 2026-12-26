@@ -1,100 +1,172 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import CloseIcon from "@mui/icons-material/Close";
+import FullScreenIcon from "@mui/icons-material/Fullscreen";
+import { STORE_WORDS } from "../../data/storeWords";
 import usePageTitle from "../../lib/usePageTitle";
+import { IngredientsIcon } from "../icons";
+import ProductArt from "./ProductArt";
+import StoreScene from "./StoreScene";
 import "../explore/explore.css";
-import "./trip.css";
+import "./store-guide.css";
 
-const GUIDES = {
-  jp: {
-    name: "Japan",
-    lang: "ja",
-    where: "Ingredients are listed under 原材料名. Allergens such as pork and gelatin often sit at the end, in brackets.",
-    avoid: [
-      ["豚肉", "Pork"], ["ポーク", "Pork"], ["豚脂 / ラード", "Lard"], ["ベーコン", "Bacon"], ["ハム", "Ham"],
-    ],
-    check: [
-      ["ゼラチン", "Gelatin, often from pork"], ["酒 / 酒精", "Alcohol"], ["みりん", "Sweet rice wine"],
-      ["乳化剤", "Emulsifier, source not given"], ["ショートニング", "Shortening, source not given"],
-      ["ポークエキス / 肉エキス", "Pork or meat extract"],
-    ],
-    ask: [["豚肉は入っていますか？", "Does this contain pork?"], ["アルコールは入っていますか？", "Does this contain alcohol?"]],
-  },
-  sk: {
-    name: "South Korea",
-    lang: "ko",
-    where: "Ingredients are listed under 원재료명. Look for the line that ends in 함유, which lists what it contains, pork included.",
-    avoid: [["돼지고기", "Pork"], ["돈지 / 라드", "Lard"], ["베이컨", "Bacon"], ["햄", "Ham"], ["돼지고기 함유", "Contains pork"]],
-    check: [
-      ["젤라틴", "Gelatin, often from pork"], ["주정", "Food alcohol"], ["미림 / 맛술", "Cooking wine"],
-      ["유화제", "Emulsifier, source not given"], ["쇼트닝", "Shortening, source not given"], ["소고기 / 닭고기", "Beef or chicken, rarely halal slaughtered"],
-    ],
-    ask: [["돼지고기가 들어 있나요?", "Does this contain pork?"], ["알코올이 들어 있나요?", "Does this contain alcohol?"]],
-  },
-};
+const splitEnd = (word) => word.match(/^(.*?)([、,・／]?)$/).slice(1);
 
-const Words = ({ words, lang, status }) => (
-  <dl className="words">
-    {words.map(([word, meaning]) => (
-      <div key={word}>
-        <dt><span className={`mark mark--${status}`} lang={lang}>{word}</span></dt>
-        <dd>{meaning}</dd>
-      </div>
-    ))}
-  </dl>
+const Sentence = ({ children }) =>
+  children.split("|").map((part, index) => (
+    <React.Fragment key={part}>
+      {index > 0 && <wbr />}
+      {part}
+    </React.Fragment>
+  ));
+
+// The back of a packet, with the English under every word.
+const ExampleLabel = ({ guide }) => (
+  <figure className="back-label">
+    <div>
+      <p className="back-label__heading" lang={guide.lang}>{guide.heading}</p>
+      <ul>
+        {guide.example.map(([printed, meaning, status]) => {
+          const [word, end] = splitEnd(printed);
+          return (
+            <li key={printed}>
+              <span lang={guide.lang}>
+                {status ? <mark className={`mark mark--${status}`}>{word}</mark> : word}
+                {end}
+              </span>
+              <small>{meaning}</small>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+    <figcaption>A made-up label for biscuits</figcaption>
+  </figure>
 );
 
-const StoreGuidePage = () => {
-  usePageTitle("Convenience store guide");
-  const [params, setParams] = useSearchParams();
-  const code = GUIDES[params.get("country")] ? params.get("country") : "jp";
-  const guide = GUIDES[code];
+const Shelf = ({ id, title, text, words, lang }) => (
+  <section className={`shelf shelf--${id}`} aria-labelledby={`shelf-${id}`}>
+    <h2 id={`shelf-${id}`}>{title}</h2>
+    <p>{text}</p>
+    <ul>
+      {words.map(([word, meaning, kind]) => (
+        <li key={word}>
+          <ProductArt kind={kind} />
+          <div className="shelf__tag">
+            <strong lang={lang}>
+              {word.split(" / ").map((part) => <span key={part}>{part}</span>)}
+            </strong>
+            <span>{meaning}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
+// A question that fills the screen, with answers the staff can point at.
+const Question = ({ phrase, meaning, answers, lang }) => {
+  const dialog = useRef(null);
   return (
-    <div className="wrap store-guide">
-      <div className="explore__head page-head">
-        <h1>Convenience store guide</h1>
-        <div className="country-tabs" role="group" aria-label="Country">
-          {Object.entries(GUIDES).map(([key, { name }]) => (
-            <button key={key} type="button" aria-pressed={key === code} onClick={() => setParams({ country: key }, { replace: true })}>
-              {name}
-            </button>
-          ))}
-        </div>
-      </div>
-      <p className="store-guide__lead">
-        Few snacks in {guide.name} carry a halal mark, so the label is your best guide. {guide.where}
+    <li>
+      <p className="question__bubble">
+        <strong lang={lang}><Sentence>{phrase}</Sentence></strong>
+        <span>{meaning}</span>
       </p>
-
-      <div className="store-guide__grid">
-        <section>
-          <h2>Put it back</h2>
-          <Words words={guide.avoid} lang={guide.lang} status="haram" />
-        </section>
-        <section>
-          <h2>Check further</h2>
-          <Words words={guide.check} lang={guide.lang} status="warning" />
-        </section>
-      </div>
-
-      <section className="store-guide__ask">
-        <h2>Ask the staff</h2>
-        <p>Show them your screen.</p>
+      <button type="button" className="button button--primary" onClick={() => dialog.current.showModal()}>
+        <FullScreenIcon aria-hidden="true" />
+        Show full screen
+      </button>
+      <dialog ref={dialog} className="question-card" aria-label={meaning}>
+        <button type="button" className="menu-button question-card__close" aria-label="Close" onClick={() => dialog.current.close()}>
+          <CloseIcon />
+        </button>
+        <p className="question-card__phrase" lang={lang}><Sentence>{phrase}</Sentence></p>
+        <p>{meaning}</p>
         <ul>
-          {guide.ask.map(([phrase, meaning]) => (
-            <li key={phrase}>
-              <strong lang={guide.lang}>{phrase}</strong>
-              <span>{meaning}</span>
+          {answers.map(([answer, english]) => (
+            <li key={answer}>
+              <strong lang={lang}><Sentence>{answer}</Sentence></strong>
+              <span>{english}</span>
             </li>
           ))}
         </ul>
-      </section>
+      </dialog>
+    </li>
+  );
+};
 
-      <section className="store-guide__next">
-        <h2>Got the label in front of you?</h2>
-        <p>Copy the text from a photo and paste it in. We'll mark what to watch for.</p>
-        <Link className="button button--primary" to="/numbers">Check ingredients</Link>
-      </section>
-    </div>
+const StoreGuidePage = () => {
+  usePageTitle("Convenience store guide");
+  const [params] = useSearchParams();
+  const code = STORE_WORDS[params.get("country")] ? params.get("country") : "jp";
+  const guide = STORE_WORDS[code];
+
+  return (
+    <>
+      <header className="explore-head store-head">
+        <div className="wrap">
+          <div className="explore-head__top">
+            <h1>Convenience store guide</h1>
+            <p>Few snacks in {guide.name} carry a halal mark, so the label is your best guide.</p>
+            <nav className="pills" aria-label="Country">
+              {Object.entries(STORE_WORDS).map(([key, { name }]) => (
+                <Link key={key} to={`?country=${key}`} replace aria-current={key === code ? "page" : undefined}>
+                  {name}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <StoreScene />
+        </div>
+      </header>
+
+      <div className="wrap store-guide">
+        <section className="find-line" aria-labelledby="find-line">
+          <div>
+            <h2 id="find-line">Turn the packet over</h2>
+            <p>
+              Ingredients are listed under <strong lang={guide.lang}>{guide.heading}</strong>. {guide.where}
+            </p>
+            <ul>
+              <li><span className="mark mark--haram">Red</span> Put it back</li>
+              <li><span className="mark mark--warning">Yellow</span> Check further</li>
+            </ul>
+          </div>
+          <ExampleLabel guide={guide} />
+        </section>
+
+        <Shelf id="avoid" title="Put it back" text="Pork, or usually made from it." words={guide.avoid} lang={guide.lang} />
+        <Shelf
+          id="check"
+          title="Check further"
+          text="These can be a problem. Ask the staff, or pick something else."
+          words={guide.check}
+          lang={guide.lang}
+        />
+
+        <section className="questions" aria-labelledby="questions">
+          <h2 id="questions">Ask the staff</h2>
+          <p>Show them your screen. They can point at an answer.</p>
+          <ul>
+            {guide.ask.map(([phrase, meaning]) => (
+              <Question key={phrase} phrase={phrase} meaning={meaning} answers={guide.answers} lang={guide.lang} />
+            ))}
+          </ul>
+        </section>
+
+        <section className="store-guide__next">
+          <div>
+            <h2>Got the label in front of you?</h2>
+            <p>Copy the text from a photo and paste it in. We'll mark what to watch for.</p>
+          </div>
+          <Link className="button button--primary" to="/numbers">
+            <IngredientsIcon />
+            Check ingredients
+          </Link>
+        </section>
+      </div>
+    </>
   );
 };
 

@@ -1,15 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
+import ReportIcon from "@mui/icons-material/FlagOutlined";
 import LanguageIcon from "@mui/icons-material/Language";
 import PhoneIcon from "@mui/icons-material/PhoneOutlined";
+import SeatsIcon from "@mui/icons-material/EventSeatOutlined";
 import ShareIcon from "@mui/icons-material/IosShare";
 import { DAY_NAMES, describeDay, describeOpening } from "../../lib/hours";
 import { describeFact, directionsUrl, FACTS, mapEmbedUrl, placePath } from "../../lib/places";
-import { FACT_ICONS, FactIcon } from "../icons";
+import { FactIcon } from "../icons";
 import AddressCard from "../place/AddressCard";
 import FridayPrayer from "../place/FridayPrayer";
 import NearbyPlaces from "../place/NearbyPlaces";
+import PlaceArt from "./PlaceArt";
+import { describeKind } from "./PlaceCard";
 import SaveButton from "./SaveButton";
 
 const ShareButton = ({ place }) => {
@@ -104,10 +108,54 @@ const Certificate = ({ place }) => {
   );
 };
 
+const FactTiles = ({ place }) => (
+  <dl className="fact-tiles">
+    {FACTS.map((fact) => {
+      const [text, tone] = describeFact(place, fact);
+      // The label already names these, so they only need a yes or no.
+      const isPlain = tone === "unknown" || fact.key === "pork" || fact.key === "alcohol";
+      return (
+        <div key={fact.key} className={`is-${tone}`}>
+          <FactIcon fact={fact.key} value={place.facts[fact.key]} />
+          <dt>{fact.label}</dt>
+          <dd>{isPlain ? text : place.facts[fact.key] === "yes" ? "Yes" : "No"}</dd>
+        </div>
+      );
+    })}
+    {place.seats && (
+      <div>
+        <SeatsIcon aria-hidden="true" />
+        <dt>Seats</dt>
+        <dd>{place.seats}</dd>
+      </div>
+    )}
+  </dl>
+);
+
+const Contact = ({ place }) =>
+  place.website || place.phone ? (
+    <ul className="place-detail__contact">
+      {place.phone && (
+        <li>
+          <PhoneIcon aria-hidden="true" />
+          <a href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}>{place.phone}</a>
+        </li>
+      )}
+      {place.website && (
+        <li>
+          <LanguageIcon aria-hidden="true" />
+          <a href={place.website} target="_blank" rel="noopener noreferrer">
+            Visit website
+          </a>
+        </li>
+      )}
+    </ul>
+  ) : null;
+
 const PlaceDetail = ({ place, isPage }) => {
-  const [imageFailed, setImageFailed] = useState(false);
   const isRestaurant = place.type === "restaurants";
   const Heading = isPage ? "h1" : "h2";
+  const Subheading = isPage ? "h2" : "h3";
   const reportParams = new URLSearchParams({
     type: "correction",
     kind: isRestaurant ? "Restaurant" : "Mosque",
@@ -119,21 +167,10 @@ const PlaceDetail = ({ place, isPage }) => {
   return (
     <article className="place-detail">
       <div className="place-detail__main">
-        {place.image && !imageFailed && (
-          <img
-            className="place-detail__image"
-            src={place.image}
-            alt={place.name}
-            onError={() => setImageFailed(true)}
-          />
-        )}
+        {(isRestaurant || place.image) && <PlaceArt place={place} alt={place.name} />}
         <Heading>{place.name}</Heading>
         {place.localName && <p className="place-detail__local">{place.localName}</p>}
-        <p className="place-detail__address">{place.address || place.area}</p>
-        {place.localAddress && (
-          <p className="place-detail__local" lang={place.country === "jp" ? "ja" : "ko"}>{place.localAddress}</p>
-        )}
-        {place.station && <p className="place-detail__station">{place.station}</p>}
+        <p className="place-detail__kind">{describeKind(place)}</p>
         <OpeningHours place={place} />
 
         <div className="place-detail__actions">
@@ -144,67 +181,35 @@ const PlaceDetail = ({ place, isPage }) => {
           <SaveButton place={place} />
           <ShareButton place={place} />
         </div>
-        <AddressCard key={place.id} place={place} />
 
         {isRestaurant && (
-          <dl className="fact-table">
-            {FACTS.map((fact) => {
-              const [label, tone] = describeFact(place, fact);
-              const Icon = FACT_ICONS[fact.key];
-              return (
-                <div key={fact.key}>
-                  <dt>
-                    <Icon />
-                    {fact.label}
-                  </dt>
-                  <dd className={`fact fact--${tone}`}>
-                    {tone !== "unknown" && <FactIcon fact={fact.key} value={place.facts[fact.key]} />}
-                    {fact.key === "pork" || fact.key === "alcohol" || tone === "unknown"
-                      ? label
-                      : place.facts[fact.key] === "yes"
-                      ? "Yes"
-                      : "No"}
-                  </dd>
-                </div>
-              );
-            })}
-            {place.seats && (
-              <div>
-                <dt>Seats</dt>
-                <dd>{place.seats}</dd>
-              </div>
-            )}
-          </dl>
+          <section>
+            <Subheading>Halal details</Subheading>
+            <FactTiles place={place} />
+          </section>
         )}
-
         {isRestaurant && <Certificate place={place} />}
-        {place.type === "mosques" && <FridayPrayer place={place} />}
+        {!isRestaurant && <FridayPrayer place={place} />}
 
-        {place.description && <p className="place-detail__description">{place.description}</p>}
+        {place.description && (
+          <section>
+            <Subheading>About</Subheading>
+            <p className="place-detail__description">{place.description}</p>
+          </section>
+        )}
       </div>
 
       <div className="place-detail__side">
-        {(place.website || place.phone) && (
-          <ul className="place-detail__contact">
-            {place.phone && (
-              <li>
-                <PhoneIcon aria-hidden="true" />
-                <a href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}>{place.phone}</a>
-              </li>
-            )}
-            {place.website && (
-              <li>
-                <LanguageIcon aria-hidden="true" />
-                <a href={place.website} target="_blank" rel="noopener noreferrer">
-                  Visit website
-                </a>
-              </li>
-            )}
-          </ul>
-        )}
-
-        <NearbyPlaces place={place} />
-
+        <section>
+          <Subheading>Getting there</Subheading>
+          <p>{place.address || place.area}</p>
+          {place.localAddress && (
+            <p className="place-detail__local" lang={place.country === "jp" ? "ja" : "ko"}>{place.localAddress}</p>
+          )}
+          {place.station && <p className="place-detail__station">{place.station}</p>}
+          <AddressCard key={place.id} place={place} />
+          <Contact place={place} />
+        </section>
         <iframe
           className="place-detail__map"
           title={`Map showing ${place.name}`}
@@ -213,12 +218,17 @@ const PlaceDetail = ({ place, isPage }) => {
           referrerPolicy="no-referrer"
         />
 
+        <NearbyPlaces place={place} />
+
         <p className="place-detail__caution">
           {isRestaurant
-            ? "Menus and certificates change. Check with the restaurant before you order. "
-            : "Opening times and access can change. Call ahead if you can. "}
-          <Link to={reportUrl}>Report a mistake</Link>
+            ? "Menus and certificates change. Check with the restaurant before you order."
+            : "Opening times and access can change. Call ahead if you can."}
         </p>
+        <Link className="icon-link" to={reportUrl}>
+          <ReportIcon aria-hidden="true" />
+          Report a mistake
+        </Link>
       </div>
     </article>
   );

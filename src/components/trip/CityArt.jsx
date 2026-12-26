@@ -181,7 +181,7 @@ const CityArt = ({ scene, label, className, keepTop }) => {
   const Scene = SCENES[scene];
   return (
     <svg
-      className={className}
+      className={["city-art", className].filter(Boolean).join(" ")}
       viewBox="0 0 600 400"
       preserveAspectRatio={keepTop ? "xMidYMin slice" : "xMidYMid slice"}
       role={label ? "img" : undefined}

@@ -1,0 +1,230 @@
+.airports-head .wrap {
+  min-height: 216px;
+  justify-content: center;
+}
+
+.airports-head .explore-head__top {
+  max-width: 620px;
+}
+
+.airports-head .explore-head__top p {
+  font-size: 1.0625rem;
+}
+
+.airport-scene {
+  bottom: 0;
+  height: 196px;
+}
+
+.airports {
+  display: grid;
+  grid-template-columns: 372px minmax(0, 1fr);
+  align-items: start;
+  gap: 44px;
+  padding-top: 40px;
+}
+
+/* The departures board. */
+.board {
+  padding: 22px 14px 14px;
+  border-radius: 32px;
+  background: var(--green-dark);
+  color: #fff;
+}
+
+.board section + section {
+  margin-top: 18px;
+}
+
+.board h2 {
+  padding: 0 14px 6px;
+  font: 600 0.9375rem/1.5 var(--text);
+  color: #c4dccd;
+}
+
+.board ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board a {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 16px 0 14px;
+  border-radius: 23px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.board a:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.board a strong {
+  color: var(--turmeric);
+  font: 700 1.125rem/1 var(--display);
+}
+
+.board a small {
+  color: #c4dccd;
+  font-size: 0.875rem;
+  word-spacing: 4px;
+}
+
+.board a[aria-current] {
+  background: var(--turmeric);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.board a[aria-current] :is(strong, small) {
+  color: inherit;
+}
+
+.airport h2 {
+  font-size: 2.25rem;
+}
+
+.airport > h3 {
+  margin: 32px 0 14px;
+  font-size: 1.375rem;
+}
+
+.airport p {
+  max-width: 68ch;
+}
+
+.airport .airport__source {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* Each terminal is a yellow airport sign. */
+.terminals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.terminal {
+  overflow: hidden;
+  padding-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+
+.terminal h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 18px;
+  background: var(--turmeric);
+  font: 700 1.125rem/1.25 var(--display);
+}
+
+.terminal h4 svg {
+  flex: none;
+  font-size: 1.625rem;
+}
+
+.terminal p {
+  padding: 14px 18px 0;
+}
+
+.terminal p strong {
+  display: block;
+}
+
+.terminal--none h4 {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.terminal--none p {
+  color: var(--muted);
+}
+
+@media (max-width: 1060px) {
+  .airports {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 24px;
+  }
+
+  /* The board turns into one row that slides sideways. */
+  .board {
+    display: flex;
+    gap: 6px;
+    margin-inline: -32px;
+    padding: 12px 32px;
+    border-radius: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .board section + section {
+    margin: 0;
+  }
+
+  .board h2,
+  .board a small {
+    display: none;
+  }
+
+  .board ul {
+    display: flex;
+    gap: 6px;
+  }
+
+  .board a {
+    display: flex;
+    gap: 10px;
+    padding: 0 18px;
+    background: rgb(255 255 255 / 10%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 960px) {
+  .airports-head .explore-head__top {
+    max-width: 56%;
+  }
+}
+
+@media (max-width: 760px) {
+  .airports-head .wrap {
+    justify-content: start;
+    padding-bottom: 0;
+  }
+
+  .airports-head .explore-head__top {
+    max-width: none;
+  }
+
+  .airport-scene {
+    height: 150px;
+  }
+
+  .airports {
+    padding-top: 0;
+  }
+
+  .board {
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+
+  .airport h2 {
+    font-size: 1.75rem;
+  }
+}

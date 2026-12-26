@@ -1,0 +1,284 @@
+.route-head .wrap {
+  min-height: 336px;
+  justify-content: center;
+}
+
+.route-head .explore-head__top {
+  max-width: 640px;
+}
+
+.route-head .explore-head__top > p {
+  max-width: 32em;
+  font-size: 1.0625rem;
+}
+
+/* The edges fade, so the train can leave without being cut off. */
+.train-scene {
+  bottom: 0;
+  height: 250px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14% 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14% 90%, transparent);
+}
+
+.route-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  width: 100%;
+}
+
+.route-form > button {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+}
+
+.route-form > button:hover {
+  background: var(--green-dark);
+}
+
+.route-form > button svg {
+  transform: rotate(90deg);
+}
+
+.route {
+  padding-top: 36px;
+}
+
+.route__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.route__head h2 {
+  font-size: 1.75rem;
+}
+
+.line-map {
+  margin: 20px 0 40px;
+  padding: 6px 12px 14px;
+  border-radius: 32px;
+  background: var(--green-tint);
+}
+
+.line-map ol {
+  display: grid;
+  grid-auto-columns: minmax(7.75rem, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.line-map li {
+  position: relative;
+}
+
+/* The track runs behind the stops, from the first to the last. */
+.line-map li::before {
+  content: "";
+  position: absolute;
+  top: calc(12px + 2.6em + 12px + 9px);
+  right: -1px;
+  left: 0;
+  height: 8px;
+  background: var(--green);
+}
+
+.line-map li:first-child::before {
+  left: 50%;
+}
+
+.line-map li:last-child::before {
+  right: 50%;
+}
+
+.line-map button {
+  position: relative;
+  display: grid;
+  grid-template-rows: 2.6em 26px auto;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 2px;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.line-map strong {
+  align-self: end;
+  font: 700 1rem/1.3 var(--display);
+}
+
+.line-map i {
+  width: 26px;
+  height: 26px;
+  border: 6px solid var(--green);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.line-map span {
+  padding: 3px 7px;
+  border-radius: var(--pill);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.line-map .is-empty i {
+  border-color: #8da398;
+}
+
+.line-map .is-empty span {
+  color: var(--muted);
+}
+
+.line-map button:hover span {
+  background: #fff;
+}
+
+.line-map [aria-current] i {
+  background: var(--turmeric);
+  box-shadow: 0 0 0 5px var(--turmeric);
+}
+
+.line-map [aria-current] span,
+.line-map .is-empty [aria-current] span {
+  background: var(--turmeric);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.route-stop h2 {
+  font-size: 2.25rem;
+}
+
+.route-stop > p {
+  margin-top: 4px;
+}
+
+.route-stop h2 ~ .place-cards,
+.route-stop h2 + .place-cards {
+  margin-top: 18px;
+}
+
+.route-stop > h3 {
+  margin-top: 40px;
+  font-size: 1.5rem;
+}
+
+.route-stop__more {
+  margin-top: 20px;
+}
+
+.route-stop__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 44px;
+}
+
+.route-stop__nav .button--primary {
+  margin-left: auto;
+}
+
+.route__note {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 1160px) {
+  .train-scene {
+    width: 320px;
+    height: 176px;
+  }
+
+  .route-head .explore-head__top {
+    max-width: min(640px, calc(100% - 330px));
+  }
+}
+
+@media (max-width: 760px) {
+  .route-head .wrap {
+    justify-content: start;
+    padding-bottom: 0;
+  }
+
+  .route-head .explore-head__top {
+    max-width: none;
+  }
+
+  .train-scene {
+    width: 100%;
+    height: 170px;
+  }
+
+  /* From above To, with the swap button beside both. */
+  .route-form {
+    grid-template-columns: minmax(0, 1fr) 48px;
+  }
+
+  .route-form > button {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .route-form > button svg {
+    transform: none;
+  }
+
+  .route {
+    padding-top: 24px;
+  }
+
+  .route__head h2 {
+    font-size: 1.375rem;
+  }
+
+  .route__head .pills button {
+    padding-inline: 11px;
+    font-size: 0.875rem;
+  }
+
+  .line-map {
+    margin: 16px -20px 28px;
+    padding-inline: 0;
+    border-radius: 0;
+  }
+
+  .line-map ol {
+    grid-auto-columns: 8rem;
+    scrollbar-width: none;
+  }
+
+  .route-stop h2 {
+    font-size: 1.75rem;
+  }
+
+  .route-stop__nav .button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

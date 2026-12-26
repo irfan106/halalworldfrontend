@@ -3,7 +3,7 @@ import { GUIDES } from "../data/guides";
 import { findRoute, stopCoords, stopNames } from "../data/routes";
 import { describeDistance, distanceKm, nearest } from "./geo";
 import { isMosque } from "./places";
-import { dateAt, formatTime, hijriParts, prayerTimes, ramadanDates } from "./prayer";
+import { addDays, dateAt, formatTime, hijriParts, prayerTimes, ramadanDates } from "./prayer";
 
 test("finds the stops between two cities in both directions", () => {
   const route = findRoute("jp", "Tokyo", "Kyoto");
@@ -76,4 +76,10 @@ test("tells mosques from prayer rooms in shops and hotels", () => {
   const name = (value) => isMosque({ type: "mosques", name: value });
   expect(["Tokyo Camii", "Masjid Assalam", "Musholla Al-Noor", "Kobe Mosque"].map(name)).toEqual([true, true, true, true]);
   expect(["Lotte World Mall", "Narita International Airport"].map(name)).toEqual([false, false]);
+});
+
+test("the day after the last day of Ramadan is the first of Shawwal", () => {
+  const { days } = ramadanDates(new Date(2026, 11, 26, 12));
+  const { day, month } = hijriParts(addDays(days[days.length - 1], 1));
+  expect([day, month]).toEqual([1, 10]);
 });

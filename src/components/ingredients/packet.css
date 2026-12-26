@@ -1,0 +1,18 @@
+/* The colour of a packet is the answer for its label. */
+[class*="packet--"] {
+  --packet: #1f5f68;
+  --packet-ink: #fff;
+}
+
+.packet--haram {
+  --packet: #b3392a;
+}
+
+.packet--check {
+  --packet: var(--turmeric);
+  --packet-ink: var(--ink);
+}
+
+.packet--fine {
+  --packet: var(--green);
+}

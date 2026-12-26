@@ -1,97 +1,168 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import BookmarkIcon from "@mui/icons-material/BookmarkBorder";
+import HistoryIcon from "@mui/icons-material/History";
+import LocationIcon from "@mui/icons-material/MyLocation";
+import RulesIcon from "@mui/icons-material/Tune";
+import { VERDICTS } from "../../lib/additives";
 import usePageTitle from "../../lib/usePageTitle";
+import Contribute from "../home/Contribute";
+import { FactIcon, MuslimMenuIcon } from "../icons";
+import VerdictIcon from "../ingredients/VerdictIcon";
+import PassportScene from "./PassportScene";
+import SourceArt from "./SourceArt";
+import "../explore/explore.css";
 import "./about.css";
 
 const TERMS = [
-  ["Halal certified", "The listing says the place holds a halal certificate. Ask to see it if that matters to you."],
-  ["Not certified", "No certificate is listed. The food may still be suitable, so ask what they serve."],
-  ["Muslim menu", "Some dishes are prepared for Muslim guests, though other dishes may not be halal."],
-  ["Serves pork or alcohol", "It's sold on the premises. Ask about separate kitchens and utensils."],
-  ["Not stated", "We don't know. We'd rather say so than guess."],
+  {
+    tone: "good",
+    icon: <FactIcon fact="certified" value="yes" />,
+    term: "Halal certified",
+    meaning: "The listing says the place holds a halal certificate. Ask to see it if that matters to you.",
+  },
+  {
+    tone: "good",
+    icon: <MuslimMenuIcon />,
+    term: "Muslim menu",
+    meaning: "Some dishes are prepared for Muslim guests, though other dishes may not be halal.",
+  },
+  {
+    tone: "neutral",
+    icon: <FactIcon fact="certified" value="no" />,
+    term: "Not certified",
+    meaning: "No certificate is listed. The food may still be suitable, so ask what they serve.",
+  },
+  {
+    tone: "warn",
+    icon: <FactIcon fact="alcohol" value="yes" />,
+    term: "Serves pork or alcohol",
+    meaning: "It's sold on the premises. Ask about separate kitchens and utensils.",
+  },
+  {
+    tone: "unknown",
+    icon: <VerdictIcon status="depends" />,
+    term: "Not stated",
+    meaning: "We don't know. We'd rather say so than guess.",
+  },
 ];
 
 const ADDITIVES = [
-  ["halal", "Halal", "Generally accepted as halal."],
-  ["depends", "Depends on source", "Usually halal, but not when it's made with alcohol, pork or another source the note describes."],
-  ["doubtful", "Doubtful", "Can come from halal or haram sources, and the label won't tell you which."],
-  ["haram", "Haram", "Listed as not permitted. Scholars differ on some, and the note says where that applies."],
+  ["halal", "good", "Generally accepted as halal."],
+  ["depends", "warn", "Usually halal, but not when it's made with alcohol, pork or another source the note describes."],
+  ["doubtful", "warn", "Can come from halal or haram sources, and the label won't tell you which."],
+  ["haram", "bad", "Listed as not permitted. Scholars differ on some, and the note says where that applies."],
+].map(([status, tone, meaning]) => ({
+  tone,
+  icon: <VerdictIcon status={status} />,
+  term: VERDICTS[status],
+  meaning,
+}));
+
+const KEPT = [
+  [LocationIcon, "Your location", "Used only while the page is open. We don't store it or send it anywhere."],
+  [BookmarkIcon, "Saved places", "Kept in your browser until you clear its data."],
+  [RulesIcon, "Your halal rules", "Kept in your browser, along with your text size."],
+  [HistoryIcon, "Recently viewed", "Only the last six, kept in your browser."],
 ];
+
+// Each word wears the colour it has on the site.
+const Terms = ({ items, className }) => (
+  <dl className={`terms ${className}`}>
+    {items.map(({ tone, icon, term, meaning }) => (
+      <div key={term} className={`term term--${tone}`}>
+        <dt>
+          {icon}
+          {term}
+        </dt>
+        <dd>{meaning}</dd>
+      </div>
+    ))}
+  </dl>
+);
 
 const About = () => {
   usePageTitle("About");
   return (
-    <div className="wrap about">
-      <header className="page-head">
-        <h1>About Halal World</h1>
-        <p>
-          Eating and praying away from home shouldn't take an evening of research. Halal World puts
-          halal restaurants, mosques and prayer rooms in Japan, South Korea and Canada in one place,
-          with the details that help you decide.
-        </p>
+    <>
+      <header className="explore-head explore-head--page">
+        <div className="wrap">
+          <div className="explore-head__top">
+            <h1>About Halal World</h1>
+            <p>
+              Eating and praying away from home shouldn't take an evening of research. Here are halal restaurants,
+              mosques and prayer rooms in Japan, South Korea and Canada, with the details that help you decide.
+            </p>
+          </div>
+          <PassportScene />
+        </div>
       </header>
 
-      <section>
-        <h2>What the restaurant details mean</h2>
-        <dl className="about__terms">
-          {TERMS.map(([term, meaning]) => (
-            <div key={term}>
-              <dt>{term}</dt>
-              <dd>{meaning}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <div className="wrap about">
+        <section aria-labelledby="terms-title">
+          <h2 id="terms-title">What the restaurant labels mean</h2>
+          <Terms items={TERMS} className="terms--five" />
+        </section>
 
-      <section>
-        <h2>What the additive statuses mean</h2>
-        <dl className="about__terms">
-          {ADDITIVES.map(([key, term, meaning]) => (
-            <div key={key}>
-              <dt>
-                <span className={`mark mark--${key}`}>{term}</span>
-              </dt>
-              <dd>{meaning}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+        <section aria-labelledby="additives-title">
+          <h2 id="additives-title">What the ingredient labels mean</h2>
+          <Terms items={ADDITIVES} className="terms--four" />
+        </section>
 
-      <section>
-        <h2>Where the information comes from</h2>
-        <p>
-          Restaurant and mosque details come from our own listings. Map positions, shops and
-          most opening hours come from{" "}
-          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
-            OpenStreetMap contributors
-          </a>
-          , matched by address, so a pin can be a street away. Other hours come from the
-          restaurant's own website. We show hours, Friday prayer times and certifiers only where we
-          have a source.
-        </p>
-        <p>
-          We don't certify anything ourselves. The stamp in our logo is our name, not a halal
-          certificate, and it doesn't vouch for any place listed here.
-        </p>
-      </section>
+        <section className="no-certificate" aria-labelledby="certify-title">
+          <div>
+            <h2 id="certify-title">We don't certify anything ourselves</h2>
+            <p>
+              The stamp in our logo says halal because that's our name. It isn't a halal certificate, and it doesn't
+              vouch for any place listed here.
+              Restaurants close, menus change and certificates expire, so confirm with the place itself.
+            </p>
+          </div>
+          <img className="no-certificate__stamp" src="/stamp-light.svg" alt="" />
+        </section>
 
-      <section>
-        <h2>Your location and settings</h2>
-        <p>
-          "Near me" uses your location only while the page is open. We don't store it or send it
-          anywhere. Saved places, halal rules and recently viewed places stay in your browser.
-        </p>
-      </section>
+        <section aria-labelledby="sources-title">
+          <h2 id="sources-title">Where the information comes from</h2>
+          <ul className="sources">
+            <li>
+              <SourceArt source="listings" />
+              <h3>Our own listings</h3>
+              <p>Restaurant and mosque details.</p>
+            </li>
+            <li>
+              <SourceArt source="map" />
+              <h3>
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+                  OpenStreetMap contributors
+                </a>
+              </h3>
+              <p>Map positions, shops and most opening hours. Matched by address, so a pin can be a street away.</p>
+            </li>
+            <li>
+              <SourceArt source="website" />
+              <h3>Restaurants' own websites</h3>
+              <p>Other opening hours.</p>
+            </li>
+          </ul>
+          <p className="about__note">
+            We show hours, Friday prayer times and certifiers only where we have a source.
+          </p>
+        </section>
 
-      <section>
-        <h2>Help keep it accurate</h2>
-        <p>
-          Restaurants close, menus change and certificates expire. Use this site as a starting point
-          and confirm with the place itself. If you find something wrong, <Link to="/contact?type=correction">report a mistake</Link>,
-          or <Link to="/contact?type=addition">suggest a place</Link> we don't have.
-        </p>
-      </section>
-    </div>
+        <section aria-labelledby="privacy-title">
+          <h2 id="privacy-title">What stays on your device</h2>
+          <ul className="kept">
+            {KEPT.map(([Icon, title, text]) => (
+              <li key={title}>
+                <Icon aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <Contribute className="wrap about__contribute" />
+    </>
   );
 };
 

@@ -101,6 +101,72 @@ export const ClockIcon = (props) => (
   </Icon>
 );
 
+export const RestaurantIcon = (props) => (
+  <Icon {...props}>
+    <path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3" />
+    <path d="M17.5 21V3c-2.4 1.6-3.5 4.4-3.5 7.4 0 1.7 1 2.8 3.5 2.8" />
+  </Icon>
+);
+
+// A dome beside its minaret.
+export const MosqueIcon = (props) => (
+  <Icon {...props}>
+    <path d="M2.8 20.5h18.4M4 20.5V8l1.4-3L6.8 8v12.5M9.5 20.5v-7h10v7" />
+    <path d="M9.5 13.5c0-3.4 3-4.2 5-6.7 2 2.5 5 3.3 5 6.7M14.5 6.8V4M13 20.5v-2.2a1.5 1.5 0 0 1 3 0v2.2" />
+  </Icon>
+);
+
+export const ShopIcon = (props) => (
+  <Icon {...props}>
+    <path d="M5 8h14l1 12.5H4Z" />
+    <path d="M8.5 11V6.5a3.5 3.5 0 0 1 7 0V11" />
+  </Icon>
+);
+
+export const TripIcon = (props) => (
+  <Icon {...props}>
+    <circle cx="5.5" cy="19" r="2" />
+    <path d="M18 11.5c2-2.4 3-4.2 3-5.6a3 3 0 0 0-6 0c0 1.4 1 3.2 3 5.6Z" />
+    <path d="M7.5 19h7.8c3 0 3-4.4 0-4.4H8.6c-3 0-3-4.6 0-4.6H12" />
+  </Icon>
+);
+
+// The back of a packet under a magnifying glass.
+export const IngredientsIcon = (props) => (
+  <Icon {...props}>
+    <path d="M18 8.5v-5H4.5v17H10M8 8h6M8 12h2.5" />
+    <circle cx="15.5" cy="15.5" r="3.7" />
+    <path d="m18.2 18.2 2.8 2.8" />
+  </Icon>
+);
+
+export const RamadanIcon = (props) => (
+  <Icon {...props}>
+    <path d="M20 14.4A8.4 8.4 0 1 1 9.8 4 6.7 6.7 0 0 0 20 14.4Z" />
+    <path d="M17 3.5v4M15 5.5h4" />
+  </Icon>
+);
+
+export const AirportIcon = (props) => (
+  <Icon {...props}>
+    <path d="M20.4 3.6c-1.1-1.1-2.7-.7-3.6.2l-3.3 3.3-8.6-2-1.4 1.4 7 3.8-3.2 3.3-2.6-.4-1.2 1.2 3.9 2.1 2.1 3.9 1.2-1.2-.4-2.6 3.3-3.2 3.8 7 1.4-1.4-2-8.6 3.3-3.3c1-.8 1.4-2.4.3-3.5Z" />
+  </Icon>
+);
+
+export const CityIcon = (props) => (
+  <Icon {...props}>
+    <path d="M2.8 20.5h18.4M4.5 20.5v-9H10v9M10 20.5v-17h6v17M16 9h3.5v11.5" />
+    <path d="M13 7v.2M13 10.5v.2M13 14v.2M7.2 15v.2" />
+  </Icon>
+);
+
+export const StoreIcon = (props) => (
+  <Icon {...props}>
+    <path d="M5 3.5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z" />
+    <path d="M4.5 11.3v9.2h15v-9.2M10 20.5V15h4v5.5" />
+  </Icon>
+);
+
 export const FACT_ICONS = {
   certified: CertifiedIcon,
   pork: PorkIcon,

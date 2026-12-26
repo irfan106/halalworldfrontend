@@ -1,0 +1,436 @@
+/* The shop sinks behind the bottom edge as you scroll. */
+.store-head {
+  overflow: clip;
+}
+
+.store-head .wrap {
+  min-height: 270px;
+  justify-content: center;
+}
+
+.store-head .explore-head__top {
+  max-width: 600px;
+}
+
+.store-head .explore-head__top > p {
+  max-width: 28em;
+  font-size: 1.0625rem;
+}
+
+.store-head .store-scene {
+  bottom: 0;
+  width: 420px;
+  height: 226px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10% 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10% 95%, transparent);
+}
+
+.store-guide {
+  padding-top: 48px;
+}
+
+.store-guide section + section {
+  margin-top: 64px;
+}
+
+.store-guide h2 {
+  font-size: 2.25rem;
+}
+
+.store-guide h2 + p {
+  margin-top: 6px;
+}
+
+/* The line to find, on the back of a packet */
+.find-line {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 28px 64px;
+}
+
+.find-line > div > p strong {
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+}
+
+.find-line > div > ul {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.find-line > div .mark {
+  display: inline-block;
+  min-width: 74px;
+  margin-right: 8px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.back-label {
+  position: relative;
+  margin: 0;
+  padding: 44px 32px 40px;
+  background: var(--turmeric);
+  text-align: center;
+}
+
+/* The sealed ends of the bag */
+.back-label::before,
+.back-label::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 22px;
+  background: repeating-linear-gradient(90deg, #d99a12 0 5px, #f3b61f 5px 10px);
+}
+
+.back-label::before {
+  top: 0;
+}
+
+.back-label::after {
+  bottom: 0;
+}
+
+.back-label > div {
+  padding: 22px 24px;
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+}
+
+.back-label__heading {
+  width: fit-content;
+  margin-bottom: 14px;
+  padding: 3px 14px;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.back-label ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.back-label li {
+  display: grid;
+  gap: 2px;
+}
+
+.back-label li span {
+  width: fit-content;
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.back-label li .mark {
+  margin-left: -5px;
+  border-radius: 6px;
+}
+
+.back-label small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.back-label figcaption {
+  margin: 10px 0 0;
+  font-size: 0.875rem;
+}
+
+/* Products on a shop shelf. The price tag holds the word and its meaning. */
+.shelf > ul {
+  --plank: #9c3120;
+  --light: #fbe4dd;
+  --strip: #fdf3f0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 24px 0 0;
+  padding: 0;
+  border-radius: 32px;
+  background: var(--light);
+  list-style: none;
+  overflow: hidden;
+}
+
+.shelf--check > ul {
+  --plank: #a8650f;
+  --light: #fdf0cd;
+  --strip: #fff9e9;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.shelf li {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.product-art {
+  display: block;
+  justify-self: center;
+  width: min(100% - 28px, 150px);
+  margin-top: 28px;
+}
+
+.shelf__tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  padding: 28px 8px 22px;
+  text-align: center;
+}
+
+/* The plank and the strip below it, a hair wider than the tag so that
+   neighbours meet without a seam. */
+.shelf__tag::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1px;
+  z-index: -1;
+  border-top: 14px solid var(--plank);
+  background: var(--strip);
+}
+
+.shelf__tag strong {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.shelf__tag strong span {
+  display: block;
+}
+
+.shelf__tag > span {
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* What to say, as speech bubbles */
+.questions > ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.questions > ul > li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: start;
+}
+
+.question__bubble {
+  position: relative;
+  display: grid;
+  align-content: center;
+  width: 100%;
+  gap: 4px;
+  margin-bottom: 30px;
+  padding: 30px 34px;
+  border-radius: 32px;
+  background: var(--green-tint);
+}
+
+.question__bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 44px;
+  border: solid transparent;
+  border-width: 18px 22px 0 0;
+  border-top-color: var(--green-tint);
+}
+
+.question__bubble strong {
+  font-size: 1.75rem;
+  line-height: 1.35;
+}
+
+/* Break between words, as the language does. */
+.question__bubble strong,
+.question-card__phrase,
+.question-card li strong {
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.question-card {
+  width: min(860px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 24px 32px 32px;
+  border: 0;
+  border-radius: 32px;
+  color: var(--ink);
+}
+
+.question-card::backdrop {
+  background: rgb(15 35 24 / 70%);
+}
+
+.question-card__close {
+  display: grid;
+  margin: -6px -14px 0 auto;
+}
+
+.question-card__phrase {
+  font-weight: 700;
+  font-size: clamp(2rem, 1.2rem + 4vw, 3.5rem);
+  line-height: 1.3;
+}
+
+.question-card ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question-card li {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 20px 14px;
+  border-radius: 24px;
+  background: var(--green-tint);
+  text-align: center;
+}
+
+.question-card li strong {
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+
+.store-guide__next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  padding: 34px 40px;
+  border-radius: 32px;
+  background: #cfe6ea;
+}
+
+.store-guide__next h2 {
+  font-size: 1.625rem;
+}
+
+@media (max-width: 1060px) {
+  .store-head .explore-head__top {
+    max-width: calc(100% - 330px);
+  }
+
+  .store-head .store-scene {
+    width: 320px;
+    height: 176px;
+  }
+
+  .find-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shelf--check > ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .store-head .wrap {
+    justify-content: start;
+    padding-bottom: 0;
+  }
+
+  .store-head .explore-head__top {
+    max-width: none;
+  }
+
+  .store-head .store-scene {
+    width: 100%;
+    height: 160px;
+  }
+
+  .store-guide {
+    padding-top: 32px;
+  }
+
+  .store-guide section + section {
+    margin-top: 48px;
+  }
+
+  .store-guide h2 {
+    font-size: 1.75rem;
+  }
+
+  .back-label {
+    padding-inline: 16px;
+  }
+
+  .back-label > div {
+    padding: 18px;
+  }
+
+  .shelf > ul,
+  .shelf--check > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 28px;
+  }
+
+  /* Five products: the last one gets a shelf to itself. */
+  .shelf li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .product-art {
+    width: min(100% - 36px, 130px);
+    margin-top: 20px;
+  }
+
+  .questions > ul,
+  .question-card ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .question__bubble {
+    margin-bottom: 26px;
+    padding: 22px 24px;
+    border-radius: 28px;
+  }
+
+  .question__bubble strong {
+    font-size: min(1.5rem, 7vw);
+  }
+
+  .question-card {
+    padding: 20px 22px 24px;
+  }
+
+  .question-card li {
+    padding-block: 14px;
+  }
+
+  .store-guide__next {
+    padding: 26px 24px;
+    border-radius: 28px;
+  }
+}

@@ -2,11 +2,12 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import SearchIcon from "@mui/icons-material/Search";
 import { COUNTRY_LIST } from "../../lib/countries";
+import Dropdown from "../controls/Dropdown";
+import { MosqueIcon, RestaurantIcon } from "../icons";
 
-const HomeSearch = () => {
+const HomeSearch = ({ country, onCountry }) => {
   const navigate = useNavigate();
   const [type, setType] = useState("restaurants");
-  const [country, setCountry] = useState("jp");
   const [query, setQuery] = useState("");
 
   const handleSubmit = (event) => {
@@ -20,9 +21,9 @@ const HomeSearch = () => {
       <fieldset className="home-search__types">
         <legend className="visually-hidden">What are you looking for?</legend>
         {[
-          ["restaurants", "Restaurants"],
-          ["mosques", "Mosques and prayer rooms"],
-        ].map(([value, label]) => (
+          ["restaurants", "Restaurants", RestaurantIcon],
+          ["mosques", "Mosques", MosqueIcon],
+        ].map(([value, label, Icon]) => (
           <label key={value}>
             <input
               type="radio"
@@ -31,26 +32,21 @@ const HomeSearch = () => {
               checked={type === value}
               onChange={() => setType(value)}
             />
-            <span>{label}</span>
+            <span>
+              <Icon />
+              {label}
+            </span>
           </label>
         ))}
       </fieldset>
       <div className="home-search__fields">
-        <label className="visually-hidden" htmlFor="home-country">
-          Country
-        </label>
-        <select
-          id="home-country"
-          className="field"
+        <Dropdown
+          label="Country"
+          hideLabel
+          options={COUNTRY_LIST.map(({ code, name }) => ({ value: code, label: name }))}
           value={country}
-          onChange={(event) => setCountry(event.target.value)}
-        >
-          {COUNTRY_LIST.map(({ code, name }) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
+          onChange={onCountry}
+        />
         <label className="visually-hidden" htmlFor="home-query">
           City, station or name
         </label>

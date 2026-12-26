@@ -41,7 +41,7 @@ export const hijriParts = (date) => {
   return { day: parseInt(parts.day, 10), month: parseInt(parts.month, 10), year: parseInt(parts.year, 10) };
 };
 
-const addDays = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, 12);
+export const addDays = (date, days) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, 12);
 
 // The current Ramadan, or the next one, as a list of dates.
 export const ramadanDates = (today) => {

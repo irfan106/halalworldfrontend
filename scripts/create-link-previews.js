@@ -4,6 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const prefectures = require("../src/data/prefectures.json");
 
 const BUILD = path.join(__dirname, "..", "build");
 const SITE = (process.env.SITE_URL || "https://halal-world-dc9dd.web.app").replace(/\/$/, "");
@@ -46,7 +47,7 @@ const writePage = (route, { title, description, image }) => {
 
 const loadPlaces = async (type, country) => {
   const facts = type === "restaurants" ? "halalCertification pork alcohol imgUrl" : "";
-  const query = `{ places: ${type}(country: "${country}", limit: 10000, offset: 0) { _id name prefecture ${facts} } }`;
+  const query = `{ places: ${type}(country: "${country}", limit: 10000, offset: 0) { _id name prefecture location ${facts} } }`;
   const response = await fetch(API, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -59,8 +60,16 @@ const loadPlaces = async (type, country) => {
   return data.places.filter((place) => place && /^[\w-]+$/.test(place._id));
 };
 
+// The same rule as toArea in src/lib/places.js: trust the address when it names
+// one other prefecture.
+const PREFECTURE = new RegExp(`\\b(${prefectures.join("|")})\\b`, "g");
+const toArea = ({ prefecture, location }, country) => {
+  const named = new Set(country === "jp" ? (location || "").match(PREFECTURE) : []);
+  return named.size === 1 && !named.has(prefecture) ? [...named][0] : prefecture;
+};
+
 const describe = (type, place, country) => {
-  const where = [place.prefecture, COUNTRIES[country]].filter(Boolean).join(", ");
+  const where = [toArea(place, country), COUNTRIES[country]].filter(Boolean).join(", ");
   if (type === "mosques") return `Place to pray in ${where}. See directions and halal food nearby.`;
   const facts = [
     place.halalCertification === "Yes" && "Halal certified",

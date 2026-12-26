@@ -1,22 +1,113 @@
-import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import NearMeIcon from "@mui/icons-material/NearMeOutlined";
 import { CITIES } from "../../data/cities";
+import { CITY_OPTIONS } from "../../data/cityOptions";
 import { distanceKm, nearest, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
 import { isOpenAt, localClock, timeZoneOf } from "../../lib/hours";
+import { describeWait } from "../../lib/localDay";
 import { followsRules, useRules } from "../../lib/preferences";
-import { halalScore, isSuggestable } from "../../lib/places";
-import { dateAt, defaultMethod, formatDate, formatTime, METHODS, prayerTimes, ramadanDates } from "../../lib/prayer";
+import { halalScore, isSuggestable, placePath } from "../../lib/places";
+import { addDays, dateAt, defaultMethod, formatDate, formatTime, METHODS, prayerTimes, ramadanDates } from "../../lib/prayer";
+import useNow from "../../lib/useNow";
 import usePageTitle from "../../lib/usePageTitle";
 import { usePlaces } from "../../lib/usePlaces";
-import { PlaceLine } from "./PlaceLine";
+import Dropdown from "../controls/Dropdown";
+import PlaceCard, { LoadingCards } from "../explore/PlaceCard";
+import Moon from "./Moon";
+import RamadanScene from "./RamadanScene";
 import "../explore/explore.css";
-import "./trip.css";
+import "./ramadan.css";
 
-const describeWait = (milliseconds) => {
-  const minutes = Math.max(0, Math.ceil(milliseconds / 60000));
-  const hours = Math.floor(minutes / 60);
-  return hours > 0 ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
+const MINUTE = 60 * 1000;
+const METHOD_OPTIONS = Object.entries(METHODS).map(([value, label]) => ({ value, label }));
+
+const minutesBetween = (from, to) => Math.max(1, Math.ceil((to - from) / MINUTE));
+
+const Fast = ({ number, day, times, timeZone, countdown }) => {
+  const length = describeWait(Math.round((times.maghrib - times.fajr) / MINUTE));
+  return (
+    <section className="fast" aria-label={`Day ${number}`} aria-live={countdown ? undefined : "polite"}>
+      <div className="fast__day">
+        <h2>{`Day ${number}, ${formatDate(day)}`}</h2>
+        <p>{countdown || `${length} of fasting`}</p>
+      </div>
+      <dl>
+        <div>
+          <dt>Suhoor ends</dt>
+          <dd>{formatTime(times.fajr, timeZone)}</dd>
+        </div>
+        <div className="fast__iftar">
+          <dt>Iftar</dt>
+          <dd>{formatTime(times.maghrib, timeZone)}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+};
+
+const WhereToEat = ({ city, day, times, timeZone }) => {
+  const { places, loading, error } = usePlaces("restaurants", city.country);
+  const rules = useRules();
+  const [choice, setChoice] = useState(null);
+
+  const groups = useMemo(() => {
+    const suitable = nearest(
+      places.filter((place) => isSuggestable(place) && followsRules(place, rules)),
+      city.coords,
+      { limit: 400, maxKm: 12 }
+    ).sort((a, b) => halalScore(b.place) - halalScore(a.place) || a.km - b.km);
+
+    const openAt = (date) => {
+      const { day: weekday, minutes } = localClock(timeZone, date);
+      return suitable.filter(({ place }) => place.hours && isOpenAt(place.hours, weekday, minutes));
+    };
+    const afterIftar = new Date(times.maghrib.getTime() + 15 * MINUTE);
+    const beforeFajr = new Date(times.fajr.getTime() - 60 * MINUTE);
+    return [
+      { key: "iftar", label: "Open at iftar", items: openAt(afterIftar), note: `Open at ${formatTime(afterIftar, timeZone)}` },
+      { key: "suhoor", label: "Open for suhoor", items: openAt(beforeFajr), note: `Open at ${formatTime(beforeFajr, timeZone)}` },
+      { key: "ask", label: "Hours not listed", items: suitable.filter(({ place }) => !place.hours), note: "Call for hours" },
+    ].filter(({ items }) => items.length > 0);
+  }, [places, rules, city, times, timeZone]);
+
+  const shown = groups.find(({ key }) => key === choice) || groups[0];
+  const seeAll = `/restaurants/${city.country}?area=${encodeURIComponent(city.area)}`;
+
+  return (
+    <section className="ramadan-food" aria-labelledby="ramadan-food-title">
+      <h2 id="ramadan-food-title">Where to eat on {formatDate(day)}</h2>
+      {loading ? (
+        <LoadingCards count={3} label="Loading restaurants" />
+      ) : error ? (
+        <p>The restaurants didn't load. Check your internet connection, then reload the page.</p>
+      ) : !shown ? (
+        <p>
+          No restaurant within 12 km states that it meets your halal rules.{" "}
+          <Link to={seeAll}>See all restaurants in {city.area}</Link>
+        </p>
+      ) : (
+        <>
+          <p>These are their usual hours. Many change them in Ramadan, so call first.</p>
+          <div className="pills" role="group" aria-label="When it's open">
+            {groups.map(({ key, label, items }) => (
+              <button key={key} type="button" aria-pressed={key === shown.key} onClick={() => setChoice(key)}>
+                {`${label} (${items.length})`}
+              </button>
+            ))}
+          </div>
+          <ul className="place-cards">
+            {shown.items.slice(0, 6).map(({ place, km }) => (
+              <PlaceCard key={place.id} place={place} km={km} hoursNote={shown.note} to={placePath(place)} />
+            ))}
+          </ul>
+          <Link className="button" to={seeAll}>
+            See all restaurants in {city.area}
+          </Link>
+        </>
+      )}
+    </section>
+  );
 };
 
 const RamadanPage = () => {
@@ -25,16 +116,9 @@ const RamadanPage = () => {
   const city = CITIES.find(({ id }) => id === params.get("city")) || CITIES[0];
   const method = METHODS[params.get("method")] ? params.get("method") : defaultMethod(city.country);
   const position = usePosition();
-  const rules = useRules();
-  const [now, setNow] = useState(() => new Date());
+  const now = useNow();
   const [wantsPosition, setWantsPosition] = useState(false);
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const update = (changes) => setParams({ city: city.id, method, ...changes }, { replace: true });
+  const [picked, setPicked] = useState(null);
 
   // Choose the closest city once the visitor shares where they are.
   useEffect(() => {
@@ -47,163 +131,111 @@ const RamadanPage = () => {
   }, [wantsPosition, position, setParams]);
 
   const timeZone = timeZoneOf(city);
-  const today = dateAt(timeZone, 0, now);
-  const { year, days } = ramadanDates(today);
-  const isRamadan = days.some((day) => day.getTime() === today.getTime());
-  const daysLeft = Math.round((days[0] - today) / 86400000);
-
-  const shownDay = isRamadan ? today : days[0];
-  const times = prayerTimes(city.coords, shownDay, method);
-  const todayTimes = prayerTimes(city.coords, today, method);
-  const tomorrow = prayerTimes(city.coords, dateAt(timeZone, 1, now), method);
-  const countdown =
-    now < todayTimes.fajr
-      ? ["Suhoor ends in", todayTimes.fajr]
-      : now < todayTimes.maghrib
-      ? ["Iftar in", todayTimes.maghrib]
-      : ["Suhoor ends in", tomorrow.fajr];
-
-  const { places, loading } = usePlaces("restaurants", city.country);
-  const suitable = nearest(
-    places.filter((place) => isSuggestable(place) && followsRules(place, rules)),
-    city.coords,
-    { limit: 400, maxKm: 12 }
-  ).sort((a, b) => halalScore(b.place) - halalScore(a.place) || a.km - b.km);
-  const clockAt = (date) => localClock(timeZone, date);
-  const openAt = (date) =>
-    suitable.filter(({ place }) => {
-      const { day, minutes } = clockAt(date);
-      return place.hours && isOpenAt(place.hours, day, minutes);
-    });
-  const iftar = openAt(new Date(times.maghrib.getTime() + 15 * 60000));
-  const suhoor = openAt(new Date(times.fajr.getTime() - 60 * 60000));
-  const unknown = suitable.filter(({ place }) => !place.hours);
-
-  const list = (items) => (
-    <ul className="place-lines">
-      {items.slice(0, 6).map(({ place }) => <PlaceLine key={place.id} place={place} />)}
-    </ul>
+  const todayTime = dateAt(timeZone, 0, now).getTime();
+  const { year, days } = useMemo(() => ramadanDates(new Date(todayTime)), [todayTime]);
+  const month = useMemo(
+    () => days.map((day) => ({ day, times: prayerTimes(city.coords, day, method) })),
+    [days, city, method]
   );
 
+  const todayIndex = days.findIndex((day) => day.getTime() === todayTime);
+  const isRamadan = todayIndex >= 0;
+  const index = Math.min(picked ?? Math.max(0, todayIndex), days.length - 1);
+  const { day, times } = month[index];
+
+  // Only today counts down: to the end of suhoor, then to iftar.
+  let countdown = null;
+  if (isRamadan && index === todayIndex) {
+    if (now < times.fajr) countdown = `Suhoor ends in ${describeWait(minutesBetween(now, times.fajr))}`;
+    else if (now < times.maghrib) countdown = `Iftar in ${describeWait(minutesBetween(now, times.maghrib))}`;
+    else countdown = "Today's fast is over";
+  }
+  const eid = addDays(days[days.length - 1], 1);
+  const daysLeft = Math.round((days[0].getTime() - todayTime) / (24 * 60 * MINUTE));
+
   return (
-    <div className="wrap">
-      <header className="page-head">
-        <h1>Ramadan in {city.name}</h1>
-        <p>
-          {isRamadan
-            ? `Ramadan ${year}, day ${days.findIndex((day) => day.getTime() === today.getTime()) + 1}.`
-            : `Ramadan ${year} should start around ${formatDate(days[0])}, in ${daysLeft} days.`}{" "}
-          Dates can move by a day with the moon sighting.
-        </p>
+    <>
+      <header className="explore-head ramadan-head">
+        <div className="wrap">
+          <div className="explore-head__top">
+            <h1>Ramadan in {city.name}</h1>
+            <p>
+              {isRamadan
+                ? `It's day ${todayIndex + 1} of Ramadan ${year}.`
+                : `Ramadan ${year} should start around ${formatDate(days[0])}, in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}.`}{" "}
+              The moon sighting can move it by a day.
+            </p>
+            <div className="ramadan-controls">
+              <Dropdown
+                label="City"
+                options={CITY_OPTIONS}
+                value={city.id}
+                onChange={(value) => setParams({ city: value }, { replace: true })}
+              />
+              <Dropdown
+                label="Calculation method"
+                options={METHOD_OPTIONS}
+                value={method}
+                onChange={(value) => setParams({ city: city.id, method: value }, { replace: true })}
+              />
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  setWantsPosition(true);
+                  requestPosition();
+                }}
+              >
+                <NearMeIcon aria-hidden="true" />
+                {position.status === "asking" ? "Finding you…" : "Closest city to me"}
+              </button>
+            </div>
+            {POSITION_MESSAGES[position.status] && <p role="alert">{POSITION_MESSAGES[position.status]}</p>}
+          </div>
+          <RamadanScene />
+        </div>
       </header>
 
-      <div className="ramadan-controls">
-        <label>
-          City
-          <select className="field" value={city.id} onChange={(event) => setParams({ city: event.target.value }, { replace: true })}>
-            {CITIES.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-          </select>
-        </label>
-        <label>
-          Calculation method
-          <select className="field" value={method} onChange={(event) => update({ method: event.target.value })}>
-            {Object.entries(METHODS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="button"
-          onClick={() => {
-            setWantsPosition(true);
-            requestPosition();
-          }}
-        >
-          <NearMeIcon aria-hidden="true" />
-          {position.status === "asking" ? "Finding you…" : "Closest city to me"}
-        </button>
-      </div>
-      {POSITION_MESSAGES[position.status] && <p className="explore__message" role="alert">{POSITION_MESSAGES[position.status]}</p>}
-
-      <section className="fast-day" aria-label={isRamadan ? "Today" : "First day"}>
+      <div className="wrap ramadan">
         <div>
-          <h2>Suhoor ends</h2>
-          <p>{formatTime(times.fajr, timeZone)}</p>
+          <Fast number={index + 1} day={day} times={times} timeZone={timeZone} countdown={countdown} />
+          <h2>All {days.length} days</h2>
+          <p>
+            Choose a day to see who's open. Times are for the city centre, so follow your local
+            mosque where you can.
+          </p>
+          <ol className="moons">
+            {month.map((item, itemIndex) => (
+              <li key={item.day.toISOString()}>
+                <button
+                  type="button"
+                  aria-pressed={itemIndex === index}
+                  aria-current={itemIndex === todayIndex ? "date" : undefined}
+                  onClick={() => setPicked(itemIndex)}
+                >
+                  <Moon day={itemIndex + 1} />
+                  <span className="moons__date">
+                    <strong>{itemIndex === todayIndex ? "Today" : `Day ${itemIndex + 1}`}</strong>
+                    {formatDate(item.day)}
+                  </span>
+                  <span className="moons__times">
+                    <span className="visually-hidden">Suhoor ends</span> {formatTime(item.times.fajr, timeZone)}{" "}
+                    <span aria-hidden="true">to</span> <span className="visually-hidden">, iftar</span>{" "}
+                    {formatTime(item.times.maghrib, timeZone)}
+                  </span>
+                </button>
+              </li>
+            ))}
+            {/* Fills the place after day 29, or a row of its own after day 30. */}
+            <li className={days.length % 2 ? "moons__eid" : "moons__eid moons__eid--row"}>
+              <strong>Eid al-Fitr</strong>
+              Around {formatDate(eid)}
+            </li>
+          </ol>
         </div>
-        <div>
-          <h2>Iftar</h2>
-          <p>{formatTime(times.maghrib, timeZone)}</p>
-        </div>
-        <p className="fast-day__note">
-          {isRamadan ? `${countdown[0]} ${describeWait(countdown[1] - now)}` : `Times for the first day, ${formatDate(shownDay)}`}
-        </p>
-      </section>
-      <p className="trip-note">
-        Calculated for the city centre. Mosques often add a few minutes, so follow your local
-        mosque's timetable where you can.
-      </p>
-
-      <div className="ramadan-grid">
-        <section>
-          <h2>All 30 days</h2>
-          <div className="timetable" tabIndex={0} role="region" aria-label="Ramadan timetable">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Day</th>
-                  <th scope="col">Date</th>
-                  <th scope="col">Suhoor ends</th>
-                  <th scope="col">Iftar</th>
-                </tr>
-              </thead>
-              <tbody>
-                {days.map((day, index) => {
-                  const row = prayerTimes(city.coords, day, method);
-                  return (
-                    <tr key={day.toISOString()} aria-current={day.getTime() === today.getTime() ? "date" : undefined}>
-                      <td>{index + 1}</td>
-                      <td>{formatDate(day)}</td>
-                      <td>{formatTime(row.fajr, timeZone)}</td>
-                      <td>{formatTime(row.maghrib, timeZone)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section>
-          <h2>Where to eat</h2>
-          {loading ? (
-            <p role="status">Loading restaurants…</p>
-          ) : suitable.length === 0 ? (
-            <p>No matching restaurants listed within 12 km.</p>
-          ) : (
-            <>
-              {iftar.length > 0 && (
-                <>
-                  <h3>Usually open at iftar</h3>
-                  {list(iftar)}
-                </>
-              )}
-              {suhoor.length > 0 && (
-                <>
-                  <h3>Usually open before suhoor ends</h3>
-                  {list(suhoor)}
-                </>
-              )}
-              {unknown.length > 0 && (
-                <>
-                  <h3>{iftar.length > 0 ? "More nearby, call for hours" : "Nearby, call for hours"}</h3>
-                  {list(unknown)}
-                </>
-              )}
-              <p className="trip-note">Many restaurants change their hours in Ramadan.</p>
-            </>
-          )}
-        </section>
+        <WhereToEat city={city} day={day} times={times} timeZone={timeZone} />
       </div>
-    </div>
+    </>
   );
 };
 

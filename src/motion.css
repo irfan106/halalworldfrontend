@@ -1,0 +1,124 @@
+/* Movement tied to scrolling. The browser runs these itself, away from our
+   scripts, so they can't hold up the scroll. Browsers without support, and
+   people who asked for less motion, get the page standing still.
+   The animation shorthand would reset the timeline once the build reorders
+   the lines, so each part is written out.
+   Only small items move, never a section that holds a dropdown: a moving
+   element would trap the open list underneath the next section. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Something chosen on the page: its details slide into place. */
+  .airport,
+  .route-stop {
+    animation: settle 260ms ease-out;
+  }
+
+  /* Pointing at a tile on the trip page sets its drawing going. */
+  .trip-tile :is(.train-scene__train, .airport-scene__plane, .store-scene__doors path) {
+    transition: transform 700ms cubic-bezier(0.3, 0, 0.3, 1);
+  }
+
+  .trip-tile:hover .train-scene__train {
+    transform: translateX(-26px);
+  }
+
+  .trip-tile:hover .airport-scene__plane {
+    transform: translate(38px, -22px);
+  }
+
+  .trip-tile:hover .store-scene__doors path:first-child {
+    transform: translateX(-14px);
+  }
+
+  .trip-tile:hover .store-scene__doors path:nth-child(2) {
+    transform: translateX(14px);
+  }
+
+  @supports (animation-timeline: view()) {
+    .place-card:not(.place-card--loading),
+    .picture-picker button,
+    .terminal,
+    .times,
+    .wrapper,
+    .posters > li,
+    .trip-tile,
+    .day-card,
+    .recent__list > li,
+    .pray__times li,
+    .eat__photo,
+    .label-teaser__grid > *,
+    .contribute {
+      animation-name: rise;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    /* The landmarks sink behind the search bar as you leave. */
+    .explore-head .country-scene:not(.airport-scene, .ramadan-scene, .train-scene) {
+      animation-name: sink;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll();
+      animation-range: 0 320px;
+    }
+
+    /* At the foot of the page they come up again. */
+    .footer-lands .country-scene {
+      animation-name: sink;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-direction: reverse;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+
+    .explore-head .train-scene__train {
+      animation-name: depart;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll();
+      animation-range: 0 420px;
+    }
+
+    .explore-head .airport-scene__plane {
+      animation-name: take-off;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll();
+      animation-range: 0 360px;
+    }
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0.2;
+    transform: translateY(36px);
+  }
+}
+
+@keyframes sink {
+  to {
+    transform: translateY(68px);
+  }
+}
+
+@keyframes take-off {
+  to {
+    transform: translate(150px, -90px);
+  }
+}
+
+@keyframes depart {
+  to {
+    transform: translateX(-240px);
+  }
+}

@@ -1,4 +1,15 @@
-import { buildAdditiveIndex, findByNumber as lookUp, scanLabel, toAdditive } from "./additives";
+import {
+  buildAdditiveIndex,
+  findByNumber as lookUp,
+  GROUPS,
+  groupOf,
+  listFindings,
+  mergeAdditives,
+  scanLabel,
+  searchAdditives,
+  summarise,
+  toAdditive,
+} from "./additives";
 
 const additives = [
   { _id: "1", Number: "E120", Name: "Cochineal/Carmines (C.I. 75470)", HalalStatusFirst: "Haraam according to Hanafi Fiqqah", Tag: "Haram" },
@@ -59,4 +70,61 @@ test("lists unknown codes and keeps the label text intact", () => {
 test("marks pork as haram and unnamed sources as a warning", () => {
   const { warnings } = scanLabel("ゼラチン、豚脂", index);
   expect(warnings.map((w) => [w.word, w.status])).toEqual([["豚脂", "haram"], ["ゼラチン", "warning"]]);
+});
+
+test("joins double records and keeps the stricter answer", () => {
+  const [blue, nisin, ...others] = mergeAdditives(
+    [
+      { _id: "a", Number: "E133", Name: "Brilliant Blue", HalalStatusSecond: "Colouring: Synthetic blue colouring", Tag: "Halal" },
+      { _id: "b", Number: "E234", Name: "Nisin*", Tag: "Doubtful" },
+      { _id: "c", Number: "133", HalalStatusFirst: "Halal if dry. Mushbooh if used as liquid", Type: "Colors", Tag: "Doubtful" },
+      { _id: "d", Number: "234", HalalStatusFirst: "Halal", Tag: "Halal" },
+    ].map(toAdditive)
+  );
+  expect(others).toEqual([]);
+  expect(blue).toMatchObject({
+    code: "E133",
+    name: "Brilliant Blue",
+    note: "Halal if dry. Doubtful if used as liquid",
+    job: "Colouring",
+    source: "Synthetic blue colouring",
+    verdict: "doubtful",
+  });
+  expect(nisin).toMatchObject({ name: "Nisin", verdict: "doubtful" });
+});
+
+test("searches by number, name and block", () => {
+  const found = (options) => searchAdditives(additives, options).map(({ code }) => code);
+  expect(found({ query: "e-47" })).toEqual(["E471", "E476"]);
+  expect(found({ query: "citric" })).toEqual(["E330"]);
+  expect(found({ group: "colours" })).toEqual(["E120", "E150(a-d)", "E160a"]);
+  expect(found({ group: "thickeners", query: "gelatine" })).toEqual(["E441"]);
+  expect(groupOf({ number: "1510" })).toBe("starches");
+  expect(GROUPS.every(({ key, from }) => groupOf({ number: String(from) }) === key)).toBe(true);
+});
+
+test("sums up a label by its worst ingredient", () => {
+  const answer = (text) => {
+    const findings = listFindings(scanLabel(text, index));
+    return [summarise(findings)[0], findings.map(({ code }) => code)];
+  };
+  expect(answer("citric acid, E471, E120")).toEqual(["haram", ["E120", "E471", "E330"]]);
+  expect(answer("citric acid, wine")).toEqual(["check", ["wine", "E330"]]);
+  expect(answer("citric acid")).toEqual(["fine", ["E330"]]);
+  expect(answer("water")).toEqual(["empty", []]);
+  expect(answer("E999")).toEqual(["check", ["E999"]]);
+});
+
+test("puts the notes in plain words", () => {
+  const note = (text) => toAdditive({ _id: "x", Number: "E1", HalalStatusFirst: text, Tag: "Doubtful" }).note;
+  expect(note("Mushbooh, Halal if it is from plant fat, Haraam if it is from porkl fat")).toBe(
+    "Halal if it is from plant fat, haram if it is from pork fat"
+  );
+  expect(note("Mushbooh, it is a mix")).toBe("It is a mix");
+  expect(note("Haraam according to Hanafi Fiqqah")).toBe("Haram according to Hanafi Fiqqah");
+});
+
+test("knows wine and beer in Japanese and Korean", () => {
+  const meanings = scanLabel("赤ワイン、ビール, 와인, 맥주", index).warnings.map(({ meaning }) => meaning);
+  expect(meanings.sort()).toEqual(["Beer", "Beer", "Wine", "Wine"]);
 });

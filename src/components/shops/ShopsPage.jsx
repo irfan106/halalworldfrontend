@@ -1,158 +1,209 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import NearMeIcon from "@mui/icons-material/NearMeOutlined";
-import SearchIcon from "@mui/icons-material/Search";
-import { COUNTRIES, COUNTRY_LIST } from "../../lib/countries";
-import { describeDistance, distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
-import { describeOpening } from "../../lib/hours";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import CloseIcon from "@mui/icons-material/Close";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ClockIcon from "@mui/icons-material/Schedule";
+import { COUNTRIES } from "../../lib/countries";
+import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
+import { countProvinces, countShopTypes, filterShops, SHOP_TYPES } from "../../lib/shops";
 import usePageTitle from "../../lib/usePageTitle";
-import LoadingRows from "../explore/LoadingRows";
+import Dropdown from "../controls/Dropdown";
+import ExploreHead from "../explore/ExploreHead";
+import PicturePicker from "../explore/PicturePicker";
+import { LoadingCards } from "../explore/PlaceCard";
 import NotFound from "../layout/NotFound";
+import { GoodsArt, shopBackdrop } from "./ShopArt";
+import ShopCard from "./ShopCard";
 import "../explore/explore.css";
-import "../trip/trip.css";
+import "./shops.css";
 
-const PAGE_SIZE = 30;
+const PAGE_SIZE = 24;
+// Fewer shops of a kind, or fewer kinds, isn't worth a picker.
+const MIN_SHOPS = 3;
+const MIN_TYPES = 2;
 
-const mapsUrl = (shop) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.lat},${shop.lng}`)}`;
+const SORTS = [
+  { value: "city", label: "City, A to Z" },
+  { value: "name", label: "Name, A to Z" },
+  { value: "near", label: "Nearest to me" },
+];
 
 const Shops = ({ country }) => {
-  usePageTitle(`Halal shops in ${country.name}`);
-  const [shops, setShops] = useState(null);
+  const title = `Halal shops in ${country.name}`;
+  usePageTitle(title);
+  const [params, setParams] = useSearchParams();
+  const [allShops, setAllShops] = useState(null);
   const [failed, setFailed] = useState(false);
-  const [text, setText] = useState("");
-  const [isNear, setIsNear] = useState(false);
   const [shown, setShown] = useState(PAGE_SIZE);
   const position = usePosition();
-  const nearReady = isNear && position.status === "ready";
+
+  const query = params.get("q") || "";
+  const area = params.get("area") || "";
+  const type = SHOP_TYPES.some(({ key }) => key === params.get("type")) ? params.get("type") : "";
+  const openNow = params.get("open") === "now";
+  const sort = SORTS.some(({ value }) => value === params.get("sort")) ? params.get("sort") : "city";
+  const isNear = sort === "near" && position.status === "ready";
 
   useEffect(() => {
     let active = true;
     import("../../data/shops.json")
-      .then((module) => active && setShops(module.default))
+      .then((module) => active && setAllShops(module.default))
       .catch(() => active && setFailed(true));
     return () => {
       active = false;
     };
   }, []);
 
+  const shops = useMemo(() => (allShops || []).filter((shop) => shop.country === country.code), [allShops, country.code]);
+  const areas = useMemo(() => countProvinces(shops), [shops]);
+  const types = useMemo(() => {
+    const listed = countShopTypes(shops).filter(({ count }) => count >= MIN_SHOPS);
+    return listed.length >= MIN_TYPES ? listed : [];
+  }, [shops]);
+  const hasHours = shops.filter(({ hours }) => hours).length >= MIN_SHOPS;
   const results = useMemo(() => {
-    const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-    return (shops || [])
-      .filter((shop) => shop.country === country.code)
-      .filter((shop) => {
-        const all = [shop.name, shop.localName, shop.address, shop.area, shop.kind].join(" ").toLowerCase();
-        return words.every((word) => all.includes(word));
-      })
-      .map((shop) => ({ shop, km: nearReady ? distanceKm(position.coords, shop) : undefined }))
-      .sort((a, b) =>
-        nearReady ? a.km - b.km : (a.shop.area || "~").localeCompare(b.shop.area || "~") || a.shop.name.localeCompare(b.shop.name)
-      );
-  }, [shops, text, country.code, nearReady, position.coords]);
+    const found = filterShops(shops, { query, area, type, openNow, sort }).map((shop) => ({
+      shop,
+      km: isNear ? distanceKm(position.coords, shop) : undefined,
+    }));
+    return isNear ? found.sort((a, b) => a.km - b.km) : found;
+  }, [shops, query, area, type, openNow, sort, isNear, position.coords]);
+
+  // Changing any filter starts the list again.
+  const update = (changes) => {
+    setShown(PAGE_SIZE);
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
+        return next;
+      },
+      { replace: true }
+    );
+  };
+  const showNearest = () => {
+    requestPosition();
+    update({ sort: "near" });
+  };
+  const hasFilters = Boolean(query || area || type || openNow);
+  const clearFilters = () => update({ q: "", area: "", type: "", open: "" });
 
   return (
-    <div className="wrap explore">
-      <div className="explore__head">
-        <h1>Halal shops in {country.name}</h1>
-        <nav className="country-tabs" aria-label="Country">
-          {COUNTRY_LIST.map(({ code, name }) => (
-            <Link key={code} to={`/shops/${code}`} aria-current={code === country.code ? "page" : undefined}>
-              {name}
-            </Link>
-          ))}
-        </nav>
-      </div>
-      <div className="shops__controls">
-        <div className="search-field">
-          <SearchIcon aria-hidden="true" />
-          <input
-            className="field"
-            type="search"
-            aria-label="Search shops by name or city"
-            placeholder="Shop name or city"
-            value={text}
-            onChange={(event) => {
-              setText(event.target.value);
-              setShown(PAGE_SIZE);
-            }}
-          />
-        </div>
-        <button
-          type="button"
-          className="filter-chip filter-chip--near"
-          aria-pressed={nearReady}
-          onClick={() => {
-            if (!nearReady) requestPosition();
-            setIsNear(!nearReady);
-          }}
-        >
-          <NearMeIcon aria-hidden="true" />
-          {position.status === "asking" ? "Finding you…" : "Near me"}
-        </button>
-      </div>
-      {isNear && POSITION_MESSAGES[position.status] && (
-        <p className="explore__message" role="alert">{POSITION_MESSAGES[position.status]}</p>
-      )}
+    <>
+      <ExploreHead
+        title={title}
+        country={country}
+        countryLink={(code) => `/shops/${code}`}
+        searchLabel="Search shops by name or city"
+        placeholder="Shop name or city"
+        query={query}
+        onQuery={(value) => update({ q: value })}
+        areas={areas}
+        area={area}
+        onArea={(value) => update({ area: value })}
+        isNear={isNear}
+        onNear={() => (isNear ? update({ sort: "" }) : showNearest())}
+      />
 
-      {failed ? (
-        <div className="notice">
-          <h2>The list didn't load</h2>
-          <p>Check your internet connection, then reload the page.</p>
-        </div>
-      ) : !shops ? (
-        <LoadingRows />
-      ) : (
-        <>
-          <div className="explore__count shops__count">
-            <p role="status">{results.length === 1 ? "1 shop" : `${results.length} shops`}</p>
-          </div>
-          {results.length === 0 ? (
+      <div className="wrap explore">
+        {types.length > 0 && (
+          <PicturePicker
+            title="What do you need?"
+            options={types.map((item) => ({
+              ...item,
+              backdrop: shopBackdrop(item.key),
+              art: <GoodsArt type={item.key} />,
+            }))}
+            value={type}
+            onChange={(value) => update({ type: value })}
+          />
+        )}
+
+        <section aria-label="Results">
+          {sort === "near" && POSITION_MESSAGES[position.status] && (
+            <p className="explore__message" role="alert">{POSITION_MESSAGES[position.status]}</p>
+          )}
+
+          {failed ? (
             <div className="notice">
-              <h2>{text ? `No shops for “${text}”` : "No shops listed yet"}</h2>
-              <p>
-                Know one? <Link to="/contact?type=addition">Suggest it</Link> and we'll add it.
-              </p>
+              <h2>The list didn't load</h2>
+              <p>Check your internet connection, then reload the page.</p>
             </div>
+          ) : !allShops ? (
+            <LoadingCards count={6} label="Loading shops" withArt />
           ) : (
-            <ul className="place-list shops">
-              {results.slice(0, shown).map(({ shop, km }) => {
-                const opening = describeOpening(shop);
-                return (
-                  <li key={shop.id} className="place-row">
-                    <div className="place-row__text">
-                      <h3>
-                        {shop.name}
-                        {shop.localName && <span className="place-row__local">{shop.localName}</span>}
-                      </h3>
-                      <p className="place-row__where">
-                        {km !== undefined && <strong>{describeDistance(km)}</strong>}
-                        <span>{[shop.kind, shop.address || shop.area].filter(Boolean).join(" in ")}</span>
-                      </p>
-                      {opening && <p className={opening.open ? "opening opening--open" : "opening"}>{opening.text}</p>}
-                    </div>
-                    <div className="shops__links">
-                      {shop.phone && <a href={`tel:${shop.phone.replace(/[^\d+]/g, "")}`} aria-label={`Call ${shop.name}`}>Call</a>}
-                      {shop.website && <a href={shop.website} target="_blank" rel="noopener noreferrer" aria-label={`${shop.name} website`}>Website</a>}
-                      <a href={mapsUrl(shop)} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${shop.name}`}>Directions</a>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              <div className="explore__count shops__count">
+                <p role="status">{results.length === 1 ? "1 shop" : `${results.length} shops`}</p>
+                {hasHours && (
+                  <button
+                    type="button"
+                    className="filter-chip"
+                    aria-pressed={openNow}
+                    onClick={() => update({ open: openNow ? "" : "now" })}
+                  >
+                    <ClockIcon aria-hidden="true" />
+                    Open now
+                  </button>
+                )}
+                {hasFilters && (
+                  <button type="button" className="text-button" onClick={clearFilters}>
+                    <CloseIcon aria-hidden="true" />
+                    Clear search and filters
+                  </button>
+                )}
+                <Dropdown
+                  label="Sort by"
+                  hideLabel
+                  options={SORTS}
+                  value={sort}
+                  onChange={(value) => (value === "near" ? showNearest() : update({ sort: value === "city" ? "" : value }))}
+                />
+              </div>
+              <p className="shops__label-note">
+                Not everything on the shelf will be halal. Read each label, or <Link to="/numbers">check the ingredients</Link>.
+                {openNow && " Shops that don't list their hours are left out."}
+              </p>
+
+              {results.length === 0 ? (
+                <div className="notice">
+                  <h2>{query ? `No shops for “${query}”` : openNow ? "No shops we know to be open now" : "No shops found"}</h2>
+                  <p>
+                    Know one? <Link to="/contact?type=addition">Suggest it</Link> and we'll add it.
+                  </p>
+                  {hasFilters && (
+                    <button type="button" className="button button--primary" onClick={clearFilters}>
+                      <CloseIcon aria-hidden="true" />
+                      {`Show all ${shops.length} shops`}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <ul className="place-cards">
+                  {results.slice(0, shown).map(({ shop, km }) => (
+                    <ShopCard key={shop.id} shop={shop} km={km} />
+                  ))}
+                </ul>
+              )}
+              {results.length > shown && (
+                <div className="explore__more">
+                  <p>{`${shown} of ${results.length} shown`}</p>
+                  <button type="button" className="button" onClick={() => setShown((count) => count + PAGE_SIZE)}>
+                    <ExpandMoreIcon aria-hidden="true" />
+                    {`Show ${Math.min(PAGE_SIZE, results.length - shown)} more`}
+                  </button>
+                </div>
+              )}
+              <p className="shops__source">
+                Shops come from{" "}
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>,
+                where volunteers mark them as selling halal food.
+              </p>
+            </>
           )}
-          {results.length > shown && (
-            <button type="button" className="button explore__more" onClick={() => setShown((count) => count + PAGE_SIZE)}>
-              {`Show ${Math.min(PAGE_SIZE, results.length - shown)} more`}
-            </button>
-          )}
-          <p className="trip-note">
-            Shops come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>,
-            where volunteers mark them as selling halal food. Not everything on the shelf will be halal, so read each label or{" "}
-            <Link to="/numbers">check the ingredients</Link>.
-          </p>
-        </>
-      )}
-    </div>
+        </section>
+      </div>
+    </>
   );
 };
 

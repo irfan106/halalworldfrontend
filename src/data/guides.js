@@ -1,6 +1,6 @@
 // Sights are fixed. Meals and prayer stops are picked from our own listings
 // near each sight, so they follow the visitor's halal rules.
-const sight = (name, lat, lng, note) => ({ name, note, coords: { lat, lng } });
+const sight = (name, lat, lng, note, more) => ({ name, note, coords: { lat, lng }, ...more });
 
 export const GUIDES = [
   {
@@ -20,7 +20,7 @@ export const GUIDES = [
     sights: [
       sight("Fushimi Inari", 34.9671, 135.7727, "Thousands of red gates up a wooded hill. The crowds thin out as you climb."),
       sight("Kiyomizu-dera", 34.9949, 135.785, "A wooden terrace above the city, with old lanes on the walk down."),
-      sight("Kinkaku-ji", 35.0394, 135.7292, "The Golden Pavilion. Late afternoon light suits it best."),
+      sight("Kinkaku-ji", 35.0394, 135.7292, "The Golden Pavilion. Late afternoon light suits it best.", { beforeDark: true }),
     ],
   },
   {

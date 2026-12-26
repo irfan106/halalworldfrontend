@@ -1,5 +1,7 @@
 import React, { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
+import BackIcon from "@mui/icons-material/ArrowBack";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import { COUNTRIES } from "../../lib/countries";
 import { addRecent } from "../../lib/recentPlaces";
 import usePageTitle from "../../lib/usePageTitle";
@@ -33,6 +35,7 @@ const PlaceContent = ({ type, country, placeId }) => {
         <h1>This place didn't load</h1>
         <p>Check your internet connection, then try again.</p>
         <button type="button" className="button button--primary" onClick={() => refetch()}>
+          <RefreshIcon aria-hidden="true" />
           Try again
         </button>
       </div>
@@ -44,7 +47,8 @@ const PlaceContent = ({ type, country, placeId }) => {
   return (
     <div className="wrap place-page">
       <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link to={`/${type}/${country.code}`}>
+        <Link className="icon-link" to={`/${type}/${country.code}`}>
+          <BackIcon aria-hidden="true" />
           {type === "restaurants" ? "Restaurants" : "Mosques"} in {country.name}
         </Link>
         {place.area && <Link to={areaPath}>{place.area}</Link>}

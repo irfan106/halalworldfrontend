@@ -1,27 +1,38 @@
 import React from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import BackIcon from "@mui/icons-material/ArrowBack";
+import BookmarkIcon from "@mui/icons-material/BookmarkBorder";
+import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
 import { describeOpening } from "../../lib/hours";
 import { describeFact, directionsUrl, FACTS, placePath } from "../../lib/places";
 import { useSavedPlaces } from "../../lib/savedPlaces";
 import usePageTitle from "../../lib/usePageTitle";
 import { useWithExtras } from "../../lib/usePlaces";
+import PlaceArt from "../explore/PlaceArt";
+import { describeKind } from "../explore/PlaceCard";
 import { FACT_ICONS, FactIcon } from "../icons";
 import "../explore/explore.css";
 import "./saved.css";
 
+// The roles are written out because the phone layout turns the rows into grids,
+// which makes browsers forget that this is a table.
 const ComparePage = () => {
   usePageTitle("Compare places");
   const [params] = useSearchParams();
-  const ids = (params.get("ids") || "").split(",");
+  const ids = [...new Set((params.get("ids") || "").split(","))];
   const saved = useWithExtras(useSavedPlaces());
-  const places = ids.map((id) => saved.find((place) => place.id === id)).filter(Boolean).slice(0, 3);
+  const places = ids
+    .map((id) => saved.find((place) => place.id === id && place.type === "restaurants"))
+    .filter(Boolean)
+    .slice(0, 3);
 
   if (places.length < 2) {
     return (
       <div className="wrap notice">
         <h1>Pick two or three places</h1>
-        <p>Save the restaurants you're choosing between, then tick them on your saved list to compare them.</p>
+        <p>Save the restaurants you're choosing between, then press Compare on each one in your saved list.</p>
         <Link className="button button--primary" to="/saved">
+          <BookmarkIcon aria-hidden="true" />
           Go to saved places
         </Link>
       </div>
@@ -29,13 +40,15 @@ const ComparePage = () => {
   }
 
   const row = (label, Icon, render) => (
-    <tr>
-      <th scope="row">
+    <tr role="row">
+      <th scope="row" role="rowheader">
         {Icon && <Icon />}
         {label}
       </th>
       {places.map((place) => (
-        <td key={place.id}>{render(place)}</td>
+        <td key={place.id} role="cell">
+          {render(place)}
+        </td>
       ))}
     </tr>
   );
@@ -46,21 +59,22 @@ const ComparePage = () => {
     row(label, null, (place) => value(place) || <span className="fact--unknown">Not listed</span>);
 
   return (
-    <div className="wrap">
-      <header className="page-head">
-        <h1>Compare places</h1>
-        <p>
-          <Link to="/saved">Back to saved places</Link>
-        </p>
-      </header>
+    <div className="wrap compare-page">
+      <Link className="icon-link" to="/saved">
+        <BackIcon aria-hidden="true" />
+        Saved places
+      </Link>
+      <h1>{places.length === 2 ? "Which of the two?" : "Which of the three?"}</h1>
       <div className="compare" tabIndex={0} role="region" aria-label="Comparison table">
-        <table>
+        <table role="table" className={`compare--${places.length}`}>
           <thead>
-            <tr>
-              <td />
+            <tr role="row">
+              <td role="cell" />
               {places.map((place) => (
-                <th key={place.id} scope="col">
+                <th key={place.id} scope="col" role="columnheader">
+                  <PlaceArt place={place} />
                   <Link to={placePath(place)}>{place.name}</Link>
+                  <span>{describeKind(place)}</span>
                 </th>
               ))}
             </tr>
@@ -71,7 +85,7 @@ const ComparePage = () => {
                 {row(fact.label, FACT_ICONS[fact.key], (place) => {
                   const [label, tone] = describeFact(place, fact);
                   return (
-                    <span className={`fact fact--${tone}`}>
+                    <span className={`compare__fact compare__fact--${tone}`}>
                       {tone !== "unknown" && <FactIcon fact={fact.key} value={place.facts[fact.key]} />}
                       {label}
                     </span>
@@ -87,8 +101,15 @@ const ComparePage = () => {
             {optionalRow("Phone", (place) =>
               place.phone && <a href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}>{place.phone}</a>
             )}
-            {row("Go", null, (place) => (
-              <a className="button" href={directionsUrl(place)} target="_blank" rel="noopener noreferrer">
+            {row("Get there", null, (place) => (
+              <a
+                className="button"
+                href={directionsUrl(place)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Directions to ${place.name}`}
+              >
+                <DirectionsIcon aria-hidden="true" />
                 Directions
               </a>
             ))}

@@ -3,6 +3,9 @@
 // misspelled areas, so all of that is cleaned up here.
 
 import links from "../data/blocked-links.json";
+import prefectures from "../data/prefectures.json";
+import { findFoods } from "./food";
+import { prayerKind } from "./prayerPlaces";
 
 const AREA_FIXES = [
   [/인천/, "Incheon"],
@@ -24,6 +27,17 @@ const cleanArea = (value) => {
   return fix ? fix[1] : text;
 };
 
+const PREFECTURE = new RegExp(`\\b(${prefectures.join("|")})\\b`, "g");
+
+// Some places in Japan are filed under the wrong prefecture. When the address
+// names one other prefecture and not the filed one, the address is right.
+const toArea = (raw, country) => {
+  const area = cleanArea(raw.prefecture);
+  if (country !== "jp") return area;
+  const named = new Set(clean(raw.location).match(PREFECTURE));
+  return named.size === 1 && !named.has(area) ? [...named][0] : area;
+};
+
 const cleanDescription = (value) =>
   clean(value)
     .replace(/\s*Reviews$/, "")
@@ -33,9 +47,30 @@ const cleanDescription = (value) =>
 // "Song Jung (송정)" -> ["Song Jung", "송정"]
 const splitName = (value) => {
   const text = clean(value);
-  const match = text.match(/^([^(]+?)\s*\((.*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af].*)\)$/);
+  const match = text.match(/^(.+?)\s*\(((?:[^()]*\()?[^()]*[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af].*)\)$/);
   return match ? [match[1], match[2]] : [text, ""];
 };
+
+// "KIRYU MASJID" -> "Kiryu Masjid", "MAsjid Kandatsu" -> "Masjid Kandatsu"
+const tidyMosqueName = (name) => {
+  const text = name.replace(/\s*\?{2,}/g, "").trim();
+  const isShouting = /[A-Z]{2}.* /.test(text) && text === text.toUpperCase();
+  return (isShouting ? text.toLowerCase().replace(/(^|[\s(-])(?!(?:and|of|the)\b)[a-z]/g, (l) => l.toUpperCase()) : text)
+    .replace(/\b(m)(asjid|osque)\b/gi, (_, first, rest) => first.toUpperCase() + rest.toLowerCase())
+    .replace(/^[a-z]/, (letter) => letter.toUpperCase());
+};
+
+// The address without what the page already says: the country and postcode.
+export const shortAddress = ({ address, area }) =>
+  address
+    .normalize("NFKC")
+    .replace(/\u2212/g, "-")
+    .replace(/(〒\s*|\bhib|\b)\d{3}-\d{4}\b|Postal Code\s*:?|\b[A-Z]\d[A-Z] ?\d[A-Z]\d\b/gi, "")
+    .replace(/\b(Japan|Canada)\b/gi, "")
+    .replace(/\s+/g, " ")
+    .replace(/( ?[,/])+(?= ?[,/]|$)/g, "")
+    .replace(/ ,/g, ",")
+    .replace(/^[\s,/]+|[\s,/:]+$/g, "") || area;
 
 // Some listed domains expired and now show gambling pages, or nothing at all.
 const BLOCKED_HOSTS = new Set([...links.unsafe, ...links.gone]);
@@ -88,18 +123,21 @@ const toImage = (value) => {
 };
 
 export const toPlace = (raw, type, country) => {
-  const [name, localName] = splitName(raw.name);
+  const [listedName, localName] = splitName(raw.name);
+  const name = type === "mosques" ? tidyMosqueName(listedName) : listedName;
   const link = type === "mosques" ? raw.officialPageLink : raw.officialPage;
   const website = toWebsite(link);
+  const description = cleanDescription(raw.description);
   return {
     id: raw._id,
     type,
     country,
     name,
     localName,
-    area: cleanArea(raw.prefecture),
+    area: toArea(raw, country),
     address: clean(raw.location),
-    description: cleanDescription(raw.description),
+    description,
+    foods: type === "restaurants" ? findFoods({ name, description }) : [],
     station: clean(raw.access),
     website,
     phone: toPhone(raw.contact) || (website ? "" : toPhone(link)),
@@ -142,8 +180,7 @@ export const isSuggestable = ({ facts }) =>
   (facts.certified === "yes" || facts.muslimMenu === "yes" || (facts.pork === "no" && facts.alcohol === "no"));
 
 // The mosque list also holds prayer rooms in shops, hotels and restaurants.
-export const isMosque = ({ type, name }) =>
-  type === "mosques" && /mosque|masjid|camii|islam|muslim|darus|mus(a|ha|ho)lla/i.test(name);
+export const isMosque = (place) => place.type === "mosques" && prayerKind(place).key === "mosque";
 
 export const describeFact = (place, fact) => {
   const value = place.facts[fact.key];
@@ -165,10 +202,12 @@ export const halalScore = ({ facts, station, image }) =>
   (station ? 1 : 0) +
   (image ? 1 : 0);
 
-export const filterPlaces = (places, { query = "", area = "", filters = [], sort = "halal" }) => {
+export const filterPlaces = (places, { query = "", area = "", food = "", kind = "", filters = [], sort = "halal" }) => {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = places.filter((place) => {
     if (area && place.area !== area) return false;
+    if (food && !place.foods?.some(({ key }) => key === food)) return false;
+    if (kind && prayerKind(place).key !== kind) return false;
     if (!matchesFilters(place, filters)) return false;
     const text = [place.name, place.localName, place.area, place.address, place.station, place.description]
       .join(" ")
@@ -181,6 +220,7 @@ export const filterPlaces = (places, { query = "", area = "", filters = [], sort
     words.length > 0 && words.every((word) => place.name.toLowerCase().includes(word)) ? 1 : 0;
   const compare = {
     halal: (a, b) => halalScore(b) - halalScore(a),
+    mosque: (a, b) => isMosque(b) - isMosque(a) || a.name.localeCompare(b.name),
     name: (a, b) => a.name.localeCompare(b.name),
     area: (a, b) => a.area.localeCompare(b.area) || a.name.localeCompare(b.name),
   }[sort];

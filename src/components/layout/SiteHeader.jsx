@@ -1,49 +1,111 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Drawer } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
+import ChevronIcon from "@mui/icons-material/ExpandMore";
+import SuggestIcon from "@mui/icons-material/AddLocationAltOutlined";
 import SettingsButton from "../settings/SettingsButton";
 import { useSavedPlaces } from "../../lib/savedPlaces";
-import { readJson } from "../../lib/storage";
-import { COUNTRIES } from "../../lib/countries";
+import { groupForPath, NAV_GROUPS } from "./navigation";
 import "./layout.css";
+
+const isCurrent = (to, { pathname, search, hash }) =>
+  to === (/[?#]/.test(to) ? pathname + search + hash : pathname) ? "page" : undefined;
+
+const NavPanel = ({ group, location, onChoose }) => (
+  <div className="nav-panel" id={`nav-${group.id}`}>
+    <ul className="wrap nav-panel__items">
+      {group.items.map(({ title, text, to, Icon, links }) => (
+        <li key={to}>
+          <span className="nav-panel__icon">
+            <Icon />
+          </span>
+          <div>
+            <Link className="nav-panel__title" to={to} aria-current={isCurrent(to, location)} onClick={onChoose}>
+              {title}
+            </Link>
+            <p>{text}</p>
+          </div>
+          <ul className="nav-panel__links" aria-label={title}>
+            {links.map(([label, path]) => (
+              <li key={path}>
+                <Link to={path} aria-current={isCurrent(path, location)} onClick={onChoose}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+const MainNav = () => {
+  const [openId, setOpenId] = useState(null);
+  const location = useLocation();
+  const nav = useRef(null);
+  const close = () => setOpenId(null);
+
+  useEffect(close, [location]);
+
+  useEffect(() => {
+    if (!openId) return undefined;
+    const closeOutside = (event) => !nav.current.contains(event.target) && close();
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape") return;
+      close();
+      nav.current.querySelector('[aria-expanded="true"]')?.focus();
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [openId]);
+
+  return (
+    <>
+      <nav
+        ref={nav}
+        className="site-nav"
+        aria-label="Main"
+        onBlur={({ relatedTarget }) => relatedTarget && !nav.current.contains(relatedTarget) && close()}
+      >
+        {NAV_GROUPS.map((group) => {
+          const isOpen = openId === group.id;
+          // While a panel is open, only its own word is highlighted.
+          const isActive = !openId && groupForPath(location.pathname) === group.id;
+          return (
+            <React.Fragment key={group.id}>
+              <button
+                type="button"
+                className={isActive ? "site-nav__group active" : "site-nav__group"}
+                aria-expanded={isOpen}
+                aria-controls={isOpen ? `nav-${group.id}` : undefined}
+                onClick={() => setOpenId(isOpen ? null : group.id)}
+              >
+                {group.label}
+                <ChevronIcon aria-hidden="true" />
+              </button>
+              {isOpen && <NavPanel group={group} location={location} onChoose={close} />}
+            </React.Fragment>
+          );
+        })}
+      </nav>
+      {openId && <div className="nav-scrim" />}
+    </>
+  );
+};
 
 const SiteHeader = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const saved = useSavedPlaces();
-  const [, section, pathCountry] = useLocation().pathname.split("/");
-
-  // Reopen the last country viewed instead of always starting in Japan.
-  const country =
-    [pathCountry, readJson("halalworld.country", "")].find((code) => COUNTRIES[code]) || "jp";
-  const links = [
-    { section: "restaurants", to: `/restaurants/${country}`, label: "Restaurants" },
-    { section: "mosques", to: `/mosques/${country}`, label: "Mosques" },
-    { section: "shops", to: `/shops/${country}`, label: "Shops" },
-    { section: "trip", to: "/trip", label: "Plan a trip" },
-    { section: "numbers", to: "/numbers", label: "Ingredient checker" },
-  ];
-  const renderLink = (link) => (
-    <Link
-      key={link.section}
-      to={link.to}
-      className={link.section === section ? "nav-link active" : "nav-link"}
-      aria-current={link.section === section ? "page" : undefined}
-      onClick={() => setMenuOpen(false)}
-    >
-      {link.label}
-    </Link>
-  );
-
-  const savedLink = (
-    <NavLink to="/saved" className="nav-link nav-link--saved" onClick={() => setMenuOpen(false)}>
-      <BookmarkBorderIcon aria-hidden="true" />
-      <span className="nav-link__label">Saved</span>
-      {saved.length > 0 && <span className="nav-count">{saved.length}</span>}
-    </NavLink>
-  );
+  const location = useLocation();
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <header className="site-header">
@@ -52,45 +114,49 @@ const SiteHeader = () => {
           <img src="/logo-full.svg" alt="Halal World home" />
         </Link>
 
-        <nav className="site-nav" aria-label="Main">
-          {links.map(renderLink)}
-        </nav>
+        <MainNav />
 
         <div className="site-header__end">
           <SettingsButton />
-          {savedLink}
-          <Link to="/contact?type=addition" className="button site-header__suggest">
-            Suggest a place
-          </Link>
+          <NavLink to="/saved" className="nav-link">
+            <BookmarkBorderIcon aria-hidden="true" />
+            <span>Saved</span>
+            {saved.length > 0 && <span className="nav-count">{saved.length}</span>}
+          </NavLink>
           <button
             type="button"
-            className="menu-button"
-            aria-label="Open menu"
+            className="nav-link nav-link--menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
           >
-            <MenuIcon />
+            <MenuIcon aria-hidden="true" />
+            <span>Menu</span>
           </button>
+          <Link to="/contact?type=addition" className="button site-header__suggest">
+            <SuggestIcon aria-hidden="true" />
+            Suggest a place
+          </Link>
         </div>
       </div>
 
-      <Drawer anchor="right" open={menuOpen} onClose={() => setMenuOpen(false)}>
+      <Drawer anchor="right" open={menuOpen} onClose={closeMenu}>
         <nav className="mobile-menu" aria-label="Mobile">
-          <button
-            type="button"
-            className="menu-button"
-            aria-label="Close menu"
-            onClick={() => setMenuOpen(false)}
-          >
+          <button type="button" className="menu-button" aria-label="Close menu" onClick={closeMenu}>
             <CloseIcon />
           </button>
-          {links.map(renderLink)}
-          {savedLink}
-          <Link
-            to="/contact?type=addition"
-            className="button button--primary"
-            onClick={() => setMenuOpen(false)}
-          >
+          {NAV_GROUPS.map((group) => (
+            <section key={group.id} aria-labelledby={`menu-${group.id}`}>
+              <h2 id={`menu-${group.id}`}>{group.label}</h2>
+              {group.items.map(({ title, to, Icon }) => (
+                <Link key={to} to={to} aria-current={isCurrent(to, location)} onClick={closeMenu}>
+                  <Icon />
+                  {title}
+                </Link>
+              ))}
+            </section>
+          ))}
+          <Link to="/contact?type=addition" className="button button--primary" onClick={closeMenu}>
+            <SuggestIcon aria-hidden="true" />
             Suggest a place
           </Link>
         </nav>

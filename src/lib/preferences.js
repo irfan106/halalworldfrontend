@@ -13,6 +13,8 @@ export const toggleRule = (key) =>
     current.includes(key) ? current.filter((item) => item !== key) : [...current, key]
   );
 
+export const clearRules = () => rules.set([]);
+
 export const describeRules = (keys) =>
   FILTERS.filter((filter) => keys.includes(filter.key))
     .map((filter) => filter.label.toLowerCase())

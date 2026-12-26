@@ -21,6 +21,25 @@ const getVerdict = (tag, note) => {
   return "doubtful";
 };
 
+// The notes use older spellings, and some repeat the answer before the reason.
+const plainWords = (note) =>
+  note
+    .replace(/^Mushbooh,\s*(\w)/, (_, letter) => letter.toUpperCase())
+    .replace(/, (Halal|Haraam|Mushbooh) if\b/g, (_, word) => `, ${word.toLowerCase()} if`)
+    .replace(/\bharaam\b/g, "haram")
+    .replace(/\bHaraam\b/g, "Haram")
+    .replace(/\bmushbooh\b/g, "doubtful")
+    .replace(/\bMushbooh\b/g, "Doubtful");
+
+// "Emulsifier/ Stabiliser: Prepared from lactic acid" -> what it does, and
+// what it is made from.
+const splitSource = (source) => {
+  const [, job, made] = source.match(/^([^:]{3,40}): (.+)$/) || [];
+  if (!job) return { job: "", source };
+  const [first, ...rest] = job.split(/\s*\/\s*/);
+  return { job: [first, ...rest.map((word) => word.toLowerCase())].join(", "), source: made };
+};
+
 export const toAdditive = (raw) => {
   const note = tidy(raw.HalalStatusFirst);
   const number = tidy(raw.Number).replace(/^E/i, "");
@@ -29,11 +48,61 @@ export const toAdditive = (raw) => {
     code: `E${number}`,
     number,
     name: tidy(raw.Name).replace(/\*/g, "").replace(/\s*\(C\.I\.[^)]*\)/g, "").replace(/\s*\/\s*/g, " / "),
-    note: note === "Halal" || note === "Halal." ? "" : note,
-    source: tidy(raw.HalalStatusSecond),
+    note: note === "Halal" || note === "Halal." ? "" : plainWords(note),
+    ...splitSource(tidy(raw.HalalStatusSecond)),
     type: tidy(raw.Type),
     verdict: getVerdict(raw.Tag, note),
   };
+};
+
+const STRICTEST_FIRST = ["haram", "doubtful", "depends", "halal"];
+const byStrictness = (a, b) => STRICTEST_FIRST.indexOf(a.verdict) - STRICTEST_FIRST.indexOf(b.verdict);
+
+// Many numbers are in the database twice, once with the name and once with the
+// note, and a few of those pairs disagree. Join them and keep the stricter
+// answer, so nobody reads "halal" when the other half says otherwise.
+export const mergeAdditives = (additives) => {
+  const byCode = new Map();
+  additives.forEach((additive) => {
+    const known = byCode.get(additive.code);
+    if (!known) {
+      byCode.set(additive.code, additive);
+      return;
+    }
+    const joined = { ...known, verdict: [known, additive].sort(byStrictness)[0].verdict };
+    ["name", "note", "source", "job", "type"].forEach((key) => {
+      joined[key] = known[key] || additive[key];
+    });
+    byCode.set(additive.code, joined);
+  });
+  return [...byCode.values()];
+};
+
+// E-numbers are handed out in blocks by what the additive does.
+export const GROUPS = [
+  { key: "colours", label: "Colours", from: 100 },
+  { key: "preservatives", label: "Preserva\u00adtives", from: 200 },
+  { key: "acids", label: "Acids, antioxidants", from: 300 },
+  { key: "thickeners", label: "Thickeners, emulsifiers", from: 400 },
+  { key: "salts", label: "Salts, anti-caking", from: 500 },
+  { key: "flavour", label: "Flavour enhancers", from: 600 },
+  { key: "sweeteners", label: "Sweeteners, coatings", from: 700 },
+  { key: "starches", label: "Starches, others", from: 1000 },
+];
+
+export const groupOf = ({ number }) =>
+  [...GROUPS].reverse().find(({ from }) => parseInt(number, 10) >= from)?.key;
+
+export const searchAdditives = (additives, { query = "", group = "" }) => {
+  const text = query.trim().toLowerCase().replace(/^e[\s-]?(?=\d)/, "");
+  const isNumber = /^\d/.test(text);
+  return additives.filter((additive) => {
+    if (group && groupOf(additive) !== group) return false;
+    if (!text) return true;
+    return isNumber
+      ? additive.number.toLowerCase().startsWith(text)
+      : [additive.name, additive.type, additive.job].join(" ").toLowerCase().includes(text);
+  });
 };
 
 // Everyday label names that differ from the names in the database.
@@ -63,6 +132,7 @@ const WARNING_WORDS = [
   ["豚肉", "Pork"], ["豚脂", "Lard (pork fat)"], ["豚", "Pork"], ["ポーク", "Pork"],
   ["ラード", "Lard (pork fat)"], ["ベーコン", "Bacon"], ["ゼラチン", "Gelatin, source not given"],
   ["みりん", "Mirin (rice wine)"], ["日本酒", "Sake (rice wine)"], ["料理酒", "Cooking alcohol"],
+  ["ワイン", "Wine"], ["ビール", "Beer"], ["와인", "Wine"], ["맥주", "Beer"],
   ["洋酒", "Liquor"], ["アルコール", "Alcohol"], ["酒精", "Alcohol"],
   ["乳化剤", "Emulsifier, source not given"], ["ショートニング", "Shortening, source not given"],
   ["돼지고기", "Pork"], ["돼지", "Pork"], ["돈육", "Pork"], ["돈지", "Lard (pork fat)"],
@@ -200,13 +270,40 @@ export const scanLabel = (text, index) => {
   });
   if (position < text.length) segments.push({ text: text.slice(position) });
 
-  const order = ["haram", "doubtful", "depends", "halal"];
   return {
     segments,
-    additives: [...additives.values()].sort(
-      (a, b) => order.indexOf(a.verdict) - order.indexOf(b.verdict)
-    ),
+    additives: [...additives.values()].sort(byStrictness),
     warnings: [...warnings.values()].sort((a, b) => a.status.localeCompare(b.status)),
     unknownCodes: [...unknownCodes],
   };
+};
+
+// Everything found on a label as one list, the worst first.
+export const listFindings = ({ additives, warnings, unknownCodes }) => {
+  const findings = [
+    ...warnings.map(({ word, meaning, status }) => ({
+      code: word,
+      name: meaning,
+      status,
+      verdict: status === "haram" ? VERDICTS.haram : "Check the source",
+    })),
+    ...additives.map(({ code, name, note, verdict }) => ({
+      code,
+      name,
+      note,
+      status: verdict,
+      verdict: VERDICTS[verdict],
+    })),
+    ...unknownCodes.map((code) => ({ code, name: "Not in our list", status: "unknown", verdict: "Unknown" })),
+  ];
+  const rank = ({ status }) => (status === "haram" ? 0 : status === "halal" ? 2 : 1);
+  return findings.sort((a, b) => rank(a) - rank(b));
+};
+
+// The answer for the whole label: [tone, headline].
+export const summarise = (findings) => {
+  if (findings.some(({ status }) => status === "haram")) return ["haram", "Haram ingredient found"];
+  if (findings.some(({ status }) => status !== "halal")) return ["check", "Check before you eat"];
+  if (findings.length > 0) return ["fine", "No warnings found"];
+  return ["empty", "Nothing we recognise yet"];
 };

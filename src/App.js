@@ -20,6 +20,14 @@ import { Contact } from "./components/contact";
 import PlacePage from "./components/place/PlacePage";
 import LoadingRows from "./components/explore/LoadingRows";
 import "./components/explore/explore.css";
+import { COUNTRIES } from "./lib/countries";
+import { readJson } from "./lib/storage";
+
+// Reopens the country viewed last, or Japan the first time.
+const LastCountry = ({ section }) => {
+  const last = readJson("halalworld.country", "");
+  return <Navigate to={`/${section}/${COUNTRIES[last] ? last : "jp"}`} replace />;
+};
 
 // Pages that most visits don't open are loaded when they're needed.
 const ComparePage = lazy(() => import("./components/saved/ComparePage"));
@@ -31,20 +39,40 @@ const RamadanPage = lazy(() => import("./components/trip/RamadanPage"));
 const AirportsPage = lazy(() => import("./components/trip/AirportsPage"));
 const StoreGuidePage = lazy(() => import("./components/trip/StoreGuidePage"));
 
-// Start each new page at the top, with focus moved there for screen readers.
+// Start each new page at the top, or at the part named in the link, with focus
+// moved there for screen readers.
 const Main = ({ children }) => {
-  const { pathname } = useLocation();
+  const { pathname, hash, state } = useLocation();
+  const keepScroll = Boolean(state?.keepScroll);
   const main = useRef(null);
   const firstRender = useRef(true);
+  const lastPath = useRef(pathname);
 
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
+    const isFirst = firstRender.current;
+    firstRender.current = false;
+    const isSamePage = lastPath.current === pathname && !isFirst;
+    lastPath.current = pathname;
+    // A choice within the page: stay where the visitor is.
+    if (keepScroll && !isFirst) return undefined;
+    if (!isFirst) main.current.focus({ preventScroll: true });
+    if (!hash) {
+      if (!isFirst) window.scrollTo(0, 0);
+      return undefined;
     }
-    window.scrollTo(0, 0);
-    main.current.focus({ preventScroll: true });
-  }, [pathname]);
+
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The page may still be loading, so look for its part for a few seconds.
+    let timer;
+    const stopAt = Date.now() + 5000;
+    const scrollToPart = () => {
+      const part = document.getElementById(hash.slice(1));
+      if (part) part.scrollIntoView({ behavior: isSamePage && !calm ? "smooth" : "auto" });
+      else if (Date.now() < stopAt) timer = setTimeout(scrollToPart, 50);
+    };
+    scrollToPart();
+    return () => clearTimeout(timer);
+  }, [pathname, hash, keepScroll]);
 
   return (
     <main id="main" ref={main} tabIndex={-1}>
@@ -64,13 +92,13 @@ const App = () => (
         <Suspense fallback={<div className="wrap place-page"><LoadingRows count={3} label="Loading page" /></div>}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/restaurants" element={<Navigate to="/restaurants/jp" replace />} />
+          <Route path="/restaurants" element={<LastCountry section="restaurants" />} />
           <Route path="/restaurants/:countryId" element={<ExplorePage type="restaurants" />} />
           <Route path="/restaurants/:countryId/:placeId" element={<PlacePage type="restaurants" />} />
-          <Route path="/mosques" element={<Navigate to="/mosques/jp" replace />} />
+          <Route path="/mosques" element={<LastCountry section="mosques" />} />
           <Route path="/mosques/:countryId" element={<ExplorePage type="mosques" />} />
           <Route path="/mosques/:countryId/:placeId" element={<PlacePage type="mosques" />} />
-          <Route path="/shops" element={<Navigate to="/shops/jp" replace />} />
+          <Route path="/shops" element={<LastCountry section="shops" />} />
           <Route path="/shops/:countryId" element={<ShopsPage />} />
           <Route path="/trip" element={<TripPage />} />
           <Route path="/trip/route" element={<RoutePlanner />} />

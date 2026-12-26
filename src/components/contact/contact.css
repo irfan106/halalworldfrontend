@@ -1,12 +1,38 @@
+.explore-head .pills button {
+  gap: 8px;
+  padding-inline: 14px 18px;
+}
+
+.explore-head .pills button:not([aria-pressed="true"]) {
+  border-color: transparent;
+}
+
+.explore-head .pills button svg {
+  font-size: 1.25rem;
+}
+
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: start;
+  gap: 32px 64px;
+  padding-top: 40px;
+}
+
 .contact__form {
   display: grid;
   gap: 24px;
-  max-width: 720px;
+  min-width: 0;
 }
 
-.contact__form > .button {
-  justify-self: start;
-  min-height: 48px;
+.contact .field {
+  padding-inline: 20px;
+  border-radius: 24px;
+}
+
+.contact textarea.field {
+  min-height: 116px;
+  padding-block: 14px;
 }
 
 .contact__pair {
@@ -20,68 +46,136 @@
 }
 
 .contact__error {
-  padding: 14px 16px;
-  border-radius: 8px;
-  background: var(--red-tint);
-}
-
-.purpose {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  align-items: center;
+  gap: 14px 24px;
+  padding: 18px 20px 18px 24px;
+  border-radius: 28px;
+  background: var(--amber-tint);
 }
 
-.purpose legend {
+.contact__error p {
+  flex: 1 1 18rem;
+}
+
+.contact__send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.contact__send .button {
+  min-height: 52px;
+  padding-inline: 28px;
+}
+
+.contact__send p {
+  color: var(--muted);
+}
+
+/* What it's about, as three equal pictures */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.kinds p {
+  grid-column: 1 / -1;
   margin-bottom: 8px;
-  padding: 0;
   font-weight: 600;
 }
 
-.purpose label {
+.kinds label {
   position: relative;
-  cursor: pointer;
+  display: grid;
 }
 
-.purpose input {
+.kinds input {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
   cursor: pointer;
 }
 
-.purpose span {
-  display: block;
-  padding: 9px 18px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
+.kinds span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 80px;
+  padding: 10px 14px 10px 10px;
+  border: 2px solid var(--line);
+  border-radius: 28px;
   font-weight: 600;
+  line-height: 1.3;
 }
 
-.purpose input:checked + span {
+.kinds i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #f8dcb4;
+  font-style: normal;
+}
+
+.kinds__mosque i {
+  background: #cfe6ea;
+}
+
+.kinds__enumber i {
+  background: var(--turmeric);
+  color: var(--ink);
+}
+
+.kinds svg {
+  width: 40px;
+  height: 40px;
+}
+
+.kinds b {
+  font: 700 1.75rem/1 var(--display);
+}
+
+.kinds input:hover + span {
   border-color: var(--green);
-  background: var(--green-tint);
-  color: var(--green-dark);
 }
 
-.purpose input:focus-visible + span {
+.kinds input:checked + span {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.kinds input:focus-visible + span {
   outline: 3px solid var(--turmeric);
   outline-offset: 2px;
 }
 
 .entry {
   display: grid;
-  gap: 18px;
+  gap: 22px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
+.entry legend {
+  margin-bottom: 14px;
+  padding: 0;
+  font: 700 1.375rem/1.3 var(--display);
+}
+
 .entry + .entry {
-  padding-top: 24px;
+  padding-top: 28px;
   border-top: 1px solid var(--line);
 }
 
@@ -91,7 +185,7 @@
 
 .form-field label {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   font-weight: 600;
 }
 
@@ -102,12 +196,134 @@
 }
 
 .form-field__hint {
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 0.9063rem;
 }
 
-@media (max-width: 600px) {
+/* The message as a torn-off slip. The mask cuts the zigzag along its foot. */
+.slip {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+  overflow: hidden;
+  padding: 26px 28px 40px;
+  border-radius: 28px 28px 0 0;
+  background: #fff6e0;
+  overflow-wrap: anywhere;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
+}
+
+.slip__title {
+  font: 700 1.25rem/1.3 var(--display);
+}
+
+.slip ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slip li,
+.slip__message,
+.slip__from {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px dashed #e6cf9b;
+}
+
+.slip li > * + * {
+  margin-top: 8px;
+}
+
+.slip li p,
+.slip__message {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.slip .slip__kind,
+.slip__from {
+  color: #6b5a34;
+}
+
+.slip h3 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+
+.slip del {
+  color: var(--red);
+}
+
+.slip ins {
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.slip__blank {
+  color: #8b7848;
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-scene__pin {
+    animation: drop-in 320ms cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+}
+
+@media (max-width: 1060px) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .slip {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .explore-head .pills button {
+    padding-inline: 16px;
+  }
+
+  .explore-head .pills button svg {
+    display: none;
+  }
+
+  .contact {
+    padding-top: 28px;
+  }
+
+  .kinds {
+    gap: 0 8px;
+  }
+
+  .kinds span {
+    flex-direction: column;
+    justify-content: start;
+    gap: 8px;
+    height: 100%;
+    padding: 12px 4px;
+    font-size: min(0.9375rem, 4vw);
+    text-align: center;
+  }
+
   .contact__pair {
     grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .contact__send .button {
+    width: 100%;
   }
 }

@@ -1,4 +1,12 @@
 import React from "react";
+import DeleteIcon from "@mui/icons-material/DeleteOutline";
+import PrayerArt from "../explore/PrayerArt";
+
+const KINDS = [
+  { value: "Restaurant", label: "Restaurant", art: <PrayerArt kind="restaurant" /> },
+  { value: "Mosque", label: "Mosque or prayer room", art: <PrayerArt kind="mosque" /> },
+  { value: "Enumber", label: "E-number", art: <b>E</b> },
+];
 
 export const Field = ({ id, label, optional, multiline, hint, ...props }) => {
   const Input = multiline ? "textarea" : "input";
@@ -24,7 +32,7 @@ export const Field = ({ id, label, optional, multiline, hint, ...props }) => {
   );
 };
 
-// One place or mistake. The names match the fields in the email template.
+// One place or mistake. The names match the ones lib/message.js sends.
 export const EntryFields = ({ type, entry, position, onChange, onRemove }) => {
   const field = (name) => ({
     id: `${name}-${entry.id}`,
@@ -32,24 +40,35 @@ export const EntryFields = ({ type, entry, position, onChange, onRemove }) => {
     onChange: (event) => onChange(name, event.target.value),
   });
   const isCorrection = type === "correction";
+  const isAdditive = entry.errorType === "Enumber";
+  const thing = isCorrection ? "Mistake" : "Suggestion";
 
   return (
     <fieldset className="entry">
-      <legend className="visually-hidden">{`${isCorrection ? "Mistake" : "Place"} ${position + 1}`}</legend>
-      <div className="contact__pair">
-        <div className="form-field">
-          <label htmlFor={`errorType-${entry.id}`}>Type</label>
-          <select className="field" required {...field("errorType")}>
-            <option value="" disabled>
-              Choose one
-            </option>
-            <option value="Restaurant">Restaurant</option>
-            <option value="Mosque">Mosque or prayer room</option>
-            <option value="Enumber">E-number</option>
-          </select>
-        </div>
-        <Field label="Name and city" {...field("location")} />
+      <legend className={onRemove ? undefined : "visually-hidden"}>{`${thing} ${position + 1}`}</legend>
+      <div className="kinds" role="radiogroup" aria-label={isCorrection ? "Where is the mistake?" : "What is it?"}>
+        <p aria-hidden="true">{isCorrection ? "Where is the mistake?" : "What is it?"}</p>
+        {KINDS.map(({ value, label, art }) => (
+          <label key={value} className={`kinds__${value.toLowerCase()}`}>
+            <input
+              type="radio"
+              name={`kind-${entry.id}`}
+              required
+              checked={entry.errorType === value}
+              onChange={() => onChange("errorType", value)}
+            />
+            <span>
+              <i>{art}</i>
+              {label}
+            </span>
+          </label>
+        ))}
       </div>
+      <Field
+        label={isAdditive ? "Which E-number?" : "Name and city"}
+        placeholder={isAdditive ? "For example E471" : undefined}
+        {...field("location")}
+      />
       {isCorrection ? (
         <>
           <Field label="What's wrong?" multiline {...field("subject")} />
@@ -58,15 +77,20 @@ export const EntryFields = ({ type, entry, position, onChange, onRemove }) => {
         </>
       ) : (
         <Field
-          label="Details"
+          label={isAdditive ? "What do you know about it?" : "Tell us about it"}
           multiline
-          hint="A website or map link helps us check it."
+          hint={
+            isAdditive
+              ? "A link to where you read it helps us check."
+              : "What they serve or where to find it. A website or map link helps us check."
+          }
           {...field("details")}
         />
       )}
       {onRemove && (
         <button type="button" className="text-button" onClick={onRemove}>
-          {isCorrection ? "Remove this mistake" : "Remove this place"}
+          <DeleteIcon aria-hidden="true" />
+          {isCorrection ? "Remove this mistake" : "Remove this suggestion"}
         </button>
       )}
     </fieldset>

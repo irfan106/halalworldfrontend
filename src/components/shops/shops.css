@@ -1,0 +1,74 @@
+/* A row of shop fronts. The card itself isn't a link, so only its links react. */
+.shop-card.place-card:not(.place-card--loading):hover {
+  border-color: var(--line);
+}
+
+.shop-art {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+}
+
+.shop-card__text {
+  padding: 18px 22px 20px;
+  overflow-wrap: anywhere;
+}
+
+.shop-card__text p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.shop-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: auto;
+  background: var(--green-tint);
+}
+
+.shop-card__links a {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 12px;
+  color: var(--green-dark);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.shop-card__links a:hover {
+  background: var(--green);
+  color: #fff;
+}
+
+.shop-card__links a:focus-visible {
+  outline-offset: -4px;
+}
+
+.shop-card__links svg {
+  font-size: 1.25rem;
+}
+
+.shops__label-note {
+  max-width: none;
+  margin: -6px 0 18px;
+  color: var(--muted);
+}
+
+.shops__source {
+  margin-top: 36px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 760px) {
+  .shops__count p {
+    flex-basis: 100%;
+  }
+}

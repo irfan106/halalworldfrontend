@@ -1,0 +1,129 @@
+import { COUNTRY_LIST } from "../../lib/countries";
+import {
+  AirportIcon,
+  IngredientsIcon,
+  MosqueIcon,
+  RamadanIcon,
+  RestaurantIcon,
+  ShopIcon,
+  StoreIcon,
+  TripIcon,
+  CityIcon,
+} from "../icons";
+
+const inEachCountry = (section) =>
+  COUNTRY_LIST.map(({ code, name }) => [name, `/${section}/${code}`]);
+
+// What a traveller comes for. Every item has the same parts, a
+// line of text and a row of up to three links, so the panels stay even.
+export const NAV_GROUPS = [
+  {
+    id: "eat",
+    label: "Eat",
+    items: [
+      {
+        title: "Restaurants",
+        text: "What's certified and what's served.",
+        to: "/restaurants",
+        Icon: RestaurantIcon,
+        links: inEachCountry("restaurants"),
+      },
+      {
+        title: "Halal shops",
+        text: "Groceries, butchers, supermarkets.",
+        to: "/shops",
+        Icon: ShopIcon,
+        links: inEachCountry("shops"),
+      },
+      {
+        title: "Ingredient checker",
+        text: "Is it halal? Check the packet.",
+        to: "/numbers",
+        Icon: IngredientsIcon,
+        links: [
+          ["Check a label", "/numbers#label"],
+          ["E-numbers", "/numbers#additives"],
+        ],
+      },
+    ],
+  },
+  {
+    id: "pray",
+    label: "Pray",
+    items: [
+      {
+        title: "Mosques and prayer rooms",
+        text: "Addresses and Friday prayer.",
+        to: "/mosques",
+        Icon: MosqueIcon,
+        links: inEachCountry("mosques"),
+      },
+      {
+        title: "Airport prayer rooms",
+        text: "Which terminal, which floor.",
+        to: "/trip/airports",
+        Icon: AirportIcon,
+        links: [
+          ["Tokyo", "/trip/airports#hnd"],
+          ["Seoul", "/trip/airports#icn"],
+          ["Toronto", "/trip/airports#yyz"],
+        ],
+      },
+      {
+        title: "Ramadan times",
+        text: "Suhoor and iftar, city by city.",
+        to: "/trip/ramadan",
+        Icon: RamadanIcon,
+        links: [
+          ["Tokyo", "/trip/ramadan?city=tokyo"],
+          ["Seoul", "/trip/ramadan?city=seoul"],
+          ["Toronto", "/trip/ramadan?city=toronto"],
+        ],
+      },
+    ],
+  },
+  {
+    id: "travel",
+    label: "Travel",
+    items: [
+      {
+        title: "Food along your route",
+        text: "Eat and pray at each stop.",
+        to: "/trip/route",
+        Icon: TripIcon,
+        links: [
+          ["Tokyo to Kyoto", "/trip/route?country=jp"],
+          ["Seoul to Busan", "/trip/route?country=sk"],
+        ],
+      },
+      {
+        title: "City guides",
+        text: "One day, meals and prayers planned.",
+        to: "/trip",
+        Icon: CityIcon,
+        links: [
+          ["Tokyo", "/trip/guides/tokyo"],
+          ["Seoul", "/trip/guides/seoul"],
+          ["Toronto", "/trip/guides/toronto"],
+        ],
+      },
+      {
+        title: "Convenience store guide",
+        text: "What to look for on the label.",
+        to: "/trip/convenience-stores",
+        Icon: StoreIcon,
+        links: [
+          ["Japan", "/trip/convenience-stores?country=jp"],
+          ["South Korea", "/trip/convenience-stores?country=sk"],
+        ],
+      },
+    ],
+  },
+];
+
+const GROUP_BY_SECTION = { restaurants: "eat", shops: "eat", numbers: "eat", mosques: "pray", trip: "travel" };
+
+export const groupForPath = (pathname) => {
+  if (/^\/trip\/(airports|ramadan)/.test(pathname)) return "pray";
+  return GROUP_BY_SECTION[pathname.split("/")[1]];
+};

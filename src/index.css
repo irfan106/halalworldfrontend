@@ -44,6 +44,47 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* A green pill on a pale track. Only for a mouse: phones keep their own
+   scrollbar, which floats over the page and takes no room. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--surface);
+  }
+
+  /* The clear border keeps the pill off the edges while the whole width stays easy to grab. */
+  ::-webkit-scrollbar-thumb {
+    min-width: 56px;
+    min-height: 56px;
+    border: 3px solid transparent;
+    border-radius: var(--pill);
+    background: #4c8a66 content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--green);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--green-dark);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--surface);
+  }
+
+  /* Firefox can only set the colours. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-color: #4c8a66 var(--surface);
+    }
+  }
+}
+
 #root {
   min-height: 100vh;
   display: flex;
@@ -206,6 +247,19 @@ textarea {
   cursor: pointer;
 }
 
+.text-button,
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.text-button svg,
+.icon-link svg {
+  flex: none;
+  font-size: 1.25em;
+}
+
 .field {
   display: block;
   width: 100%;
@@ -231,26 +285,11 @@ textarea.field {
   line-height: 1.55;
 }
 
-select.field {
-  appearance: none;
-  padding-right: 40px;
-  background: #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231c2b23' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E")
-    no-repeat right 14px center;
-}
-
 /* Search box and filter buttons */
 .home-search__fields .field,
-.explore__controls .field,
 .search-field .field {
   padding-left: 20px;
   border-radius: var(--pill);
-}
-
-.home-search__fields select.field,
-.explore__controls select.field {
-  padding-right: 44px;
-  background-position: right 20px center;
 }
 
 .search-field {
@@ -270,8 +309,11 @@ select.field {
 }
 
 .filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 40px;
-  padding: 0 16px;
+  padding: 0 16px 0 13px;
   border: 1px solid var(--line-strong);
   border-radius: var(--pill);
   background: #fff;
@@ -279,6 +321,10 @@ select.field {
   font-size: 0.9375rem;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.filter-chip svg {
+  font-size: 1.1875rem;
 }
 
 .filter-chip:hover {
@@ -290,6 +336,42 @@ select.field {
 }
 
 .filter-chip[aria-pressed="true"] {
+  --icon-gap: var(--green);
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+/* One choice out of a few */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pills button,
+.pills a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  background: #fff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pills button:hover,
+.pills a:hover {
+  border-color: var(--ink);
+}
+
+.pills button[aria-pressed="true"],
+.pills a[aria-current] {
   border-color: var(--green);
   background: var(--green);
   color: #fff;
@@ -317,17 +399,6 @@ select.field {
   flex: none;
 }
 
-.page-head {
-  padding: 48px 0 28px;
-}
-
-.page-head p {
-  max-width: 62ch;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 1.0625rem;
-}
-
 @media (max-width: 760px) {
   :root {
     --header-height: 64px;
@@ -335,10 +406,6 @@ select.field {
 
   .wrap {
     padding-inline: 20px;
-  }
-
-  .page-head {
-    padding: 32px 0 20px;
   }
 }
 

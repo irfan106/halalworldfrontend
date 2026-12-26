@@ -1,0 +1,57 @@
+.contribute {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 320px;
+  border-radius: 28px;
+  background: #dcebe2;
+}
+
+.contribute__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.contribute__text {
+  position: relative;
+  max-width: 540px;
+  margin: 20px;
+  padding: 36px 40px 40px;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.contribute__text p {
+  max-width: 40ch;
+  margin: 12px 0 24px;
+  color: var(--muted);
+}
+
+.contribute__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 1060px) {
+  /* The map sits above the text, showing the new pin. */
+  .contribute {
+    display: block;
+    padding-top: 190px;
+  }
+
+  .contribute__map {
+    height: 210px;
+    inset: 0 0 auto;
+  }
+
+  .contribute__text {
+    margin: 0;
+    padding: 24px 22px 26px;
+    border-radius: 0;
+    background: var(--green-tint);
+  }
+}

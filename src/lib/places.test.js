@@ -57,3 +57,10 @@ test("lists certified places first and pork-serving places last", () => {
   const certified = restaurant({ name: "C", halalCertification: "Yes" });
   expect(filterPlaces([pork, silent, certified], {}).map((p) => p.name)).toEqual(["C", "B", "A"]);
 });
+
+test("trusts the address when the filed prefecture is wrong", () => {
+  const area = (prefecture, location) => toPlace({ _id: "1", name: "Luna", prefecture, location }, "restaurants", "jp").area;
+  expect(area("Fukushima", "Tsukiji 3-17-10 Chuo-ku, Tokyo, Japan 1040045")).toBe("Tokyo");
+  expect(area("Osaka", "7-1 Fukushima, Fukushima-ku, Osaka")).toBe("Osaka");
+  expect(area("Kyoto", "12 Sanjo-dori")).toBe("Kyoto");
+});
