@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_MOSQUES, GET_RESTAURANTS } from "../components/explore/placeQueries";
-import { addExtras } from "./placeExtras";
+import { addExtras, tidyPlaces } from "./placeExtras";
 import { toPlace } from "./places";
 
 // Coordinates, local-language addresses and most hours come from OpenStreetMap,
@@ -42,12 +42,12 @@ export const usePlaces = (type, country, { skip = false } = {}) => {
     // Show the places that did load even if a few records are invalid.
     { variables: { country }, skip, errorPolicy: "all", notifyOnNetworkStatusChange: true }
   );
-  const places = useMemo(
+  const { places, closed } = useMemo(
     () =>
-      (data?.places || []).filter(Boolean).map((raw) => addExtras(toPlace(raw, type, country), extra)),
+      tidyPlaces((data?.places || []).filter(Boolean).map((raw) => addExtras(toPlace(raw, type, country), extra))),
     [data, type, country, extra]
   );
-  return { places, loading, error: places.length === 0 ? error : undefined, refetch };
+  return { places, closed, loading, error: places.length === 0 ? error : undefined, refetch };
 };
 
 // Saved and recent places are stored without extras, so add them again.

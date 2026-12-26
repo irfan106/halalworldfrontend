@@ -5,19 +5,21 @@
 require("./shared-code");
 const fs = require("fs");
 const path = require("path");
+const { airportFood } = require("../src/lib/airportFood");
 const { areaName, listPath } = require("../src/lib/areas");
-const { mergeAdditives, toAdditive, VERDICTS } = require("../src/lib/additives");
+const { additivePath, ANSWERS, mergeAdditives, similarAdditives, toAdditive, VERDICTS } = require("../src/lib/additives");
 const { COUNTRIES } = require("../src/lib/countries");
 const { EMAIL } = require("../src/lib/message");
 const {
-  describeList, describePlaceKind, fullTitle, listTitle, PAGES, placeIn, placeTitle, SITE: MAIN_SITE,
+  additiveTitle, airportTitle, describeBranch, describeList, describePlaceKind, fullTitle, listTitle, needsBranchText,
+  PAGES, placeIn, placeTitle, SITE: MAIN_SITE,
 } = require("../src/lib/pageMeta");
-const { countAreas, describeFact, FACTS, filterPlaces, placePath, toPlace } = require("../src/lib/places");
+const { countAreas, describeFact, FACTS, filterPlaces, placePath, shortAddress, toPlace } = require("../src/lib/places");
 const { DAY_NAMES, describeDay } = require("../src/lib/hours");
-const { addExtras } = require("../src/lib/placeExtras");
+const { addExtras, copyOf, tidyPlaces } = require("../src/lib/placeExtras");
 const { countProvinces, provinceOf } = require("../src/lib/shops");
 const { toStructuredData } = require("../src/lib/structuredData");
-const { AIRPORTS } = require("../src/data/airports");
+const { airportPath, AIRPORTS } = require("../src/data/airports");
 const { CITIES } = require("../src/data/cities");
 const { GUIDES } = require("../src/data/guides");
 const extras = require("../src/data/places-extra.json");
@@ -125,18 +127,23 @@ const loadPlaces = async (type, country) => {
   return rows.filter(({ _id }) => /^[\w-]+$/.test(_id)).map((row) => addExtras(toPlace(row, type, country), extras));
 };
 
-const statedFacts = (place) =>
-  place.type === "restaurants"
-    ? FACTS.filter(({ key }) => place.facts[key] !== "unknown").map((fact) => describeFact(place, fact)[0])
-    : [];
+const factsWith = (place, values) => (place.type === "restaurants" ? FACTS.filter(({ key }) => values.includes(place.facts[key])) : []);
+const statedFacts = (place) => factsWith(place, ["yes", "no"]).map((fact) => describeFact(place, fact)[0]);
+const unclearFacts = (place) => factsWith(place, ["mixed"]).map((fact) => `${fact.label}: ${describeFact(place, fact)[0].toLowerCase()}`);
 
-const shorten = (text, length) => (text.length <= length ? text : `${text.slice(0, length).replace(/\s+\S*$/, "")}…`);
+const shorten = (text, length) => {
+  const line = text.replace(/\s+/g, " ").trim();
+  return line.length <= length ? line : `${line.slice(0, length).replace(/\s+\S*$/, "")}…`;
+};
 
 const describePlace = (place) => {
+  if (needsBranchText(place)) return shorten(describeBranch(place), 155);
   const facts = statedFacts(place).filter((fact) => fact !== "Halal certified");
-  const start = `${capital(describePlaceKind(place))} in ${placeIn(place.country, place.area)}.`;
+  const kind = describePlaceKind(place);
+  if (place.type === "mosques" && place.address) return shorten(`${place.name}, ${kind} at ${shortAddress(place)}. Directions and what's nearby.`, 160);
+  const start = `${capital(kind)} in ${placeIn(place.country, place.area)}.`;
   const middle = facts.length > 0 ? ` ${capital(facts.join(", ").toLowerCase().replace("muslim", "Muslim"))}.` : "";
-  return `${start}${middle} ${shorten(place.description, 90) || "See the address, directions and what's nearby."}`;
+  return shorten(`${start}${middle} ${shorten(place.description, 90) || "See the address, directions and what's nearby."}`, 160);
 };
 
 const placeItem = (place) => {
@@ -144,9 +151,10 @@ const placeItem = (place) => {
   return `${a(placePath(place), place.name)}${details ? `. ${escape(details)}` : ""}`;
 };
 
-const writePlace = (place) => {
+const writePlace = (place, route = placePath(place)) => {
   const { type, country, area } = place;
-  writePage(placePath(place), {
+  writePage(route, {
+    canonical: placePath(place),
     title: placeTitle(place),
     heading: place.name,
     description: describePlace(place),
@@ -154,8 +162,9 @@ const writePlace = (place) => {
     data: toStructuredData(place, SITE),
     body: [
       p(`${capital(describePlaceKind(place))} in ${placeIn(country, area)}`),
+      p(needsBranchText(place) && describeBranch(place)),
       p(place.description),
-      ul(statedFacts(place).map(escape)),
+      ul([...statedFacts(place), ...unclearFacts(place)].map(escape)),
       p(place.address && `Address: ${place.address}`),
       p(place.station && `Getting there: ${place.station}`),
       p(place.phone && `Phone: ${place.phone}`),
@@ -224,14 +233,51 @@ const writeShops = (country) => {
 };
 
 const SECURITY = { before: "Before security. ", after: "After security. " };
-const airportText = ({ name, code, rooms, note }) =>
-  h2(`${name} Airport (${code})`) +
+const airportRooms = ({ rooms }) =>
   ul(
     rooms.flatMap(([terminal, , spots]) =>
       spots.map(({ where, security }) => escape(`${terminal}: ${SECURITY[security] || ""}${where}`))
     )
-  ) +
-  p(note);
+  );
+
+const writeAirport = (airport, restaurants) => {
+  const { name, code, country, note, rooms } = airport;
+  const { inside, nearby } = airportFood(airport, restaurants);
+  const terminals = rooms.filter(([, , spots]) => spots.length > 0).map(([terminal]) => terminal);
+  writePage(airportPath(airport), {
+    title: airportTitle(airport),
+    description: `Where to pray at ${name} Airport (${code}): ${terminals.join(", ")}. Which floor, before or after security, and halal food close by.`,
+    body: [
+      h2("Prayer rooms"),
+      airportRooms(airport),
+      p(note),
+      inside.length > 0 ? h2("Halal food at the airport") + ul(inside.map(placeItem)) : "",
+      nearby.length > 0 ? h2("Close to the airport") + ul(nearby.map(({ place }) => placeItem(place))) : "",
+      ul([a("/trip/airports", PAGES["/trip/airports"].title), a(`/mosques/${country}`, listTitle("mosques", country))]),
+    ].join(""),
+  });
+};
+
+const writeAdditive = (additive, additives) => {
+  const { code, name, verdict, note, job, source } = additive;
+  writePage(additivePath(additive), {
+    title: additiveTitle(additive),
+    heading: `Is ${code} halal?`,
+    description: shorten(`${ANSWERS[verdict]} ${code}${name ? ` (${name})` : ""}: ${note || source || job}`.trim(), 155),
+    // Without either there is no answer worth finding.
+    noIndex: !note && !source,
+    body: [
+      p(name),
+      p(ANSWERS[verdict]),
+      note && h2("Why") + p(note),
+      job && h2("What it does") + p(job),
+      source && h2("What it's made from") + p(source),
+      h2("Similar additives"),
+      ul(similarAdditives(additives, additive).map(additiveText)),
+      ul([a("/numbers", PAGES["/numbers"].title)]),
+    ].filter(Boolean).join(""),
+  });
+};
 
 const storeText = ({ name, avoid, check, ask }) =>
   h2(name) +
@@ -239,8 +285,8 @@ const storeText = ({ name, avoid, check, ask }) =>
     .map(([heading, words]) => `<h3>${heading}</h3>${ul(words.map(([word, meaning]) => escape(`${word.replace("|", "")}: ${meaning}`)))}`)
     .join("");
 
-const additiveText = ({ code, name, verdict, note }) =>
-  escape(`${code}${name ? ` ${name}` : ""}: ${VERDICTS[verdict]}${note ? `. ${note}` : ""}`);
+const additiveText = (additive) =>
+  `${a(additivePath(additive), `${additive.code} ${additive.name}`.trim())}: ${VERDICTS[additive.verdict]}`;
 
 const writeFixedPages = (additives) => {
   const countries = Object.keys(COUNTRIES);
@@ -261,7 +307,7 @@ const writeFixedPages = (additives) => {
     "/": p(PAGES["/"].description) + ul([...lists, ...cities]) + ul([...pages(["/numbers", "/trip", ...tripPages, "/about", "/contact"]), ...guides]),
     "/trip": p(PAGES["/trip"].description) + ul([...pages(tripPages), ...guides]),
     "/trip/ramadan": p(PAGES["/trip/ramadan"].description) + ul(CITIES.map(({ name, country }) => escape(`${name}, ${COUNTRIES[country].name}`))),
-    "/trip/airports": p(PAGES["/trip/airports"].description) + AIRPORTS.map(airportText).join(""),
+    "/trip/airports": p(PAGES["/trip/airports"].description) + AIRPORTS.map((airport) => `<h2>${a(airportPath(airport), `${airport.name} Airport (${airport.code})`)}</h2>${airportRooms(airport)}`).join(""),
     "/trip/convenience-stores": p(PAGES["/trip/convenience-stores"].description) + Object.values(STORE_WORDS).map(storeText).join(""),
     "/numbers": p(PAGES["/numbers"].description) + ul(additives.map(additiveText)),
     "/contact": p(PAGES["/contact"].description) + p(`Email: ${EMAIL}`),
@@ -315,9 +361,18 @@ const main = async () => {
   const additives = mergeAdditives(additiveRows.map(toAdditive)).sort((x, y) => parseInt(x.number, 10) - parseInt(y.number, 10));
 
   lists.forEach(({ type, country }, index) => {
-    writeLists(type, country, placeLists[index]);
-    placeLists[index].forEach(writePlace);
+    // Closed places get no page, so search engines drop them.
+    const { places } = tidyPlaces(placeLists[index]);
+    writeLists(type, country, places);
+    places.forEach((place) => writePlace(place));
+    // Links to a second copy still work, and point search engines to the first.
+    placeLists[index].forEach(({ id }) => {
+      const kept = places.find((place) => place.id === copyOf(id));
+      if (kept) writePlace(kept, `/${type}/${country}/${id}`);
+    });
+    if (type === "restaurants") AIRPORTS.filter((airport) => airport.country === country).forEach((airport) => writeAirport(airport, places));
   });
+  additives.forEach((additive) => writeAdditive(additive, additives));
   Object.keys(COUNTRIES).forEach(writeShops);
   writeFixedPages(additives);
 

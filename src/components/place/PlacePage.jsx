@@ -1,10 +1,11 @@
 import React, { useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import BackIcon from "@mui/icons-material/ArrowBack";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { areaName, findArea, listPath } from "../../lib/areas";
 import { COUNTRIES } from "../../lib/countries";
 import { placeTitle } from "../../lib/pageMeta";
+import { copyOf } from "../../lib/placeExtras";
 import { addRecent } from "../../lib/recentPlaces";
 import usePageTitle from "../../lib/usePageTitle";
 import { usePlaces } from "../../lib/usePlaces";
@@ -15,9 +16,10 @@ import NotFound from "../layout/NotFound";
 import "../explore/explore.css";
 
 const PlaceContent = ({ type, country, placeId }) => {
-  const { places, loading, error, refetch } = usePlaces(type, country.code);
+  const { places, closed, loading, error, refetch } = usePlaces(type, country.code);
   const place = places.find((item) => item.id === placeId);
-  usePageTitle(place ? placeTitle(place) : null);
+  const shut = closed.find((item) => item.id === placeId);
+  usePageTitle(place ? placeTitle(place) : shut ? `${shut.name} has closed` : null);
 
   useEffect(() => {
     if (place) addRecent(place);
@@ -44,6 +46,18 @@ const PlaceContent = ({ type, country, placeId }) => {
       </div>
     );
   }
+  if (shut) {
+    const list = listPath(type, country.code, shut.area);
+    return (
+      <div className="wrap notice">
+        <h1>{shut.name} has closed</h1>
+        <p>It has shut for good, so we took it off the list.</p>
+        <Link className="button button--primary" to={list}>
+          See places in {shut.area ? areaName(shut.area) : country.name}
+        </Link>
+      </div>
+    );
+  }
   if (!place) return <NotFound />;
 
   return (
@@ -63,7 +77,9 @@ const PlaceContent = ({ type, country, placeId }) => {
 const PlacePage = ({ type }) => {
   const { countryId, slug } = useParams();
   const country = COUNTRIES[countryId];
-  return country ? <PlaceContent type={type} country={country} placeId={slug} /> : <NotFound />;
+  if (!country) return <NotFound />;
+  if (copyOf(slug)) return <Navigate to={`/${type}/${country.code}/${copyOf(slug)}`} replace />;
+  return <PlaceContent type={type} country={country} placeId={slug} />;
 };
 
 // A country and an area show a list, anything longer is one place. They share a

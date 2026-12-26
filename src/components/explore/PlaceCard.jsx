@@ -41,7 +41,7 @@ const Status = ({ place }) => {
   return (
     <p className={certified === "yes" ? "place-card__status place-card__status--yes" : "place-card__status"}>
       <FactIcon fact="certified" value={certified} />
-      {certified === "unknown" ? "Certification not stated" : describeFact(place, CERTIFIED)[0]}
+      {{ unknown: "Certification not stated", mixed: "Certification unclear" }[certified] || describeFact(place, CERTIFIED)[0]}
     </p>
   );
 };

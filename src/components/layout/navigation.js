@@ -64,9 +64,9 @@ export const NAV_GROUPS = [
         to: "/trip/airports",
         Icon: AirportIcon,
         links: [
-          ["Tokyo", "/trip/airports#hnd"],
-          ["Seoul", "/trip/airports#icn"],
-          ["Toronto", "/trip/airports#yyz"],
+          ["Tokyo", "/trip/airports/tokyo-haneda"],
+          ["Seoul", "/trip/airports/seoul-incheon"],
+          ["Toronto", "/trip/airports/toronto-pearson"],
         ],
       },
       {

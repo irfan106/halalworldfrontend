@@ -8,6 +8,7 @@ import SeatsIcon from "@mui/icons-material/EventSeatOutlined";
 import ShareIcon from "@mui/icons-material/IosShare";
 import { DAY_NAMES, describeDay, describeOpening } from "../../lib/hours";
 import { describeFact, directionsUrl, FACTS, mapEmbedUrl, placePath } from "../../lib/places";
+import { describeBranch, needsBranchText } from "../../lib/pageMeta";
 import { FactIcon } from "../icons";
 import AddressCard from "../place/AddressCard";
 import FridayPrayer from "../place/FridayPrayer";
@@ -191,10 +192,11 @@ const PlaceDetail = ({ place, isPage }) => {
         {isRestaurant && <Certificate place={place} />}
         {!isRestaurant && <FridayPrayer place={place} />}
 
-        {place.description && (
+        {(place.description || needsBranchText(place)) && (
           <section>
             <Subheading>About</Subheading>
-            <p className="place-detail__description">{place.description}</p>
+            {needsBranchText(place) && <p className="place-detail__description">{describeBranch(place)}</p>}
+            {place.description && <p className="place-detail__description">{place.description}</p>}
           </section>
         )}
       </div>

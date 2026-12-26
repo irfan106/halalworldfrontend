@@ -8,6 +8,9 @@ const before = (where) => ({ where, security: "before" });
 const after = (where) => ({ where, security: "after" });
 const spot = (where) => ({ where });
 
+// "Tokyo Narita" -> "/trip/airports/tokyo-narita"
+export const airportPath = ({ name }) => `/trip/airports/${name.toLowerCase().replace(/ /g, "-")}`;
+
 // rooms: [terminal, short name for the board, places in it]
 export const AIRPORTS = [
   {

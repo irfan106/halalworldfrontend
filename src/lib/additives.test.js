@@ -1,4 +1,5 @@
 import {
+  additivePath,
   buildAdditiveIndex,
   findByNumber as lookUp,
   GROUPS,
@@ -7,6 +8,7 @@ import {
   mergeAdditives,
   scanLabel,
   searchAdditives,
+  similarAdditives,
   summarise,
   toAdditive,
 } from "./additives";
@@ -121,10 +123,20 @@ test("puts the notes in plain words", () => {
     "Halal if it is from plant fat, haram if it is from pork fat"
   );
   expect(note("Mushbooh, it is a mix")).toBe("It is a mix");
-  expect(note("Haraam according to Hanafi Fiqqah")).toBe("Haram according to Hanafi Fiqqah");
+  expect(note("Haraam according to Hanafi Fiqqah")).toBe("Haram according to Hanafi fiqh");
 });
 
 test("knows wine and beer in Japanese and Korean", () => {
   const meanings = scanLabel("赤ワイン、ビール, 와인, 맥주", index).warnings.map(({ meaning }) => meaning);
   expect(meanings.sort()).toEqual(["Beer", "Beer", "Wine", "Wine"]);
+});
+
+test("gives every additive a clean address and close neighbours", () => {
+  const byCode = (code) => additives.find((item) => item.code === code);
+  expect(["E471", "E150(a-d)", "E160a"].map((code) => additivePath(byCode(code)))).toEqual([
+    "/numbers/e471",
+    "/numbers/e150-a-d",
+    "/numbers/e160a",
+  ]);
+  expect(similarAdditives(additives, byCode("E120")).map(({ code }) => code)).toEqual(["E150(a-d)", "E160a"]);
 });

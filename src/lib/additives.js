@@ -7,8 +7,16 @@ export const VERDICTS = {
   haram: "Haram",
 };
 
+// The short answer to "Is E471 halal?"
+export const ANSWERS = {
+  halal: "Yes, it's listed as halal.",
+  depends: "Often, but it depends on how it was made.",
+  doubtful: "Not always. It depends on what it was made from.",
+  haram: "No, it's listed as haram.",
+};
+
 const tidy = (value) =>
-  String(value ?? "").replace(/\s+/g, " ").replace(/porkl/g, "pork").trim();
+  String(value ?? "").replace(/\s+/g, " ").replace(/porkl/g, "pork").replace(/\bMono-and Di/g, "Mono- and Di").replace(/^Genrally Halal$/, "").trim();
 
 // Some records are tagged halal while their note lists cases where they are
 // not (for example, an alcohol or pork glycerin carrier). Those are shown as
@@ -26,6 +34,8 @@ const plainWords = (note) =>
   note
     .replace(/^Mushbooh,\s*(\w)/, (_, letter) => letter.toUpperCase())
     .replace(/, (Halal|Haraam|Mushbooh) if\b/g, (_, word) => `, ${word.toLowerCase()} if`)
+    .replace("Halal if no if it is", "Halal if it is")
+    .replace(/\bFiqqah\b/i, "fiqh")
     .replace(/\bharaam\b/g, "haram")
     .replace(/\bHaraam\b/g, "Haram")
     .replace(/\bmushbooh\b/g, "doubtful")
@@ -103,6 +113,20 @@ export const searchAdditives = (additives, { query = "", group = "" }) => {
       ? additive.number.toLowerCase().startsWith(text)
       : [additive.name, additive.type, additive.job].join(" ").toLowerCase().includes(text);
   });
+};
+
+// "E150(a-d)" -> "/numbers/e150-a-d"
+export const additivePath = ({ code }) =>
+  `/numbers/${code.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}`;
+
+// The closest numbers that do the same job.
+export const similarAdditives = (additives, additive, limit = 8) => {
+  const distance = ({ number }) => Math.abs(parseInt(number, 10) - parseInt(additive.number, 10));
+  return additives
+    .filter((item) => item.code !== additive.code && groupOf(item) === groupOf(additive))
+    .sort((a, b) => distance(a) - distance(b))
+    .slice(0, limit)
+    .sort((a, b) => parseInt(a.number, 10) - parseInt(b.number, 10));
 };
 
 // Everyday label names that differ from the names in the database.

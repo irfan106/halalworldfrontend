@@ -24,17 +24,19 @@ This repository holds the website. It is a React app that reads its listings fro
 
 ### Eat
 
-- **Restaurants:** 1,333 listings (Japan 942, South Korea 361, Canada 30). Search by name, dish, city or
+- **Restaurants:** 1,253 listings (Japan 862, South Korea 361, Canada 30). Search by name, dish, city or
   station, pick a type of food, or sort by distance from you. Filter by halal certified, no pork, no alcohol,
   prayer room and Muslim menu.
 - **Halal shops:** 189 supermarkets, groceries, butchers and spice shops, with an "Open now" filter.
 - **Ingredient checker:** paste a food label in English, Japanese or Korean and see which ingredients are halal,
-  depend on their source, are doubtful or are haram. The full list of 390 additives can be searched too.
+  depend on their source, are doubtful or are haram. The 297 additives can be searched too,
+  and each has its own page, such as `/numbers/e471`.
 
 ### Pray
 
-- **Mosques and prayer rooms:** 254 listings, with today's prayer times.
+- **Mosques and prayer rooms:** 253 listings, with today's prayer times.
 - **Airport prayer rooms:** which terminal and floor at 13 airports, and whether it is before or after security.
+  Each airport has its own page, such as `/trip/airports/tokyo-narita`.
 - **Ramadan times:** suhoor and iftar for every day of the month in 19 cities, with a choice of calculation method.
 
 ### Travel
@@ -112,7 +114,7 @@ Restart `npm start` after changing it. Git ignores this file, and `npm run build
 
 Google and apps such as WhatsApp read a page before, or without, running JavaScript. After each build,
 [`scripts/create-pages.js`](scripts/create-pages.js) asks the live API for every listing and writes an HTML file for each
-page, about 1,700 in all, with its title, picture and main text. It also writes `sitemap.xml`, the list of pages for
+page, about 2,000 in all, with its title, picture and main text. It also writes `sitemap.xml`, the list of pages for
 search engines, and `404.html`.
 
 - An address without a file is "not found" to search engines, so **build and deploy again after adding listings**.
@@ -120,6 +122,9 @@ search engines, and `404.html`.
 - Titles and descriptions are in [`src/lib/pageMeta.js`](src/lib/pageMeta.js), used by both the site and the script.
 - Each place's address and hours are also written in the [schema.org](https://schema.org) format search engines read, from
   [`src/lib/structuredData.js`](src/lib/structuredData.js). It must never say more than the page does.
+- Restaurants that are in the database twice, or have closed, are in
+  [`src/data/listing-fixes.json`](src/data/listing-fixes.json). Copies are joined and lead to one page, and closed places
+  leave the lists. Where two copies disagree, the page says to ask first.
 - Prefectures and provinces have their own pages, such as `/restaurants/jp/kyoto`. Their names are in
   [`src/lib/areas.js`](src/lib/areas.js).
 
@@ -177,7 +182,8 @@ still see "Message sent". Update the ids if you ever change the form.
 ## Where the information comes from
 
 - Restaurant and mosque details come from Halal World's own listings.
-- Map positions, shops and most opening hours are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- About 120 restaurants' opening hours come from their own websites, linked beside the hours.
+- Map positions, shops and the other opening hours are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - Prayer times are calculated and can differ from a mosque's own by a few minutes.
 
 Details change, so confirm with the place before you rely on them.

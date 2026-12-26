@@ -12,6 +12,7 @@ import SiteHeader from "./components/layout/SiteHeader";
 import SiteFooter from "./components/layout/SiteFooter";
 import NotFound from "./components/layout/NotFound";
 import Home from "./components/home/Home";
+import AdditivePage from "./components/ingredients/AdditivePage";
 import IngredientsPage from "./components/ingredients/IngredientsPage";
 import SavedPage from "./components/saved/SavedPage";
 import About from "./components/about/About";
@@ -106,9 +107,10 @@ const App = () => (
           <Route path="/trip/route" element={<RoutePlanner />} />
           <Route path="/trip/guides/:cityId" element={<GuidePage />} />
           <Route path="/trip/ramadan" element={<RamadanPage />} />
-          <Route path="/trip/airports" element={<AirportsPage />} />
+          <Route path="/trip/airports/:slug?" element={<AirportsPage />} />
           <Route path="/trip/convenience-stores" element={<StoreGuidePage />} />
           <Route path="/numbers" element={<IngredientsPage />} />
+          <Route path="/numbers/:slug" element={<AdditivePage />} />
           <Route path="/saved" element={<SavedPage />} />
           <Route path="/saved/compare" element={<ComparePage />} />
           <Route path="/about" element={<About />} />

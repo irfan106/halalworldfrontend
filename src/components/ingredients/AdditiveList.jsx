@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Drawer, useMediaQuery } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -7,58 +7,12 @@ import SearchIcon from "@mui/icons-material/Search";
 import { GROUPS, groupOf, searchAdditives, VERDICTS } from "../../lib/additives";
 import PicturePicker from "../explore/PicturePicker";
 import { LoadingCards } from "../explore/PlaceCard";
+import { AdditiveCard, AdditiveDetail } from "./Additive";
 import GroupArt, { groupBackdrop } from "./GroupArt";
 import VerdictIcon from "./VerdictIcon";
 import "../explore/explore.css";
 
 const PAGE_SIZE = 24;
-
-const nameOf = ({ name, type }) => name || type || "Name not listed";
-const jobOf = (additive) => additive.job || GROUPS.find(({ key }) => key === groupOf(additive))?.label;
-
-const AdditiveCard = ({ additive, to }) => (
-  <li className="place-card additive-card">
-    <h3>
-      <Link to={to} state={{ fromList: true }} aria-label={`${additive.code}, ${nameOf(additive)}`}>
-        {additive.code}
-      </Link>
-    </h3>
-    <p className="additive-card__name">{nameOf(additive)}</p>
-    <p className="additive-card__job">{jobOf(additive)}</p>
-    <p className={`place-card__status verdict verdict--${additive.verdict}`}>
-      <VerdictIcon status={additive.verdict} />
-      {VERDICTS[additive.verdict]}
-    </p>
-  </li>
-);
-
-const AdditiveDetail = ({ additive }) => (
-  <article className="additive-detail">
-    <h2>{additive.code}</h2>
-    <p className="additive-detail__name">{nameOf(additive)}</p>
-    <p className={`additive-detail__verdict verdict verdict--${additive.verdict}`}>
-      <VerdictIcon status={additive.verdict} />
-      {VERDICTS[additive.verdict]}
-    </p>
-    {additive.note && (
-      <section>
-        <h3>Why</h3>
-        <p>{additive.note}</p>
-      </section>
-    )}
-    <section>
-      <h3>What it does</h3>
-      <p>{jobOf(additive)}</p>
-    </section>
-    {additive.source && (
-      <section>
-        <h3>What it's made from</h3>
-        <p>{additive.source}</p>
-      </section>
-    )}
-    <p className="additive-detail__note">Makers can change their sources. If the packet doesn't say, ask them.</p>
-  </article>
-);
 
 const AdditiveList = ({ additives, loading }) => {
   const [params, setParams] = useSearchParams();
@@ -91,10 +45,13 @@ const AdditiveList = ({ additives, loading }) => {
     Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
     setParams(next, { replace: true, preventScrollReset: true });
   };
-  const linkTo = (additive) => {
+  // The link is the additive's own page. A plain click opens it beside the list.
+  const openBesideList = (event, additive) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
     const next = new URLSearchParams(params);
     next.set("e", additive.code);
-    return { search: `?${next}` };
+    navigate({ search: `?${next}` }, { state: { fromList: true } });
   };
   // Opened from the list: go back, so the Back button doesn't reopen it.
   const close = () => (location.state?.fromList ? navigate(-1) : update({ e: "" }));
@@ -166,7 +123,7 @@ const AdditiveList = ({ additives, loading }) => {
           ) : (
             <ul className="place-cards additive-cards">
               {results.slice(0, shown).map((additive) => (
-                <AdditiveCard key={additive.code} additive={additive} to={linkTo(additive)} />
+                <AdditiveCard key={additive.code} additive={additive} onClick={(event) => openBesideList(event, additive)} />
               ))}
             </ul>
           )}

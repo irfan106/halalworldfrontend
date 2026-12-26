@@ -42,6 +42,7 @@ const toArea = (raw, country) => {
 const cleanDescription = (value) =>
   clean(value)
     .replace(/\s*Reviews$/, "")
+    .replace(/^halal restaurants?$/i, "")
     .replace(/,(?=[^\s\d])/g, ", ")
     .trim();
 
@@ -178,6 +179,7 @@ export const matchesFilters = (place, keys) =>
 // alcohol-free or with a Muslim menu.
 export const isSuggestable = ({ facts }) =>
   facts.pork !== "yes" &&
+  facts.pork !== "mixed" &&
   (facts.certified === "yes" || facts.muslimMenu === "yes" || (facts.pork === "no" && facts.alcohol === "no"));
 
 // The mosque list also holds prayer rooms in shops, hotels and restaurants.
@@ -185,6 +187,7 @@ export const isMosque = (place) => place.type === "mosques" && prayerKind(place)
 
 export const describeFact = (place, fact) => {
   const value = place.facts[fact.key];
+  if (value === "mixed") return ["Ask first, sources disagree", "unknown"];
   return value === "unknown" ? ["Not stated", "unknown"] : fact[value];
 };
 

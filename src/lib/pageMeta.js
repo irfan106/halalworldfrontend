@@ -2,7 +2,8 @@
 // so search engines read the same words before and after JavaScript runs.
 import { areaName } from "./areas";
 import { COUNTRIES } from "./countries";
-import { isMosque } from "./places";
+import { DAY_NAMES } from "./hours";
+import { isMosque, shortAddress } from "./places";
 import { prayerKind } from "./prayerPlaces";
 
 export const SITE = "https://halal-world.co.in";
@@ -94,3 +95,37 @@ export const describePlaceKind = (place) => {
 // Short, because search results cut titles at about 60 letters.
 export const placeTitle = (place) =>
   `${place.name}, ${describePlaceKind(place)} in ${place.area ? areaName(place.area) : COUNTRIES[place.country].name}`;
+
+const joinWords = (words) => [words.slice(0, -1).join(", "), words[words.length - 1]].filter(Boolean).join(" and ");
+
+const describeDays = ({ hours }) => {
+  if (!hours) return "";
+  const closed = [1, 2, 3, 4, 5, 6, 0].filter((day) => hours[day].length === 0).map((day) => `${DAY_NAMES[day]}s`);
+  return closed.length > 0 ? `Closed on ${joinWords(closed)}.` : "Open every day.";
+};
+
+// For branches that share one description, and places without any: what is known
+// about this one. "Mabrur is a restaurant at 574, Nakagyo Ward, Kyoto. ..."
+export const describeBranch = (place) => {
+  const { pork, alcohol, muslimMenu, prayerRoom } = place.facts;
+  const without = [pork === "no" && "no pork", alcohol === "no" && "no alcohol"].filter(Boolean);
+  const serves = [pork === "yes" && "pork", alcohol === "yes" && "alcohol"].filter(Boolean);
+  const has = [muslimMenu === "yes" && "a Muslim menu", prayerRoom === "yes" && "a prayer room"].filter(Boolean);
+  return [
+    `${place.name} is a ${describePlaceKind(place)} ${place.address ? `at ${shortAddress(place)}` : `in ${placeIn(place.country, place.area)}`}.`,
+    (without.length > 0 || serves.length > 0) && `It serves ${joinWords([...without, ...serves])}.`,
+    has.length > 0 && `It has ${joinWords(has)}.`,
+    describeDays(place),
+  ]
+    .filter(Boolean)
+    .join(" ");
+};
+
+export const needsBranchText = (place) => place.type === "restaurants" && (!place.description || place.sharesText);
+
+export const additiveTitle = ({ code, name }) => {
+  const short = name.split(" / ")[0];
+  return `Is ${code} halal?${short && short.length <= 34 ? ` ${short}` : ""}`;
+};
+
+export const airportTitle = ({ name }) => `${name} Airport prayer rooms and halal food`;

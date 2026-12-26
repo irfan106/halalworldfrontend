@@ -350,6 +350,33 @@
   font-size: 0.9375rem;
 }
 
+/* The same, as a page of its own. */
+.additive-page .additive-detail {
+  max-width: 44rem;
+}
+
+.additive-page .additive-detail h1 {
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+}
+
+.additive-page .additive-detail section > h2 {
+  margin-bottom: 4px;
+  font-size: 1.25rem;
+}
+
+.additive-page .additive-detail__note {
+  margin-bottom: 24px;
+}
+
+.additive-page__more {
+  margin-top: 56px;
+}
+
+.additive-page__more > h2 {
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+}
+
 @media (max-width: 1060px) {
   .additive-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));

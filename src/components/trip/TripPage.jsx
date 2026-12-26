@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AIRPORTS } from "../../data/airports";
+import { airportPath, AIRPORTS } from "../../data/airports";
 import { CITIES } from "../../data/cities";
 import { GUIDES } from "../../data/guides";
 import { DEFAULT_TRIPS, findRoute } from "../../data/routes";
@@ -47,7 +47,7 @@ const toolsFor = (country) => {
   return [
     { id: "route", to: `/trip/route?country=${country}`, title: "Food along your route", text: describeRoute(country), art: <TrainScene country={country} /> },
     { id: "ramadan", to: `/trip/ramadan?city=${city.id}`, title: "Ramadan times", text: describeRamadan(city), art: <RamadanScene /> },
-    { id: "airports", to: `/trip/airports#${airport.code.toLowerCase()}`, title: "Airport prayer rooms", text: describeAirports(country), art: <AirportScene /> },
+    { id: "airports", to: airportPath(airport), title: "Airport prayer rooms", text: describeAirports(country), art: <AirportScene /> },
     // Labels in Canada are in English, so there the ingredient checker helps more.
     country === "cand"
       ? { id: "store", to: "/numbers", title: "Ingredient checker", text: "Type what the label says and see what to avoid.", art: <StoreScene /> }
