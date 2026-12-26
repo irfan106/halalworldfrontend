@@ -4,6 +4,7 @@ import { AIRPORTS } from "../../data/airports";
 import { CITIES } from "../../data/cities";
 import { GUIDES } from "../../data/guides";
 import { DEFAULT_TRIPS, findRoute } from "../../data/routes";
+import { PAGES } from "../../lib/pageMeta";
 import { COUNTRIES, COUNTRY_LIST } from "../../lib/countries";
 import { timeZoneOf } from "../../lib/hours";
 import { dateAt, defaultMethod, formatDate, formatTime, prayerTimes, ramadanDates } from "../../lib/prayer";
@@ -61,7 +62,7 @@ const toolsFor = (country) => {
 };
 
 const TripPage = () => {
-  usePageTitle("Plan a trip");
+  usePageTitle(PAGES["/trip"].title);
   const [params] = useSearchParams();
   const chosen = params.get("country") || readJson("halalworld.country", "jp");
   const country = COUNTRIES[chosen] ? chosen : "jp";

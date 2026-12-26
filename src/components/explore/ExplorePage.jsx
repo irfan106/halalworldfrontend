@@ -1,14 +1,16 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Drawer, useMediaQuery } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import { findArea, listPath } from "../../lib/areas";
 import { COUNTRIES } from "../../lib/countries";
 import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
 import { countFoods, showFoodFirst } from "../../lib/food";
 import { countPrayerKinds, PRAYER_KINDS } from "../../lib/prayerPlaces";
-import { countAreas, FILTERS, filterPlaces } from "../../lib/places";
+import { listTitle } from "../../lib/pageMeta";
+import { countAreas, FILTERS, filterPlaces, placePath } from "../../lib/places";
 import { describeRules, useRules } from "../../lib/preferences";
 import { addRecent } from "../../lib/recentPlaces";
 import { writeJson } from "../../lib/storage";
@@ -18,6 +20,7 @@ import { usePlaces } from "../../lib/usePlaces";
 import { FactIcon } from "../icons";
 import NotFound from "../layout/NotFound";
 import Dropdown from "../controls/Dropdown";
+import AreaLinks from "./AreaLinks";
 import DishArt, { dishBackdrop } from "./DishArt";
 import ExploreHead from "./ExploreHead";
 import PicturePicker from "./PicturePicker";
@@ -42,13 +45,6 @@ const SORTS = {
   mosques: [["mosque", "Mosques first"], ...NAME_AND_AREA],
 };
 
-const getTitle = (type, country) => {
-  if (type === "restaurants") return `Halal restaurants in ${country.name}`;
-  return country.code === "cand"
-    ? `Mosques in ${country.name}`
-    : `Mosques and prayer rooms in ${country.name}`;
-};
-
 // Arrow keys move between the cards, up and down by a whole row.
 const moveFocus = (event) => {
   if (!event.target.matches("h3 a")) return;
@@ -63,7 +59,7 @@ const moveFocus = (event) => {
   }
 };
 
-const Explore = ({ type, country }) => {
+const Explore = ({ type, country, pathArea }) => {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -71,7 +67,7 @@ const Explore = ({ type, country }) => {
   const [shown, setShown] = useState(PAGE_SIZE);
 
   const query = params.get("q") || "";
-  const area = params.get("area") || "";
+  const area = pathArea || params.get("area") || "";
   const only = params.get("only") || "";
   const food = params.get("food") || "";
   const kind =
@@ -99,7 +95,7 @@ const Explore = ({ type, country }) => {
     [only, type, rules]
   );
 
-  const title = getTitle(type, country);
+  const title = listTitle(type, country.code, area);
   usePageTitle(title);
 
   useEffect(() => writeJson("halalworld.country", country.code), [country.code]);
@@ -139,19 +135,13 @@ const Explore = ({ type, country }) => {
   );
 
   // Changing any filter starts the list again and drops the open place.
-  const update = (changes) => {
+  const update = ({ area: nextArea = area, ...changes }) => {
     setShown(PAGE_SIZE);
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        next.delete("place");
-        Object.entries(changes).forEach(([key, value]) =>
-          value ? next.set(key, value) : next.delete(key)
-        );
-        return next;
-      },
-      { replace: true }
-    );
+    const next = new URLSearchParams(params);
+    next.delete("place");
+    next.delete("area");
+    Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
+    navigate(listPath(type, country.code, nextArea, next), { replace: true, state: { keepScroll: true } });
   };
 
   const openPlace = places.find((place) => place.id === placeId);
@@ -161,10 +151,14 @@ const Explore = ({ type, country }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openPlace?.id]);
 
-  const placeLink = (place) => {
+  // The link is the place's own page, so it can be shared, opened in a new tab
+  // and found by search engines. A plain click opens it beside the list.
+  const openBesideList = (event, place) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
     const next = new URLSearchParams(params);
     next.set("place", place.id);
-    return { search: `?${next}` };
+    navigate({ search: `?${next}` }, { state: { fromList: true } });
   };
 
   const closePlace = () => {
@@ -353,8 +347,8 @@ const Explore = ({ type, country }) => {
                     <PlaceCard
                       key={place.id}
                       place={food ? showFoodFirst(place, food) : place}
-                      to={placeLink(place)}
-                      linkProps={{ state: { fromList: true } }}
+                      to={placePath(place)}
+                      linkProps={{ onClick: (event) => openBesideList(event, place) }}
                       km={distances?.get(place.id)}
                       withArt={type === "restaurants"}
                     />
@@ -374,6 +368,8 @@ const Explore = ({ type, country }) => {
           )}
         </section>
 
+        <AreaLinks type={type} country={country} areas={areas} area={area} />
+
         <Drawer
           anchor={isWide ? "right" : "bottom"}
           open={Boolean(openPlace)}
@@ -391,10 +387,18 @@ const Explore = ({ type, country }) => {
 };
 
 const ExplorePage = ({ type }) => {
-  const { countryId } = useParams();
+  const { countryId, slug } = useParams();
+  const [params] = useSearchParams();
   const country = COUNTRIES[countryId];
+  if (!country) return <NotFound />;
+
+  // Older links have the area after the "?".
+  const { area: oldArea, ...rest } = Object.fromEntries(params);
+  const oldPath = oldArea && listPath(type, countryId, oldArea, rest);
+  if (oldPath && !new URLSearchParams(oldPath.split("?")[1]).has("area")) return <Navigate to={oldPath} replace />;
+
   // The key resets the search box and page size when the list changes.
-  return country ? <Explore key={`${type}-${countryId}`} type={type} country={country} /> : <NotFound />;
+  return <Explore key={`${type}-${countryId}`} type={type} country={country} pathArea={findArea(countryId, slug)} />;
 };
 
 export default ExplorePage;

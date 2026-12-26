@@ -10,6 +10,7 @@ import { prayerKind } from "./prayerPlaces";
 const AREA_FIXES = [
   [/인천/, "Incheon"],
   [/서울/, "Seoul"],
+  [/대전/, "Daejeon"],
   [/^Geonggi-do$/, "Gyeonggi-do"],
 ];
 

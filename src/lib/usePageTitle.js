@@ -1,8 +1,10 @@
 import { useEffect } from "react";
+import { fullTitle } from "./pageMeta";
 
+// Pass null while the title isn't known yet, to keep the one that's there.
 const usePageTitle = (title) => {
   useEffect(() => {
-    document.title = title ? `${title} | Halal World` : "Halal World";
+    if (title !== null) document.title = fullTitle(title);
   }, [title]);
 };
 

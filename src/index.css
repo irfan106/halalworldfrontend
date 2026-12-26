@@ -377,6 +377,45 @@ textarea.field {
   color: #fff;
 }
 
+/* The text every page has before the app starts, from scripts/create-pages.js.
+   It waits a moment, so it only shows when the app is slow to load. */
+.plain-page {
+  padding-block: 48px 80px;
+  animation: plain-page 200ms 700ms both;
+}
+
+.plain-page :is(h2, h3) {
+  margin-top: 28px;
+}
+
+.plain-page p {
+  max-width: 44rem;
+  margin-top: 12px;
+}
+
+.plain-page ul {
+  margin: 20px 0 0;
+  padding: 0;
+  columns: 20rem;
+  list-style: none;
+}
+
+.plain-page li {
+  padding-block: 5px;
+  break-inside: avoid;
+}
+
+@keyframes plain-page {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Keeps the footer out of view, so it doesn't jump when the page appears. */
+.page-loading {
+  min-height: 100vh;
+}
+
 /* Full-page messages: errors, empty results, not found */
 .notice {
   max-width: 34rem;

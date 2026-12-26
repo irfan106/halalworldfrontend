@@ -4,6 +4,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import CompareIcon from "@mui/icons-material/CompareArrows";
 import UndoIcon from "@mui/icons-material/Undo";
+import { PAGES } from "../../lib/pageMeta";
 import { COUNTRY_LIST } from "../../lib/countries";
 import { placePath } from "../../lib/places";
 import { useRecentPlaces } from "../../lib/recentPlaces";
@@ -111,7 +112,7 @@ const useLastRemoved = (saved) => {
 };
 
 const SavedPage = () => {
-  usePageTitle("Saved places");
+  usePageTitle(PAGES["/saved"].title);
   const stored = useSavedPlaces();
   const saved = useWithExtras(stored);
   const [removed, dismissRemoved] = useLastRemoved(stored);

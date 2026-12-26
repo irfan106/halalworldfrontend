@@ -243,6 +243,30 @@
   font: 700 1.25rem/1.4 var(--display);
 }
 
+.area-links {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.area-links h2 {
+  margin-bottom: 16px;
+  font-size: 1.25rem;
+}
+
+.area-links .pills a {
+  gap: 8px;
+}
+
+.area-links .pills span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.area-links .pills a[aria-current] span {
+  color: inherit;
+}
+
 .explore__more {
   display: grid;
   justify-items: center;

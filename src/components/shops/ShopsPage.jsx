@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ClockIcon from "@mui/icons-material/Schedule";
+import { listTitle } from "../../lib/pageMeta";
 import { COUNTRIES } from "../../lib/countries";
 import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
 import { countProvinces, countShopTypes, filterShops, SHOP_TYPES } from "../../lib/shops";
@@ -29,7 +30,7 @@ const SORTS = [
 ];
 
 const Shops = ({ country }) => {
-  const title = `Halal shops in ${country.name}`;
+  const title = listTitle("shops", country.code);
   usePageTitle(title);
   const [params, setParams] = useSearchParams();
   const [allShops, setAllShops] = useState(null);

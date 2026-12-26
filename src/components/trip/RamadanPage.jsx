@@ -3,6 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import NearMeIcon from "@mui/icons-material/NearMeOutlined";
 import { CITIES } from "../../data/cities";
 import { CITY_OPTIONS } from "../../data/cityOptions";
+import { listPath } from "../../lib/areas";
+import { PAGES } from "../../lib/pageMeta";
 import { distanceKm, nearest, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
 import { isOpenAt, localClock, timeZoneOf } from "../../lib/hours";
 import { describeWait } from "../../lib/localDay";
@@ -72,7 +74,7 @@ const WhereToEat = ({ city, day, times, timeZone }) => {
   }, [places, rules, city, times, timeZone]);
 
   const shown = groups.find(({ key }) => key === choice) || groups[0];
-  const seeAll = `/restaurants/${city.country}?area=${encodeURIComponent(city.area)}`;
+  const seeAll = listPath("restaurants", city.country, city.area);
 
   return (
     <section className="ramadan-food" aria-labelledby="ramadan-food-title">
@@ -111,7 +113,7 @@ const WhereToEat = ({ city, day, times, timeZone }) => {
 };
 
 const RamadanPage = () => {
-  usePageTitle("Ramadan times");
+  usePageTitle(PAGES["/trip/ramadan"].title);
   const [params, setParams] = useSearchParams();
   const city = CITIES.find(({ id }) => id === params.get("city")) || CITIES[0];
   const method = METHODS[params.get("method")] ? params.get("method") : defaultMethod(city.country);

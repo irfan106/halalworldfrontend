@@ -5,6 +5,7 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import PreviousIcon from "@mui/icons-material/ChevronLeft";
 import NextIcon from "@mui/icons-material/ChevronRight";
 import { DEFAULT_TRIPS, findRoute, stopCoords, stopNames } from "../../data/routes";
+import { PAGES } from "../../lib/pageMeta";
 import { COUNTRIES, COUNTRY_LIST } from "../../lib/countries";
 import { nearest } from "../../lib/geo";
 import { followsRules, useRules } from "../../lib/preferences";
@@ -118,7 +119,7 @@ const StopDetails = ({ stops, index, km, onChoose }) => {
 };
 
 const RoutePlanner = () => {
-  usePageTitle("Halal food along your route");
+  usePageTitle(PAGES["/trip/route"].title);
   const [params, setParams] = useSearchParams();
   const country = COUNTRIES[params.get("country")] ? params.get("country") : "jp";
   const names = stopNames(country);

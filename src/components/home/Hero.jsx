@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { areaName, listPath } from "../../lib/areas";
 import { describeWait } from "../../lib/localDay";
 import HeroScene from "./HeroScene";
 import HomeSearch from "./HomeSearch";
@@ -47,8 +48,8 @@ const Hero = ({ country, onCountry, city, day }) => {
           <p className="hero__popular">
             <span>Popular:</span>
             {POPULAR[country].map((area) => (
-              <Link key={area} to={`/restaurants/${country}?area=${encodeURIComponent(area)}`}>
-                {area.replace("-do", "")}
+              <Link key={area} to={listPath("restaurants", country, area)}>
+                {areaName(area)}
               </Link>
             ))}
           </p>

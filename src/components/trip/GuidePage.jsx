@@ -5,6 +5,7 @@ import MapIcon from "@mui/icons-material/PlaceOutlined";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { CITIES } from "../../data/cities";
 import { GUIDES } from "../../data/guides";
+import { listPath } from "../../lib/areas";
 import { describeDistance, distanceKm, nearest } from "../../lib/geo";
 import { timeZoneOf } from "../../lib/hours";
 import { followsRules, useRules } from "../../lib/preferences";
@@ -80,7 +81,7 @@ const NearbyPlaces = ({ city, meal, food, isFar, mosque, hasRules }) => (
               ? `No restaurant within ${FAR_FOOD_KM} km meets your halal rules.`
               : `We don't list a halal restaurant within ${FAR_FOOD_KM} km.`}
           </p>
-          <Link className="button" to={`/restaurants/${city.country}?area=${encodeURIComponent(city.area)}`}>
+          <Link className="button" to={listPath("restaurants", city.country, city.area)}>
             See all in {city.area}
           </Link>
         </div>

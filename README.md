@@ -106,19 +106,26 @@ Restart `npm start` after changing it. Git ignores this file, and `npm run build
 | --- | --- |
 | `npm start` | Runs the site locally and reloads when you save. |
 | `npm test` | Runs the tests. Add `-- --watchAll=false` to run them once. |
-| `npm run build` | Makes the production site in `build/`, then a link preview for every page. |
+| `npm run build` | Makes the production site in `build/`, then an HTML file for every page. |
 
-### Link previews
+### Pages for search engines and link previews
 
-Apps such as WhatsApp read a page's title and picture without running JavaScript. After each build,
-[`scripts/create-link-previews.js`](scripts/create-link-previews.js) asks the live API for every listing and writes a
-small HTML file for each page, about 1,600 in all. If the API can't be reached, the build still finishes without them.
+Google and apps such as WhatsApp read a page before, or without, running JavaScript. After each build,
+[`scripts/create-pages.js`](scripts/create-pages.js) asks the live API for every listing and writes an HTML file for each
+page, about 1,700 in all, with its title, picture and main text. It also writes `sitemap.xml`, the list of pages for
+search engines, and `404.html`.
+
+- An address without a file is "not found" to search engines, so **build and deploy again after adding listings**.
+- If the API can't be reached, the build fails. Don't deploy it: search engines would think the places are gone.
+- Titles and descriptions are in [`src/lib/pageMeta.js`](src/lib/pageMeta.js), used by both the site and the script.
+- Prefectures and provinces have their own pages, such as `/restaurants/jp/kyoto`. Their names are in
+  [`src/lib/areas.js`](src/lib/areas.js).
 
 | Variable | Default | Used for |
 | --- | --- | --- |
 | `REACT_APP_API_URL` | The live API | Where the site gets its listings |
-| `SITE_URL` | `https://halal-world.co.in` | Links inside the previews |
-| `PREVIEW_API_URL` | The live API | Where the previews get their listings |
+| `SITE_URL` | `https://halal-world.co.in` | Links inside the pages and sitemap |
+| `PREVIEW_API_URL` | The live API | Where the pages get their listings |
 
 ## Deploy
 
@@ -133,7 +140,7 @@ firebase deploy --only hosting
 
 ```
 public/              Logo, icons and pictures for shared links
-scripts/             Link previews, run after each build
+scripts/             Makes a page for each listing after a build
 src/
   components/
     home/            Home page

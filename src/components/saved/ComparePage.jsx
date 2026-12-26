@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import BackIcon from "@mui/icons-material/ArrowBack";
 import BookmarkIcon from "@mui/icons-material/BookmarkBorder";
 import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
+import { PAGES } from "../../lib/pageMeta";
 import { describeOpening } from "../../lib/hours";
 import { describeFact, directionsUrl, FACTS, placePath } from "../../lib/places";
 import { useSavedPlaces } from "../../lib/savedPlaces";
@@ -17,7 +18,7 @@ import "./saved.css";
 // The roles are written out because the phone layout turns the rows into grids,
 // which makes browsers forget that this is a table.
 const ComparePage = () => {
-  usePageTitle("Compare places");
+  usePageTitle(PAGES["/saved/compare"].title);
   const [params] = useSearchParams();
   const ids = [...new Set((params.get("ids") || "").split(","))];
   const saved = useWithExtras(useSavedPlaces());

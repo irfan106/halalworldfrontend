@@ -3,6 +3,7 @@ import BookmarkIcon from "@mui/icons-material/BookmarkBorder";
 import HistoryIcon from "@mui/icons-material/History";
 import LocationIcon from "@mui/icons-material/MyLocation";
 import RulesIcon from "@mui/icons-material/Tune";
+import { PAGES } from "../../lib/pageMeta";
 import { VERDICTS } from "../../lib/additives";
 import usePageTitle from "../../lib/usePageTitle";
 import Contribute from "../home/Contribute";
@@ -81,7 +82,7 @@ const Terms = ({ items, className }) => (
 );
 
 const About = () => {
-  usePageTitle("About");
+  usePageTitle(PAGES["/about"].title);
   return (
     <>
       <header className="explore-head explore-head--page">

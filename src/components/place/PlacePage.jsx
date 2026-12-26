@@ -2,11 +2,14 @@ import React, { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import BackIcon from "@mui/icons-material/ArrowBack";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import { areaName, findArea, listPath } from "../../lib/areas";
 import { COUNTRIES } from "../../lib/countries";
+import { placeTitle } from "../../lib/pageMeta";
 import { addRecent } from "../../lib/recentPlaces";
 import usePageTitle from "../../lib/usePageTitle";
 import { usePlaces } from "../../lib/usePlaces";
 import LoadingRows from "../explore/LoadingRows";
+import ExplorePage from "../explore/ExplorePage";
 import PlaceDetail from "../explore/PlaceDetail";
 import NotFound from "../layout/NotFound";
 import "../explore/explore.css";
@@ -14,7 +17,7 @@ import "../explore/explore.css";
 const PlaceContent = ({ type, country, placeId }) => {
   const { places, loading, error, refetch } = usePlaces(type, country.code);
   const place = places.find((item) => item.id === placeId);
-  usePageTitle(place?.name || "");
+  usePageTitle(place ? placeTitle(place) : null);
 
   useEffect(() => {
     if (place) addRecent(place);
@@ -43,7 +46,6 @@ const PlaceContent = ({ type, country, placeId }) => {
   }
   if (!place) return <NotFound />;
 
-  const areaPath = `/${type}/${country.code}${place.area ? `?area=${encodeURIComponent(place.area)}` : ""}`;
   return (
     <div className="wrap place-page">
       <nav className="breadcrumb" aria-label="Breadcrumb">
@@ -51,7 +53,7 @@ const PlaceContent = ({ type, country, placeId }) => {
           <BackIcon aria-hidden="true" />
           {type === "restaurants" ? "Restaurants" : "Mosques"} in {country.name}
         </Link>
-        {place.area && <Link to={areaPath}>{place.area}</Link>}
+        {place.area && <Link to={listPath(type, country.code, place.area)}>{areaName(place.area)}</Link>}
       </nav>
       <PlaceDetail key={place.id} place={place} isPage />
     </div>
@@ -59,9 +61,16 @@ const PlaceContent = ({ type, country, placeId }) => {
 };
 
 const PlacePage = ({ type }) => {
-  const { countryId, placeId } = useParams();
+  const { countryId, slug } = useParams();
   const country = COUNTRIES[countryId];
-  return country ? <PlaceContent type={type} country={country} placeId={placeId} /> : <NotFound />;
+  return country ? <PlaceContent type={type} country={country} placeId={slug} /> : <NotFound />;
+};
+
+// A country and an area show a list, anything longer is one place. They share a
+// route, so picking an area keeps the list and the search box as they are.
+export const ListOrPlace = ({ type }) => {
+  const { countryId, slug } = useParams();
+  return !slug || findArea(countryId, slug) ? <ExplorePage type={type} /> : <PlacePage type={type} />;
 };
 
 export default PlacePage;

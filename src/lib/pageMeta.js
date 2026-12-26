@@ -1,0 +1,96 @@
+// Titles and descriptions, shared by the site and by scripts/create-pages.js,
+// so search engines read the same words before and after JavaScript runs.
+import { areaName } from "./areas";
+import { COUNTRIES } from "./countries";
+import { isMosque } from "./places";
+import { prayerKind } from "./prayerPlaces";
+
+export const SITE = "https://halal-world.co.in";
+
+export const PAGES = {
+  "/": {
+    title: "Halal World: halal food and prayer rooms in Japan, Korea and Canada",
+    description:
+      "Find halal restaurants, mosques and prayer rooms in Japan, South Korea and Canada, and check food labels for halal and haram additives.",
+  },
+  "/trip": {
+    title: "Plan a halal trip to Japan, South Korea or Canada",
+    description: "Work out meals and prayers before you leave: day guides, food along your route, airports and Ramadan times.",
+  },
+  "/trip/route": {
+    title: "Halal food along your route",
+    description: "See where to eat and pray at each main stop between two cities in Japan, South Korea and Canada.",
+  },
+  "/trip/ramadan": {
+    title: "Ramadan times in Japan, South Korea and Canada",
+    description: "Suhoor and iftar times by city, and which restaurants are open for them.",
+  },
+  "/trip/airports": {
+    title: "Airport prayer rooms and halal food in Japan, Korea and Canada",
+    description: "Which terminal, which floor, and what to eat before you fly. Narita, Haneda, Kansai, Incheon, Toronto and more.",
+  },
+  "/trip/convenience-stores": {
+    title: "Halal food in convenience stores in Japan and South Korea",
+    description: "The Japanese and Korean words to look for on food labels, and what to ask the shop.",
+  },
+  "/numbers": {
+    title: "Halal ingredient and E-number checker",
+    description: "Paste a food label to see which additives are halal, doubtful or haram, or look up an E-number such as E471.",
+  },
+  "/about": {
+    title: "About",
+    description: "What Halal World lists, where the details come from, and what each label means.",
+  },
+  "/contact": {
+    title: "Write to us",
+    description: "Suggest a place, report a mistake or ask a question about Halal World.",
+  },
+  "/saved": { title: "Saved places", description: "The places you saved on this device.", isPrivate: true },
+  "/saved/compare": { title: "Compare places", description: "Your saved places side by side.", isPrivate: true },
+};
+
+export const fullTitle = (title) => {
+  if (!title) return PAGES["/"].title;
+  return `${title} | Halal World`;
+};
+
+export const placeIn = (country, area) => [area && areaName(area), COUNTRIES[country].name].filter(Boolean).join(", ");
+
+export const listTitle = (type, country, area = "") => {
+  const where = placeIn(country, area);
+  if (type === "restaurants") return `Halal restaurants in ${where}`;
+  if (type === "shops") return `Halal shops in ${where}`;
+  return country === "cand" ? `Mosques in ${where}` : `Mosques and prayer rooms in ${where}`;
+};
+
+const plural = (count, one, many) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
+
+// "53 restaurants in Kyoto, Japan. 20 are halal certified and 31 serve no pork."
+export const describeList = (type, country, area, places) => {
+  const where = placeIn(country, area);
+  if (type === "restaurants") {
+    const certified = places.filter(({ facts }) => facts.certified === "yes").length;
+    const noPork = places.filter(({ facts }) => facts.pork === "no").length;
+    const facts = [
+      certified && `${certified} ${certified === 1 ? "is" : "are"} halal certified`,
+      noPork && `${noPork} ${noPork === 1 ? "serves" : "serve"} no pork`,
+    ].filter(Boolean);
+    return `${plural(places.length, "restaurant", "restaurants")} in ${where}. ${
+      facts.length ? `${facts.join(" and ")}. ` : ""
+    }See what each one serves, with addresses and directions.`;
+  }
+  const mosques = places.filter(isMosque).length;
+  const rooms = places.length - mosques;
+  const counts = [mosques && plural(mosques, "mosque", "mosques"), rooms && plural(rooms, "prayer room", "prayer rooms")];
+  return `${counts.filter(Boolean).join(" and ")} in ${where}, with prayer times, addresses and directions.`;
+};
+
+export const describePlaceKind = (place) => {
+  if (place.type === "restaurants") return place.facts.certified === "yes" ? "halal certified restaurant" : "restaurant";
+  const { key, one } = prayerKind(place);
+  return key === "other" ? "prayer room" : one;
+};
+
+// Short, because search results cut titles at about 60 letters.
+export const placeTitle = (place) =>
+  `${place.name}, ${describePlaceKind(place)} in ${place.area ? areaName(place.area) : COUNTRIES[place.country].name}`;

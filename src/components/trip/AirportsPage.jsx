@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AIRPORTS, AIRPORTS_CHECKED } from "../../data/airports";
+import { PAGES } from "../../lib/pageMeta";
 import { COUNTRIES, COUNTRY_LIST } from "../../lib/countries";
 import { nearest } from "../../lib/geo";
 import { describeWait, localDay } from "../../lib/localDay";
@@ -130,7 +131,7 @@ const Food = ({ airport }) => {
 };
 
 const AirportsPage = () => {
-  usePageTitle("Airport prayer rooms and halal food");
+  usePageTitle(PAGES["/trip/airports"].title);
   const { hash } = useLocation();
   const airport = AIRPORTS.find(({ code }) => `#${code.toLowerCase()}` === hash) || firstAirport();
 

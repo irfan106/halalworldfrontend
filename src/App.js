@@ -12,15 +12,15 @@ import SiteHeader from "./components/layout/SiteHeader";
 import SiteFooter from "./components/layout/SiteFooter";
 import NotFound from "./components/layout/NotFound";
 import Home from "./components/home/Home";
-import ExplorePage from "./components/explore/ExplorePage";
 import IngredientsPage from "./components/ingredients/IngredientsPage";
 import SavedPage from "./components/saved/SavedPage";
 import About from "./components/about/About";
 import { Contact } from "./components/contact";
-import PlacePage from "./components/place/PlacePage";
+import { ListOrPlace } from "./components/place/PlacePage";
 import LoadingRows from "./components/explore/LoadingRows";
 import "./components/explore/explore.css";
 import { COUNTRIES } from "./lib/countries";
+import { SITE } from "./lib/pageMeta";
 import { readJson } from "./lib/storage";
 
 // Reopens the country viewed last, or Japan the first time.
@@ -53,6 +53,8 @@ const Main = ({ children }) => {
     firstRender.current = false;
     const isSamePage = lastPath.current === pathname && !isFirst;
     lastPath.current = pathname;
+    // Phones share a page by its canonical link, so keep it on the open page.
+    if (!isFirst) document.querySelector('link[rel="canonical"]')?.setAttribute("href", SITE + pathname);
     // A choice within the page: stay where the visitor is.
     if (keepScroll && !isFirst) return undefined;
     if (!isFirst) main.current.focus({ preventScroll: true });
@@ -89,15 +91,13 @@ const App = () => (
       </a>
       <SiteHeader />
       <Main>
-        <Suspense fallback={<div className="wrap place-page"><LoadingRows count={3} label="Loading page" /></div>}>
+        <Suspense fallback={<div className="wrap place-page page-loading"><LoadingRows count={3} label="Loading page" /></div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/restaurants" element={<LastCountry section="restaurants" />} />
-          <Route path="/restaurants/:countryId" element={<ExplorePage type="restaurants" />} />
-          <Route path="/restaurants/:countryId/:placeId" element={<PlacePage type="restaurants" />} />
+          <Route path="/restaurants/:countryId/:slug?" element={<ListOrPlace type="restaurants" />} />
           <Route path="/mosques" element={<LastCountry section="mosques" />} />
-          <Route path="/mosques/:countryId" element={<ExplorePage type="mosques" />} />
-          <Route path="/mosques/:countryId/:placeId" element={<PlacePage type="mosques" />} />
+          <Route path="/mosques/:countryId/:slug?" element={<ListOrPlace type="mosques" />} />
           <Route path="/shops" element={<LastCountry section="shops" />} />
           <Route path="/shops/:countryId" element={<ShopsPage />} />
           <Route path="/trip" element={<TripPage />} />

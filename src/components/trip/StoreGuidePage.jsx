@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import CloseIcon from "@mui/icons-material/Close";
 import FullScreenIcon from "@mui/icons-material/Fullscreen";
 import { STORE_WORDS } from "../../data/storeWords";
+import { PAGES } from "../../lib/pageMeta";
 import usePageTitle from "../../lib/usePageTitle";
 import { IngredientsIcon } from "../icons";
 import ProductArt from "./ProductArt";
@@ -97,7 +98,7 @@ const Question = ({ phrase, meaning, answers, lang }) => {
 };
 
 const StoreGuidePage = () => {
-  usePageTitle("Convenience store guide");
+  usePageTitle(PAGES["/trip/convenience-stores"].title);
   const [params] = useSearchParams();
   const code = STORE_WORDS[params.get("country")] ? params.get("country") : "jp";
   const guide = STORE_WORDS[code];
