@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://halal-world-dc9dd.web.app"><b>Open the website</b></a>
+  <a href="https://halal-world.co.in"><b>Open the website</b></a>
   &nbsp;|&nbsp;
   <a href="https://github.com/irfan106/halalworldbackend">Backend repository</a>
 </p>
@@ -117,7 +117,7 @@ small HTML file for each page, about 1,600 in all. If the API can't be reached, 
 | Variable | Default | Used for |
 | --- | --- | --- |
 | `REACT_APP_API_URL` | The live API | Where the site gets its listings |
-| `SITE_URL` | `https://halal-world-dc9dd.web.app` | Links inside the previews |
+| `SITE_URL` | `https://halal-world.co.in` | Links inside the previews |
 | `PREVIEW_API_URL` | The live API | Where the previews get their listings |
 
 ## Deploy

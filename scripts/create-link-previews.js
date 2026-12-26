@@ -7,7 +7,7 @@ const vm = require("vm");
 const prefectures = require("../src/data/prefectures.json");
 
 const BUILD = path.join(__dirname, "..", "build");
-const SITE = (process.env.SITE_URL || "https://halal-world-dc9dd.web.app").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://halal-world.co.in").replace(/\/$/, "");
 const API =
   process.env.PREVIEW_API_URL ||
   "https://us-central1-halal-world-dc9dd.cloudfunctions.net/api/api-graph";
