@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_MOSQUES, GET_RESTAURANTS } from "../components/explore/placeQueries";
-import { PLACE_DETAILS } from "../data/placeDetails";
+import { addExtras } from "./placeExtras";
 import { toPlace } from "./places";
 
 // Coordinates, local-language addresses and most hours come from OpenStreetMap,
@@ -33,19 +33,6 @@ const usePlaceExtras = () => {
     };
   }, [value]);
   return value || EMPTY;
-};
-
-const addExtras = (place, { coords, hours, hoursFrom, local }) => {
-  const point = coords[place.id];
-  return {
-    ...place,
-    coords: point ? { lat: point[0], lng: point[1] } : null,
-    isApproximate: Boolean(point?.[2]),
-    hours: hours[place.id] || null,
-    hoursUrl: hoursFrom[place.id] || "",
-    localAddress: local[place.id] || "",
-    ...PLACE_DETAILS[place.id],
-  };
 };
 
 export const usePlaces = (type, country, { skip = false } = {}) => {

@@ -13,10 +13,14 @@ const {
   describeList, describePlaceKind, fullTitle, listTitle, PAGES, placeIn, placeTitle, SITE: MAIN_SITE,
 } = require("../src/lib/pageMeta");
 const { countAreas, describeFact, FACTS, filterPlaces, placePath, toPlace } = require("../src/lib/places");
+const { DAY_NAMES, describeDay } = require("../src/lib/hours");
+const { addExtras } = require("../src/lib/placeExtras");
 const { countProvinces, provinceOf } = require("../src/lib/shops");
+const { toStructuredData } = require("../src/lib/structuredData");
 const { AIRPORTS } = require("../src/data/airports");
 const { CITIES } = require("../src/data/cities");
 const { GUIDES } = require("../src/data/guides");
+const extras = require("../src/data/places-extra.json");
 const shops = require("../src/data/shops.json");
 const { STORE_WORDS } = require("../src/data/storeWords");
 
@@ -54,7 +58,7 @@ const HEADER =
 const written = new Set();
 const sitemap = [];
 
-const writePage = (route, { title, description, image, heading, body = "", canonical = route, noIndex = false }) => {
+const writePage = (route, { title, description, image, heading, body = "", data, canonical = route, noIndex = false }) => {
   const url = SITE + canonical;
   const name = fullTitle(route === "/" ? "" : title);
   const tags = [
@@ -68,6 +72,8 @@ const writePage = (route, { title, description, image, heading, body = "", canon
     `<meta property="og:url" content="${escape(url)}" />`,
     `<meta property="og:image" content="${escape(image || `${SITE}/preview.png`)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    // "<" is written as a code, so no text can end the script early.
+    data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>` : "",
   ].join("");
   // The app replaces this as soon as it starts.
   const content = `${HEADER}<main class="wrap plain-page"><h1>${escape(heading || title)}</h1>${body || p(description)}</main>`;
@@ -116,7 +122,7 @@ const loadPlaces = async (type, country) => {
     `{ places: ${type}(country: "${country}", limit: 10000, offset: 0) { _id name prefecture location ${FIELDS[type]} } }`
   );
   // Ids become file names, so skip any that could point outside the build.
-  return rows.filter(({ _id }) => /^[\w-]+$/.test(_id)).map((row) => toPlace(row, type, country));
+  return rows.filter(({ _id }) => /^[\w-]+$/.test(_id)).map((row) => addExtras(toPlace(row, type, country), extras));
 };
 
 const statedFacts = (place) =>
@@ -145,6 +151,7 @@ const writePlace = (place) => {
     heading: place.name,
     description: describePlace(place),
     image: /^https:\/\//.test(place.image) ? place.image : "",
+    data: toStructuredData(place, SITE),
     body: [
       p(`${capital(describePlaceKind(place))} in ${placeIn(country, area)}`),
       p(place.description),
@@ -152,6 +159,9 @@ const writePlace = (place) => {
       p(place.address && `Address: ${place.address}`),
       p(place.station && `Getting there: ${place.station}`),
       p(place.phone && `Phone: ${place.phone}`),
+      place.hours
+        ? h2("Opening hours") + ul(DAY_NAMES.map((day, index) => escape(`${day}: ${describeDay(place.hours[index])}`)))
+        : "",
       ul([
         ...(area ? [a(listPath(type, country, area), listTitle(type, country, area))] : []),
         a(listPath(type, country), listTitle(type, country)),

@@ -118,6 +118,8 @@ search engines, and `404.html`.
 - An address without a file is "not found" to search engines, so **build and deploy again after adding listings**.
 - If the API can't be reached, the build fails. Don't deploy it: search engines would think the places are gone.
 - Titles and descriptions are in [`src/lib/pageMeta.js`](src/lib/pageMeta.js), used by both the site and the script.
+- Each place's address and hours are also written in the [schema.org](https://schema.org) format search engines read, from
+  [`src/lib/structuredData.js`](src/lib/structuredData.js). It must never say more than the page does.
 - Prefectures and provinces have their own pages, such as `/restaurants/jp/kyoto`. Their names are in
   [`src/lib/areas.js`](src/lib/areas.js).
 
