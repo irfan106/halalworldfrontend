@@ -12,11 +12,22 @@ export const COUNTS_VISITS = Boolean(ACCOUNT);
 // Skips redirects and pages passed through, and lets the page set its title.
 const WAIT = 1000;
 
+// The other site's page, without what follows the "?". A link opened in a new
+// tab comes from this site, and that address can hold a visitor's search.
+export const cleanReferrer = (value) => {
+  try {
+    const { origin, pathname } = new URL(value);
+    return origin === SITE || !origin.startsWith("http") ? "" : origin + pathname;
+  } catch {
+    return "";
+  }
+};
+
 export const visitUrl = ({ account, path, title, referrer, width }) =>
   `https://${account}.goatcounter.com/count?${new URLSearchParams({
     p: path,
     t: title,
-    r: referrer,
+    r: cleanReferrer(referrer),
     s: width,
     // Stops browsers from reusing the last answer.
     rnd: Math.random().toString(36).slice(2, 7),
