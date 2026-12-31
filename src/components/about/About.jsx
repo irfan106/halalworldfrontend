@@ -160,6 +160,12 @@ const About = () => {
             We show hours, Friday prayer times and certifiers only where we have a source.
           </p>
           <p className="about__note">
+            When you scan a barcode, the product and its ingredients come from{" "}
+            <Source href="https://world.openfoodfacts.org">Open Food Facts</Source>, which volunteers fill in, under the{" "}
+            <Source href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</Source>. Recipes change, so
+            compare it with your packet.
+          </p>
+          <p className="about__note">
             E-number names follow the{" "}
             <Source href="https://www.gov.uk/government/publications/approved-additives-and-e-numbers/approved-additives-and-e-numbers">
               UK's list of approved additives
@@ -197,6 +203,12 @@ const About = () => {
               </li>
             ))}
           </ul>
+          <p className="about__note">
+            Two things do leave your device, only when you use them. A barcode number goes to Open Food Facts to find the
+            product. A photo of ingredients goes to{" "}
+            <Source href="https://cloud.google.com/vision/docs/data-usage">Google's text reader</Source>, which doesn't save
+            it, and neither do we.
+          </p>
           {COUNTS_VISITS && (
             <p className="about__note">
               We count visits with{" "}

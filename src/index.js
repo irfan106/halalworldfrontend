@@ -4,14 +4,11 @@ import "./index.css";
 import "./motion.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
+import { API_URL } from "./lib/api";
 import { ApolloClient, InMemoryCache, ApolloProvider } from "@apollo/client";
 
-// Uses the live backend unless REACT_APP_API_URL is set
-// (for example in .env.development.local, to use the local backend)
 const client = new ApolloClient({
-  uri:
-    process.env.REACT_APP_API_URL ||
-    "https://us-central1-halal-world-dc9dd.cloudfunctions.net/api/api-graph",
+  uri: API_URL,
   cache: new InMemoryCache(),
 });
 

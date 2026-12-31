@@ -160,6 +160,20 @@ export const CityIcon = (props) => (
   </Icon>
 );
 
+export const BarcodeIcon = (props) => (
+  <Icon {...props}>
+    <path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2" />
+    <path d="M7.5 8.5v7M10.5 8.5v7M13.5 8.5v7M16.5 8.5v7" />
+  </Icon>
+);
+
+export const CameraIcon = (props) => (
+  <Icon {...props}>
+    <path d="M5 7.5h2.2l1.3-2A1.2 1.2 0 0 1 9.5 5h5a1.2 1.2 0 0 1 1 .5l1.3 2H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.5a2 2 0 0 1 2-2Z" />
+    <circle cx="12" cy="13" r="3.4" />
+  </Icon>
+);
+
 export const StoreIcon = (props) => (
   <Icon {...props}>
     <path d="M5 3.5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z" />

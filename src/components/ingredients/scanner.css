@@ -1,0 +1,251 @@
+/* Two ways to fill in a label, the same width as the two panels below. */
+.label-source {
+  margin-top: 18px;
+}
+
+.label-source__ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.label-source__ways > * {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+  padding: 12px 22px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.label-source__ways > *:hover {
+  border-color: var(--ink);
+}
+
+.label-source__ways > *:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.label-source__ways svg {
+  flex: none;
+  color: var(--green);
+  font-size: 2.25rem;
+}
+
+.label-source__ways strong {
+  display: block;
+  font: 700 1.125rem/1.4 var(--display);
+}
+
+.label-source__ways small {
+  font-size: 0.9375rem;
+}
+
+.label-source__ways input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.label-source__ways input::file-selector-button {
+  cursor: pointer;
+}
+
+.label-found {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  padding: 16px 22px;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.label-found img {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  background: var(--surface);
+  object-fit: contain;
+}
+
+.label-found img[hidden] {
+  display: none;
+}
+
+.label-found--photo img {
+  object-fit: cover;
+}
+
+.label-found h3 {
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.label-found .label-found__source {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* The camera window. */
+.scanner {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 20px 24px 24px;
+  overflow: auto;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.scanner::backdrop {
+  background: rgb(15 40 32 / 70%);
+}
+
+.scanner__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.scanner__top h2 {
+  font-size: 1.5rem;
+}
+
+.scanner__top button {
+  margin-right: -10px;
+}
+
+.scanner__view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  background: #16302b;
+  color: #fff;
+}
+
+.scanner__view video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scanner__view video[hidden] {
+  display: none;
+}
+
+.scanner__view p {
+  padding: 24px;
+  text-align: center;
+}
+
+.scanner__frame {
+  position: absolute;
+  inset: 24% 12%;
+  border: 3px solid var(--turmeric);
+  border-radius: 16px;
+  box-shadow: 0 0 0 100vmax rgb(10 25 22 / 45%);
+}
+
+.scanner__hint {
+  margin-top: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.scanner form {
+  margin-top: 18px;
+}
+
+.scanner label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.scanner__number {
+  display: flex;
+  gap: 8px;
+}
+
+.scanner__number input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  color: var(--ink);
+  font: inherit;
+}
+
+.scanner__number .button {
+  flex: none;
+  min-height: 48px;
+}
+
+.scanner__problem {
+  margin-top: 8px;
+  color: var(--red);
+}
+
+@media (max-width: 760px) {
+  .label-source {
+    margin-top: 14px;
+  }
+
+  .label-source__ways {
+    gap: 10px;
+  }
+
+  .label-source__ways > * {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 104px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .label-source__ways strong {
+    font-size: 1rem;
+  }
+
+  .label-source__ways small {
+    display: none;
+  }
+
+  .label-found {
+    gap: 14px;
+    margin-top: 10px;
+    padding: 14px 16px;
+  }
+
+  .label-found img {
+    width: 68px;
+    height: 68px;
+  }
+
+  .scanner {
+    padding: 16px 18px 20px;
+  }
+}

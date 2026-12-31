@@ -158,3 +158,64 @@ test("other names come from the number and what the additive does", () => {
   );
   expect(describeNames({ number: "150(a-d)", job: "" })).toBe("Labels can also say INS 150 or only 150.");
 });
+
+test("meat is noticed, and fruit pulp, fish and eggs are not", () => {
+  const meanings = (text) => scanLabel(text, index).warnings.map(({ meaning }) => meaning);
+  expect(meanings("Harina, sal, carne deshidratada")).toEqual(["Meat, kind not given"]);
+  expect(meanings("チキンエキス、牛肉")).toHaveLength(2);
+  expect(meanings("farine, viande de porc")).toEqual(["Pork", "Meat, kind not given"]);
+  expect(meanings("果肉、魚肉、鶏卵、牛乳、콩고기, sugar alcohol")).toEqual([]);
+});
+
+test("pork in a factory note is not called an ingredient", () => {
+  const read = (text) => listFindings(scanLabel(text, index)).map(({ status, verdict }) => [status, verdict]);
+  const note = [["warning", "Not an ingredient"]];
+  expect(read("이 제품은 땅콩, 우유, 닭고기, 돼지고기, 쇠고기를 사용한 제품과 같은 제조시설에서 제조")).toEqual(note);
+  expect(read("돼지고기 혼입 가능.")).toEqual(note);
+  expect(read("本品製造工場では豚肉を含む製品を生産しています。")).toEqual(note);
+  expect(read("Made in a facility that also handles pork.")).toEqual(note);
+  // In the ingredients it stays haram, whatever the note says.
+  const haram = [["haram", "Haram"]];
+  expect(read("豚肉、食塩 本品製造工場では豚肉を含む製品を生産しています。")).toEqual(haram);
+  expect(read("돼지고기 92%, 정제수. 이 제품은 돼지고기를 사용한 제품과 같은 제조시설에서")).toEqual(haram);
+  expect(read("이 제품은 돼지고기를 함유하고 있으며 우유를 사용한 제품과 같은 제조시설")).toEqual(haram);
+  expect(read("(一部に小麦・豚肉を含む)")).toEqual(haram);
+  expect(read("vegetable shortening (may contain lard)")).toEqual(haram);
+});
+
+test("a language we can't read never looks like a pass", () => {
+  const headline = (text) => {
+    const result = scanLabel(text, index);
+    return summarise(listFindings(result), result)[0];
+  };
+  expect(headline("Zucker, Weizenmehl, E330")).toBe("check");
+  expect(headline("сахар, мука пшеничная, E330")).toBe("check");
+  expect(headline("白砂糖、小麦粉、食用植物油、食用盐、食品添加剂")).toBe("check");
+  expect(headline("Sugar, water, E330")).toBe("fine");
+  expect(headline("砂糖、小麦粉、しょうゆ、E330")).toBe("fine");
+});
+
+test("an emulsifier or fat without a source is a warning", () => {
+  const meanings = (text) => scanLabel(text, index).warnings.map(({ meaning }) => meaning);
+  expect(meanings("sucre, EMULSIFIANT, sel")).toEqual(["Emulsifier, source not given"]);
+  expect(meanings("sugar, emulsifiers")).toEqual(["Emulsifier, source not given"]);
+  expect(meanings("emulsifier (471), emulsifier: soy lecithin, emulsifier 471")).toEqual([]);
+  expect(meanings("shortening, animal fat")).toHaveLength(2);
+  expect(meanings("vegetable shortening")).toEqual([]);
+});
+
+test("additives are known by their Japanese and Korean names", () => {
+  expect(codes("コチニール色素、グリセリン脂肪酸エステル")).toEqual(["E120", "E471"]);
+  expect(codes("유화제(글리세린지방산에스테르), 코치닐추출색소")).toEqual(["E120", "E471"]);
+});
+
+test("an emulsifier from soy is not called unknown", () => {
+  expect(scanLabel("乳化剤（大豆由来）、砂糖", index).warnings).toEqual([]);
+  expect(scanLabel("乳化剤、大豆", index).warnings).toHaveLength(1);
+});
+
+test("gelatin from fish is not called unknown", () => {
+  const { warnings } = scanLabel("피쉬젤라틴, フィッシュゼラチン, fish gelatin", index);
+  expect(warnings).toEqual([]);
+  expect(scanLabel("fish gelatin", index).additives).toEqual([]);
+});

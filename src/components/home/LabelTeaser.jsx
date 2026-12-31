@@ -16,7 +16,7 @@ const LabelTeaser = () => {
   const { index, loading, error, refetch } = useAdditives({ skip: !isNear });
   const result = useMemo(() => (loading || error ? null : scanLabel(text, index)), [text, index, loading, error]);
   const findings = result ? listFindings(result) : [];
-  const [tone, headline] = result ? summarise(findings) : ["empty", error ? "The checker didn't load" : "Reading the label…"];
+  const [tone, headline] = result ? summarise(findings, result) : ["empty", error ? "The checker didn't load" : "Reading the label…"];
 
   return (
     <section ref={section} className="label-teaser" aria-labelledby="label-title">
@@ -25,7 +25,7 @@ const LabelTeaser = () => {
           <h2 id="label-title">Check the snack in your hand</h2>
           <p className="label-teaser__lead">
             Type or paste the ingredients. The packet changes colour when there's something to watch
-            for, in English, Japanese or Korean.
+            for, in English, Japanese or Korean. The full checker can also scan a barcode or a photo.
           </p>
           <div className="pills" role="group" aria-label="Try an example">
             {EXAMPLE_LABELS.map(([name, ingredients]) => (

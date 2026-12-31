@@ -37,7 +37,7 @@ export const PAGES = {
   },
   "/numbers": {
     title: "Halal ingredient and E-number checker",
-    description: "Paste a food label to see which additives are halal, doubtful or haram, or look up an E-number such as E471.",
+    description: "Scan a barcode, photograph or paste a food label to see which additives are halal, doubtful or haram, or look up an E-number such as E471.",
   },
   "/about": {
     title: "About",

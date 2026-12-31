@@ -20,8 +20,8 @@ const IngredientsPage = () => {
         <div className="wrap">
           <h1>Ingredient checker</h1>
           <p className="checker__lead">
-            Reads E-numbers, additive names, and words for pork, gelatin and alcohol in English,
-            Japanese and Korean. On a phone, copy the text straight from a photo of the label.
+            Scan a packet, photograph its ingredients or paste them. We look for E-numbers, additives,
+            meat, gelatin and alcohol in English, Japanese, Korean and French.
           </p>
           {error ? (
             <div className="notice">

@@ -28,7 +28,8 @@ This repository holds the website. It is a React app that reads its listings fro
   station, pick a type of food, or sort by distance from you. Filter by halal certified, no pork, no alcohol,
   prayer room and Muslim menu.
 - **Halal shops:** 189 supermarkets, groceries, butchers and spice shops, with an "Open now" filter.
-- **Ingredient checker:** paste a food label in English, Japanese or Korean and see which ingredients are halal,
+- **Ingredient checker:** scan a barcode, photograph the ingredients or paste them, in English, Japanese, Korean or
+  French, and see which are halal,
   depend on their source, are doubtful or are haram. The 435 additives can be searched too,
   and each has its own page, such as `/numbers/e471`.
 
@@ -197,6 +198,9 @@ still see "Message sent". Update the ids if you ever change the form.
 - About 150 restaurants' opening hours come from their own websites, linked beside the hours, and most phone numbers in
   Japan do too.
 - Map positions, shops and the other opening hours are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- Scanned products come from [Open Food Facts](https://world.openfoodfacts.org), under the
+  [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Photos of labels are read by Google Cloud
+  Vision through [the backend](https://github.com/irfan106/halalworldbackend#reading-photos-of-labels) and aren't saved.
 - Prayer times are calculated and can differ from a mosque's own by a few minutes.
 
 Details change, so confirm with the place before you rely on them.

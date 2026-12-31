@@ -1,8 +1,9 @@
-import React, { useMemo, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import ClearIcon from "@mui/icons-material/Close";
 import PasteIcon from "@mui/icons-material/ContentPaste";
 import { EXAMPLE_LABELS } from "../../data/exampleLabels";
 import { listFindings, scanLabel, summarise, VERDICTS } from "../../lib/additives";
+import LabelSource from "./LabelSource";
 import VerdictIcon from "./VerdictIcon";
 import "./packet.css";
 
@@ -31,6 +32,7 @@ const countWords = (findings) => {
 // whole wrapper takes the colour of the answer.
 const LabelChecker = ({ text, onChange, index, loading }) => {
   const box = useRef(null);
+  const [source, setSource] = useState(null);
   const hasText = text.trim().length > 0;
   const result = useMemo(
     () => (hasText && !loading ? scanLabel(text, index) : null),
@@ -38,11 +40,16 @@ const LabelChecker = ({ text, onChange, index, loading }) => {
   );
   const findings = result ? listFindings(result) : [];
   const [tone, headline] = result
-    ? summarise(findings)
+    ? summarise(findings, result)
     : ["empty", hasText ? "Reading the label…" : "What's on the label?"];
 
-  const change = (value) => {
+  // New text that isn't from the scanned product or photo.
+  const replace = (value) => {
+    setSource(null);
     onChange(value);
+  };
+  const change = (value) => {
+    replace(value);
     box.current?.focus();
   };
   // Browsers ask first, and the visitor may say no: then they paste by hand.
@@ -59,6 +66,8 @@ const LabelChecker = ({ text, onChange, index, loading }) => {
           <h2 aria-live="polite">{headline}</h2>
           {findings.length > 0 && <p>{countWords(findings)}</p>}
         </div>
+
+        <LabelSource source={source} onSource={setSource} onText={onChange} />
 
         <div className="wrapper__panels">
           <div className="wrapper__panel">
@@ -103,6 +112,13 @@ const LabelChecker = ({ text, onChange, index, loading }) => {
           <div className="wrapper__panel">
             {findings.length > 0 ? (
               <ul className="findings">
+                {result.isOtherLanguage && (
+                  <li>
+                    <strong>Another language</strong>
+                    <em className="mark mark--warning">Not all read</em>
+                    <span>We read English, Japanese, Korean and French. Translate the rest to be sure.</span>
+                  </li>
+                )}
                 {findings.map(({ code, name, note, status, verdict }) => (
                   <li key={code}>
                     <strong>{code}</strong>
@@ -114,8 +130,9 @@ const LabelChecker = ({ text, onChange, index, loading }) => {
               </ul>
             ) : result ? (
               <p className="wrapper__nothing">
-                No additives or warning words from our list are on this label. That doesn't mean the
-                product is halal, only that nothing matched.
+                {result.isOtherLanguage
+                  ? "We read English, Japanese, Korean and French, and this looks like another language. Translate it first, then paste it here."
+                  : "Nothing on this label matches our list. That doesn't mean the product is halal."}
               </p>
             ) : (
               <>
@@ -139,7 +156,7 @@ const LabelChecker = ({ text, onChange, index, loading }) => {
         <div className="wrapper__bottom">
           <div className="pills" role="group" aria-label="Try an example">
             {EXAMPLE_LABELS.map(([name, ingredients]) => (
-              <button key={name} type="button" aria-pressed={text === ingredients} onClick={() => onChange(ingredients)}>
+              <button key={name} type="button" aria-pressed={text === ingredients} onClick={() => replace(ingredients)}>
                 {name}
               </button>
             ))}

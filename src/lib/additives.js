@@ -1,3 +1,5 @@
+import { HARMLESS_WORDS, isOtherLanguage, LOCAL_ADDITIVES, SHARED_FACTORY, UNNAMED_EMULSIFIER, WARNING_WORDS } from "./labelWords";
+
 // Finds E-numbers, additive names and a few warning words in label text.
 
 export const VERDICTS = {
@@ -148,6 +150,15 @@ export const similarAdditives = (additives, additive, limit = 8) => {
 const LABEL_NAMES = {
   gelatin: "441",
   gelatine: "441",
+  gélatine: "441",
+  lécithine: "322",
+  lécithines: "322",
+  lecithins: "322",
+  "mono- et diglycérides": "471",
+  "mono et diglycérides": "471",
+  glycérine: "422",
+  carmins: "120",
+  cochenille: "120",
   lecithin: "322",
   "mono- and diglycerides": "471",
   "mono and diglycerides": "471",
@@ -171,24 +182,6 @@ const LABEL_NAMES = {
 
 // Gelatine is INS 428 outside Europe, and talc and magnesium silicate share 553.
 const SAME_NUMBER = { 428: "441", 553: "553a" };
-
-// Not additives, but words a halal shopper needs to notice, including how they
-// appear on Japanese and Korean packaging.
-const WARNING_WORDS = [
-  ["pork", "Pork"], ["lard", "Lard (pork fat)"], ["bacon", "Bacon"], ["ham", "Ham"],
-  ["wine", "Wine"], ["beer", "Beer"], ["rum", "Rum"], ["brandy", "Brandy"],
-  ["alcohol", "Alcohol"], ["mirin", "Mirin (rice wine)"], ["sake", "Sake (rice wine)"],
-  ["豚肉", "Pork"], ["豚脂", "Lard (pork fat)"], ["豚", "Pork"], ["ポーク", "Pork"],
-  ["ラード", "Lard (pork fat)"], ["ベーコン", "Bacon"], ["ゼラチン", "Gelatin, source not given"],
-  ["みりん", "Mirin (rice wine)"], ["日本酒", "Sake (rice wine)"], ["料理酒", "Cooking alcohol"],
-  ["ワイン", "Wine"], ["ビール", "Beer"], ["와인", "Wine"], ["맥주", "Beer"],
-  ["洋酒", "Liquor"], ["アルコール", "Alcohol"], ["酒精", "Alcohol"],
-  ["乳化剤", "Emulsifier, source not given"], ["ショートニング", "Shortening, source not given"],
-  ["돼지고기", "Pork"], ["돼지", "Pork"], ["돈육", "Pork"], ["돈지", "Lard (pork fat)"],
-  ["라드", "Lard (pork fat)"], ["베이컨", "Bacon"], ["젤라틴", "Gelatin, source not given"],
-  ["주정", "Alcohol"], ["미림", "Mirin (rice wine)"], ["맛술", "Cooking alcohol"],
-  ["유화제", "Emulsifier, source not given"], ["쇼트닝", "Shortening, source not given"],
-];
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const isLatin = (text) => /^[ -\u024f]+$/.test(text);
@@ -280,16 +273,16 @@ const JOB_NUMBER_PATTERN = new RegExp(
 );
 const BARE_NUMBER_PATTERN = /(\()(\d{3,4}[a-g]?)(?=\))/gi;
 
-const latinWarnings = WARNING_WORDS.filter(([word]) => isLatin(word));
-const otherWarnings = WARNING_WORDS.filter(([word]) => !isLatin(word))
-  .sort(([a], [b]) => b.length - a.length);
+const labelWords = [...WARNING_WORDS.map(([word]) => word), ...HARMLESS_WORDS].sort((a, b) => b.length - a.length);
 const LATIN_WARNING_PATTERN = new RegExp(
-  `(^|[^\\p{L}])(${latinWarnings.map(([w]) => w).join("|")})(?![\\p{L}])`,
+  `(^|[^\\p{L}])(${labelWords.filter(isLatin).join("|")})(?![\\p{L}])`,
   "giu"
 );
 // Japanese and Korean do not separate words with spaces, so match anywhere.
-const OTHER_WARNING_PATTERN = new RegExp(
-  `()(${otherWarnings.map(([w]) => w).join("|")})`,
+const OTHER_WARNING_PATTERN = new RegExp(`()(${labelWords.filter((word) => !isLatin(word)).map(escapeRegex).join("|")})`, "gu");
+const LOCAL_NUMBERS = new Map(LOCAL_ADDITIVES);
+const LOCAL_ADDITIVE_PATTERN = new RegExp(
+  `()(${[...LOCAL_NUMBERS.keys()].sort((a, b) => b.length - a.length).join("|")})`,
   "gu"
 );
 const WARNING_MEANING = new Map(WARNING_WORDS);
@@ -300,6 +293,8 @@ const getWarningStatus = (meaning) =>
 
 export const scanLabel = (text, index) => {
   const hits = [];
+  const factory = [...text.matchAll(SHARED_FACTORY)].map((match) => [match.index, match.index + match[0].length]);
+  const isFactory = (position) => factory.some(([start, end]) => position >= start && position < end);
   const add = (match, hit) => {
     const start = match.index + match[1].length;
     hits.push({ start, end: start + match[2].length, ...hit });
@@ -322,11 +317,24 @@ export const scanLabel = (text, index) => {
       add(match, { additive: index.byName.get(match[2].toLowerCase()) });
     }
   }
+  for (const match of text.matchAll(LOCAL_ADDITIVE_PATTERN)) {
+    const additive = findByNumber(index, LOCAL_NUMBERS.get(match[2]));
+    if (additive) add(match, { additive });
+  }
   [LATIN_WARNING_PATTERN, OTHER_WARNING_PATTERN].forEach((pattern) => {
     for (const match of text.matchAll(pattern)) {
-      add(match, { warning: WARNING_MEANING.get(match[2].toLowerCase()) });
+      const meaning = WARNING_MEANING.get(match[2].toLowerCase());
+      if (!meaning) add(match, { harmless: true });
+      else if (!isFactory(match.index)) add(match, { warning: meaning, status: getWarningStatus(meaning) });
+      // Only pork is worth a mention when it's another product's ingredient.
+      else if (getWarningStatus(meaning) === "haram")
+        add(match, { warning: `${meaning}, handled in the same factory`, status: "warning", shared: true });
     }
   });
+
+  for (const match of text.matchAll(UNNAMED_EMULSIFIER[0])) {
+    add(match, { warning: UNNAMED_EMULSIFIER[1], status: "warning" });
+  }
 
   // Keep the earliest, longest match where matches overlap.
   hits.sort((a, b) => a.start - b.start || b.end - a.end);
@@ -337,6 +345,11 @@ export const scanLabel = (text, index) => {
   let position = 0;
   hits.forEach((hit) => {
     if (hit.start < position) return;
+    if (hit.harmless) {
+      segments.push({ text: text.slice(position, hit.end) });
+      position = hit.end;
+      return;
+    }
     if (hit.start > position) segments.push({ text: text.slice(position, hit.start) });
     const word = text.slice(hit.start, hit.end);
     segments.push({
@@ -344,16 +357,21 @@ export const scanLabel = (text, index) => {
       status: hit.additive
         ? hit.additive.verdict
         : hit.warning
-        ? getWarningStatus(hit.warning)
+        ? hit.status
         : "unknown",
     });
     if (hit.additive) additives.set(hit.additive.id, hit.additive);
     else if (hit.warning) {
-      warnings.set(word.toLowerCase(), {
-        word,
-        meaning: hit.warning,
-        status: getWarningStatus(hit.warning),
-      });
+      // The same word as an ingredient counts more than in a factory note.
+      const known = warnings.get(word.toLowerCase());
+      if (!known || known.shared) {
+        warnings.set(word.toLowerCase(), {
+          word,
+          meaning: hit.warning,
+          status: hit.status,
+          ...(hit.shared && { shared: true }),
+        });
+      }
     } else unknownCodes.add(hit.unknownCode);
     position = hit.end;
   });
@@ -364,17 +382,18 @@ export const scanLabel = (text, index) => {
     additives: [...additives.values()].sort(byStrictness),
     warnings: [...warnings.values()].sort((a, b) => a.status.localeCompare(b.status)),
     unknownCodes: [...unknownCodes],
+    isOtherLanguage: isOtherLanguage(text),
   };
 };
 
 // Everything found on a label as one list, the worst first.
 export const listFindings = ({ additives, warnings, unknownCodes }) => {
   const findings = [
-    ...warnings.map(({ word, meaning, status }) => ({
+    ...warnings.map(({ word, meaning, status, shared }) => ({
       code: word,
       name: meaning,
       status,
-      verdict: status === "haram" ? VERDICTS.haram : "Check the source",
+      verdict: status === "haram" ? VERDICTS.haram : shared ? "Not an ingredient" : "Check the source",
     })),
     ...additives.map(({ code, name, note, verdict }) => ({
       code,
@@ -390,9 +409,11 @@ export const listFindings = ({ additives, warnings, unknownCodes }) => {
 };
 
 // The answer for the whole label: [tone, headline].
-export const summarise = (findings) => {
+export const summarise = (findings, result) => {
   if (findings.some(({ status }) => status === "haram")) return ["haram", "Haram ingredient found"];
   if (findings.some(({ status }) => status !== "halal")) return ["check", "Check before you eat"];
+  // Finding nothing in a language we can't read must never look like a pass.
+  if (result?.isOtherLanguage) return ["check", "We can't read this language"];
   if (findings.length > 0) return ["fine", "No warnings found"];
-  return ["empty", "Nothing we recognise yet"];
+  return ["empty", "We can't tell from this"];
 };

@@ -1,0 +1,7 @@
+// Uses the live backend unless REACT_APP_API_URL is set
+// (for example in .env.development.local, to use the local backend)
+export const API_URL =
+  process.env.REACT_APP_API_URL ||
+  "https://us-central1-halal-world-dc9dd.cloudfunctions.net/api/api-graph";
+
+export const READ_LABEL_URL = API_URL.replace(/\/api-graph$/, "/read-label");
