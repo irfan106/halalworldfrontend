@@ -98,15 +98,34 @@ const PlaceCard = ({ place, to, linkProps, km, withArt, hoursNote, children }) =
   );
 };
 
-export const LoadingCards = ({ count, label, withArt }) => (
-  <div className="place-cards" role="status">
-    <span className="visually-hidden">{label}</span>
+// The outline of a card, so the real ones replace it without a jump. `kind` is
+// what's on its way: "restaurant", "mosque", "shop" or "additive".
+export const LoadingCards = ({ count, label, withArt, kind = "restaurant" }) => (
+  <div className={kind === "additive" ? "place-cards additive-cards" : "place-cards"} role={label ? "status" : undefined}>
+    {label && <span className="visually-hidden">{label}</span>}
     {Array.from({ length: count }, (_, index) => (
       <div
         key={index}
-        className={withArt ? "place-card place-card--art place-card--loading" : "place-card place-card--loading"}
+        className={`place-card place-card--loading place-card--${kind}${withArt ? " place-card--art" : ""}`}
         aria-hidden="true"
-      />
+      >
+        {withArt && <div className="place-art" />}
+        <div className="place-card__head">
+          {kind === "mosque" && <span className="place-card__kind" />}
+          <div>
+            <span className="bone bone--name" style={{ width: `${78 - (index % 3) * 12}%` }} />
+            <span className="bone" style={{ width: `${46 + (index % 2) * 12}%` }} />
+          </div>
+        </div>
+        {kind === "restaurant" && (
+          <ul>
+            {[0, 1, 2, 3].map((item) => <li key={item} className="bone" />)}
+          </ul>
+        )}
+        <div className="place-card__status">
+          <span className="bone" />
+        </div>
+      </div>
     ))}
   </div>
 );

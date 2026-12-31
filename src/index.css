@@ -473,6 +473,7 @@ textarea.field {
 
 .mark--depends,
 .mark--doubtful,
+.mark--differ,
 .mark--warning {
   background: #ffdf85;
 }
@@ -481,6 +482,7 @@ textarea.field {
   background: #f6b9b3;
 }
 
-.mark--unknown {
+.mark--unknown,
+.mark--unrated {
   background: #e1e6e3;
 }

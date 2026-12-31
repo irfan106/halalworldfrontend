@@ -212,7 +212,8 @@
 }
 
 .verdict--depends,
-.verdict--doubtful {
+.verdict--doubtful,
+.verdict--differ {
   background: var(--amber-tint);
   color: var(--amber);
 }
@@ -220,6 +221,11 @@
 .verdict--haram {
   background: var(--red-tint);
   color: var(--red);
+}
+
+.verdict--unrated {
+  background: #e9eeeb;
+  color: var(--muted);
 }
 
 .wrapper__bottom {
@@ -306,8 +312,14 @@
 .additive-card .verdict--halal,
 .additive-card .verdict--depends,
 .additive-card .verdict--doubtful,
-.additive-card .verdict--haram {
+.additive-card .verdict--differ,
+.additive-card .verdict--haram,
+.additive-card .verdict--unrated {
   margin-top: auto;
+}
+
+.filter-chip__wait {
+  visibility: hidden;
 }
 
 /* One additive */

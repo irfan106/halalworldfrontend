@@ -1,0 +1,1651 @@
+{
+  "removed": {
+    "E150(a-d)": "E150",
+    "E450a,b,c": "E450",
+    "E553": "E553a",
+    "E440a": "E440",
+    "E440b": "E440"
+  },
+  "notApprovedInUk": [
+    "E103",
+    "E105",
+    "E106",
+    "E107",
+    "E111",
+    "E125",
+    "E126",
+    "E128",
+    "E130",
+    "E134",
+    "E143",
+    "E152",
+    "E154",
+    "E160f",
+    "E161a",
+    "E161c",
+    "E161d",
+    "E161e",
+    "E161f",
+    "E161h",
+    "E161i",
+    "E161j",
+    "E165",
+    "E181",
+    "E183",
+    "E201",
+    "E203",
+    "E216",
+    "E217",
+    "E225",
+    "E230",
+    "E231",
+    "E232",
+    "E233",
+    "E236",
+    "E237",
+    "E238",
+    "E246",
+    "E264",
+    "E267",
+    "E303",
+    "E305",
+    "E311",
+    "E312",
+    "E317",
+    "E318",
+    "E328",
+    "E329",
+    "E342",
+    "E345",
+    "E365",
+    "E366",
+    "E367",
+    "E370",
+    "E381",
+    "E384",
+    "E386",
+    "E409",
+    "E419",
+    "E424",
+    "E430",
+    "E431",
+    "E467",
+    "E478",
+    "E480",
+    "E510",
+    "E518",
+    "E519",
+    "E534",
+    "E540",
+    "E542",
+    "E543",
+    "E544",
+    "E545",
+    "E550",
+    "E556",
+    "E558",
+    "E559",
+    "E572",
+    "E580",
+    "E906",
+    "E908",
+    "E910",
+    "E912",
+    "E913",
+    "E915",
+    "E921",
+    "E922",
+    "E923",
+    "E924",
+    "E925",
+    "E926",
+    "E928",
+    "E930",
+    "E931",
+    "E932",
+    "E940",
+    "E958",
+    "E1000",
+    "E1100",
+    "E1101",
+    "E1102",
+    "E1104",
+    "E1421",
+    "E1423",
+    "E1430",
+    "E1441",
+    "E1443"
+  ],
+  "corrected": {
+    "E100": {
+      "note": "Halal as pure turmeric powder. In a liquid colour, what it's dissolved in has to be halal too. Haram if an emulsifier made from pork fat was added."
+    },
+    "E101": {
+      "name": "Riboflavin / Lactoflavin / Vitamin B2",
+      "note": "Halal if it's made from plants or by fermentation. Haram if it comes from pig liver or kidney."
+    },
+    "E107": {
+      "verdict": "depends"
+    },
+    "E120": {
+      "verdict": "differ",
+      "note": "It's made from insects. Fatwa councils in Egypt, Indonesia, Malaysia and Jordan allow it as a food colour. Most Hanafi, Shafi'i and Hanbali scholars don't allow eating insects, and Brunei's mufti and South Africa's SANHA say it's haram.",
+      "source": "Red colouring from the bodies of the female cochineal insect, Dactylopius coccus"
+    },
+    "E128": {
+      "verdict": "depends"
+    },
+    "E132": {
+      "note": "Halal if it's used as it is. Haram if pork glycerin was added to carry it."
+    },
+    "E133": {
+      "verdict": "depends"
+    },
+    "E140": {
+      "verdict": "depends",
+      "note": "Halal as a powder, or if water or vegetable oil was used to take it out of the plant. Alcohol is sometimes used instead."
+    },
+    "E141": {
+      "verdict": "depends",
+      "note": "Halal as a powder, or if water or vegetable oil was used to take it out of the plant. Alcohol is sometimes used instead."
+    },
+    "E150": {
+      "note": "Plain caramel is made from sugar. For E150d, the kind used in colas, one halal certifier also checks that no alcohol was used to carry it."
+    },
+    "E151": {
+      "verdict": "depends"
+    },
+    "E154": {
+      "verdict": "depends"
+    },
+    "E155": {
+      "verdict": "depends"
+    },
+    "E160a": {
+      "verdict": "depends"
+    },
+    "E160b": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made.",
+      "source": "Yellow to peach colouring from the seed coat of the annatto tree. It can be taken out with water or with oil"
+    },
+    "E160c": {
+      "verdict": "depends"
+    },
+    "E160e": {
+      "note": "Halal as a pure powder, or mixed with vegetable oil. Haram if pork gelatin was used to carry it."
+    },
+    "E160f": {
+      "note": "Halal as a pure powder, or mixed with vegetable oil. Haram if pork gelatin was used to carry it."
+    },
+    "E161a": {
+      "verdict": "depends"
+    },
+    "E161b": {
+      "verdict": "depends",
+      "note": "Halal as a pure powder. Haram if pork gelatin or pork glycerin was added."
+    },
+    "E161c": {
+      "verdict": "depends"
+    },
+    "E163": {
+      "verdict": "depends"
+    },
+    "E170": {
+      "verdict": "depends",
+      "note": "Halal when it's a mineral, such as chalk. It can also be made from animal bones."
+    },
+    "E171": {
+      "note": "The halal lists we checked accept it. The EU has not allowed it in food since 2022."
+    },
+    "E213": {
+      "note": "Halal if the calcium is from a mineral. Doubtful if it's from bones."
+    },
+    "E214": {
+      "note": "Halal as a pure powder. Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E215": {
+      "note": "Halal as a pure powder. Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E216": {
+      "note": "Halal as a pure powder. Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E217": {
+      "note": "Halal as a pure powder. Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E218": {
+      "note": "Halal as a pure powder. Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E219": {
+      "note": "Halal as a pure powder. Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E227": {
+      "note": "Halal if the calcium is from a mineral. Doubtful if it's from bones."
+    },
+    "E230": {
+      "note": "Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E231": {
+      "name": "2-Hydroxybiphenyl / Orthophenyl phenol",
+      "note": "Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E232": {
+      "name": "Sodium Biphenyl-2-yl-oxide / Sodium orthophenyl phenol",
+      "note": "Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E233": {
+      "name": "Thiabendazole / 2-(Thiazol-4-yl) Benzimidazole",
+      "note": "Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E234": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made.",
+      "source": "Produced by the growth of a bacterium called Lactococcus lactis"
+    },
+    "E235": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made.",
+      "source": "Produced by the growth of a bacterium called Streptomyces natalensis"
+    },
+    "E239": {
+      "source": "Manufactured from formaldehyde and ammonia"
+    },
+    "E252": {
+      "verdict": "depends",
+      "note": "It's a mineral, but MUIS notes that it can also be made from plant and animal waste. Other halal lists accept it."
+    },
+    "E260": {
+      "verdict": "depends",
+      "note": "Vinegar itself is widely accepted. It can be made from alcohol, and one halal certifier checks how it was made. MUIS marks it doubtful."
+    },
+    "E270": {
+      "verdict": "depends",
+      "note": "Halal if it isn't made from whey, which is left over from making cheese."
+    },
+    "E280": {
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E281": {
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E282": {
+      "verdict": "depends",
+      "note": "Halal if the calcium is from a mineral. Doubtful if it's from bones."
+    },
+    "E283": {
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E290": {
+      "note": "Most halal lists we checked accept it. South Africa's SANHA marks it doubtful, because it can be a by-product of making alcohol.",
+      "job": "Propellant, acidity regulator",
+      "source": "Naturally occurring. May also be produced by way of fermentation or acid-carbonate reaction"
+    },
+    "E296": {
+      "source": "Made by heating maleic acid with sulphuric acid"
+    },
+    "E297": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E300": {
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E302": {
+      "note": "Halal if the calcium is from a mineral. Doubtful if it's from bones."
+    },
+    "E304": {
+      "verdict": "depends",
+      "note": "Halal if the palmitic acid in it is from plants. Haram if it's from pork fat."
+    },
+    "E306": {
+      "note": "Halal if it's from plant oil. Haram if it's from pork fat."
+    },
+    "E307": {
+      "note": "Halal if everything used to make it is halal and no alcohol was involved."
+    },
+    "E308": {
+      "note": "Halal if everything used to make it is halal and no alcohol was involved."
+    },
+    "E309": {
+      "note": "Halal if everything used to make it is halal and no alcohol was involved."
+    },
+    "E310": {
+      "source": "Made from gallic acid, found in the tannins of nut galls. The tannins can also be broken down with an enzyme from a fungus"
+    },
+    "E311": {
+      "source": "Made from gallic acid, found in the tannins of nut galls. The tannins can also be broken down with an enzyme from a fungus",
+      "note": "Halal if it's made from nut galls or another part of a plant."
+    },
+    "E312": {
+      "source": "Made from gallic acid, found in the tannins of nut galls. The tannins can also be broken down with an enzyme from a fungus",
+      "note": "Halal if it's made from nut galls or another part of a plant. Some halal lists don't accept it if it was dissolved in alcohol. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E317": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made.",
+      "name": "Potassium Erythorbate / Potassium Iso-ascorbate",
+      "source": "Potassium salt of erythorbic acid (E315)"
+    },
+    "E318": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made.",
+      "name": "Calcium Erythorbate / Calcium Iso-ascorbate",
+      "source": "Calcium salt of erythorbic acid (E315)"
+    },
+    "E319": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E320": {
+      "verdict": "depends",
+      "note": "It's sold mixed into an oil or fat. Halal if that's vegetable oil, haram if it's pork fat."
+    },
+    "E321": {
+      "verdict": "depends",
+      "note": "It's sold mixed into an oil or fat. Halal if that's vegetable oil, haram if it's pork fat."
+    },
+    "E322": {
+      "note": "Halal from soya beans or egg yolk. Most lecithin is made from soya beans."
+    },
+    "E325": {
+      "verdict": "depends",
+      "note": "Halal if it isn't made from whey, which is left over from making cheese."
+    },
+    "E326": {
+      "verdict": "depends",
+      "note": "Halal if it isn't made from whey, which is left over from making cheese."
+    },
+    "E327": {
+      "verdict": "depends",
+      "note": "Halal if it isn't made from whey, which is left over from making cheese, and the calcium is from a mineral."
+    },
+    "E328": {
+      "note": "It depends on the lactic acid (E270) it's made from."
+    },
+    "E329": {
+      "verdict": "depends",
+      "note": "It depends on the lactic acid (E270) it's made from."
+    },
+    "E330": {
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E331": {
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E332": {
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E333": {
+      "verdict": "depends",
+      "note": "Halal if the calcium is from a mineral and not from bones."
+    },
+    "E334": {
+      "source": "Mostly a by-product of the wine industry. May also be extracted from tamarind pulp",
+      "note": "Halal if it isn't a by-product of making wine. It can also be made from grapes that weren't fermented."
+    },
+    "E335": {
+      "note": "Halal if it isn't a by-product of making wine. It can also be made from grapes that weren't fermented."
+    },
+    "E336": {
+      "note": "Halal if it isn't a by-product of making wine. It can also be made from grapes that weren't fermented."
+    },
+    "E337": {
+      "note": "Halal if it isn't a by-product of making wine. It can also be made from grapes that weren't fermented."
+    },
+    "E338": {
+      "job": "Food Acid"
+    },
+    "E341": {
+      "note": "Halal if the calcium is from a mineral and not from bones."
+    },
+    "E353": {
+      "note": "It depends on the tartaric acid (E334) it's made from, which is often a by-product of wine."
+    },
+    "E363": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E365": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E366": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E367": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E380": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E381": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E404": {
+      "note": "Halal if the calcium is from a mineral and not from bones."
+    },
+    "E415": {
+      "note": "It's made by fermentation. Most halal lists accept it, but MUIS marks it doubtful and one certifier checks what it was grown on."
+    },
+    "E420": {
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made.",
+      "job": "Sweetener, humectant"
+    },
+    "E421": {
+      "job": "Sweetener, humectant"
+    },
+    "E422": {
+      "note": "Halal from plant fat, haram from pork fat. It's called glycerin in the US."
+    },
+    "E432": {
+      "verdict": "depends"
+    },
+    "E434": {
+      "verdict": "depends"
+    },
+    "E441": {
+      "job": "Gelling agent, stabiliser",
+      "note": "Halal from fish or from animals slaughtered the halal way. Haram from pigs, according to Saudi Arabia's Permanent Committee and the International Islamic Fiqh Academy."
+    },
+    "E442": {
+      "source": "Made from glycerol, plant oil and phosphate"
+    },
+    "E450": {
+      "verdict": "depends",
+      "name": "Diphosphates",
+      "job": "Mineral salt, raising agent",
+      "source": "Sodium, potassium or calcium salts of phosphoric acid (E338)",
+      "note": "Most halal lists accept it. One certifier asks makers to confirm the phosphate is a mineral and not from bones."
+    },
+    "E469": {
+      "name": "Enzymatically Hydrolysed Carboxymethylcellulose",
+      "job": "Thickening agent, stabiliser",
+      "source": "Plant cellulose, broken down with enzymes",
+      "note": "Some older lists use this number for sodium caseinate, which comes from milk."
+    },
+    "E470": {
+      "name": "Salts of Fatty Acids (E470a, E470b)",
+      "job": "Emulsifier, anticaking agent",
+      "source": "Sodium, potassium, calcium or magnesium salts of fatty acids"
+    },
+    "E471": {
+      "name": "Mono- and Diglycerides of Fatty Acids"
+    },
+    "E472": {
+      "name": "Esters of Mono- and Diglycerides (E472a to E472f) / DATEM",
+      "source": "Made from mono- and diglycerides (E471) and a food acid such as acetic, lactic, citric or tartaric acid"
+    },
+    "E478": {
+      "name": "Lactylated Fatty Acid Esters of Glycerol and Propane-1,2-diol",
+      "job": "Emulsifier",
+      "source": "Made from lactic acid, fatty acids, glycerol and propylene glycol"
+    },
+    "E525": {
+      "job": "Acidity regulator"
+    },
+    "E542": {
+      "verdict": "doubtful",
+      "note": "It's made from animal bones. Haram if they're from pigs, and otherwise it depends on how the animal was slaughtered."
+    },
+    "E544": {
+      "verdict": "depends",
+      "note": "Halal if it's from a mineral. Haram if it's from pig bones."
+    },
+    "E551": {
+      "name": "Silicon Dioxide / Silica"
+    },
+    "E556": {
+      "verdict": "depends",
+      "note": "Halal if it's from a mineral. Haram if it's from pig bones."
+    },
+    "E570": {
+      "name": "Fatty Acids / Stearic Acid"
+    },
+    "E575": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    "E620": {
+      "verdict": "depends"
+    },
+    "E621": {
+      "verdict": "depends",
+      "note": "It's made by bacteria. Halal if everything they're fed is halal, haram if that includes pork fat."
+    },
+    "E622": {
+      "verdict": "depends",
+      "note": "It's made by bacteria. Halal if everything they're fed is halal, haram if that includes pork fat."
+    },
+    "E623": {
+      "verdict": "depends",
+      "note": "It's made by bacteria. Halal if everything they're fed is halal, haram if that includes pork fat."
+    },
+    "E627": {
+      "verdict": "depends",
+      "source": "Sodium salt of guanylic acid, which is found in yeast extract and sardines. May also be made synthetically",
+      "note": "Halal from sardines or baker's yeast. Doubtful from brewer's yeast, a by-product of making beer."
+    },
+    "E631": {
+      "note": "Halal from sardines. Doubtful from brewer's yeast, a by-product of making beer. Haram from pork."
+    },
+    "E635": {
+      "name": "Disodium 5'-Ribonucleotides",
+      "note": "It's a mix of E627 and E631, so it depends on what both were made from."
+    },
+    "E901": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made.",
+      "source": "Wax from the honeycomb of bees. White beeswax is bleached and purified"
+    },
+    "E904": {
+      "verdict": "differ",
+      "note": "It's a resin made by an insect, the lac bug. Indonesia's fatwa council (MUI) says it's halal, and two halal lists we checked accept it. Singapore's MUIS and another list mark it doubtful."
+    },
+    "E905": {
+      "name": "Mineral Oil / Petrolatum / Microcrystalline Wax"
+    },
+    "E907": {
+      "verdict": "depends",
+      "name": "Hydrogenated Poly-1-decene / Refined Microcrystalline Wax",
+      "note": "Today this number is a synthetic coating. Older lists use it for a wax and call it haram if pork fat was used."
+    },
+    "E920": {
+      "note": "Haram if it comes from human hair or pig bristles. Halal if it's made from halal synthetic material. Scholars differ on chicken and duck feathers."
+    },
+    "E927": {
+      "name": "Azodicarbonamide (E927a)"
+    },
+    "E951": {
+      "verdict": "depends",
+      "note": "It's made from two amino acids. Two halal lists accept it, MUIS marks it doubtful, and one certifier checks where the amino acids came from."
+    },
+    "E957": {
+      "source": "Derived from an African plant called Thaumatococcus daniellii"
+    },
+    "E965": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made.",
+      "name": "Maltitol / Maltitol Syrup / Hydrogenated Glucose Syrup",
+      "job": "Sweetener, humectant",
+      "source": "Made from starch, which is broken down with enzymes and then treated with hydrogen"
+    },
+    "E1200": {
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made.",
+      "job": "Bulking agent, humectant"
+    },
+    "E1201": {
+      "job": "Stabiliser"
+    },
+    "E1202": {
+      "job": "Stabiliser",
+      "source": "The insoluble form of polyvinylpyrrolidone (E1201)"
+    },
+    "E1405": {
+      "note": "MUIS marks it doubtful. Enzymes are used to make it, and they can come from animals."
+    },
+    "E1420": {
+      "name": "Acetylated Starch",
+      "source": "Made by treating starch with acetic anhydride"
+    },
+    "E1505": {
+      "job": "Stabiliser, flavour carrier"
+    },
+    "E1510": {
+      "job": "Flavour carrier",
+      "note": "It depends on where the alcohol came from, what it's used for and how much is left. Alcohol from wine or spirits isn't accepted. The International Islamic Fiqh Academy allows a small amount for dissolving additives."
+    },
+    "E1518": {
+      "job": "Flavour carrier, humectant",
+      "note": "It's made from glycerol (E422), which can come from animal fat."
+    },
+    "E1520": {
+      "verdict": "depends",
+      "job": "Humectant, flavour carrier",
+      "note": "It's usually synthetic, and three halal lists accept it. MUIS marks it doubtful, and it can also be made from glycerol, which can come from animal fat."
+    }
+  },
+  "added": [
+    {
+      "code": "E134",
+      "name": "Spirulina Extract",
+      "job": "Colouring",
+      "source": "Blue colouring from spirulina, an algae",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E143",
+      "name": "Fast Green FCF / FD&C Green 3",
+      "job": "Colouring",
+      "source": "Synthetic green colouring",
+      "verdict": "halal"
+    },
+    {
+      "code": "E103",
+      "name": "Chrysoine Resorcinol",
+      "job": "Colouring",
+      "source": "Synthetic yellow colouring",
+      "verdict": "halal"
+    },
+    {
+      "code": "E105",
+      "name": "Fast Yellow AB",
+      "job": "Colouring",
+      "source": "Synthetic yellow colouring",
+      "verdict": "halal"
+    },
+    {
+      "code": "E106",
+      "name": "Riboflavin-5-sodium Phosphate",
+      "job": "Colouring",
+      "source": "Made from riboflavin (E101)",
+      "verdict": "halal"
+    },
+    {
+      "code": "E111",
+      "name": "Orange GGN",
+      "job": "Colouring",
+      "source": "Synthetic orange colouring",
+      "verdict": "halal"
+    },
+    {
+      "code": "E125",
+      "name": "Ponceau SX",
+      "job": "Colouring",
+      "source": "Synthetic red colouring",
+      "verdict": "halal"
+    },
+    {
+      "code": "E126",
+      "name": "Ponceau 6R",
+      "job": "Colouring",
+      "source": "Synthetic red colouring",
+      "verdict": "halal"
+    },
+    {
+      "code": "E130",
+      "name": "Indanthrene Blue RS",
+      "job": "Colouring",
+      "source": "Synthetic blue colouring",
+      "verdict": "halal"
+    },
+    {
+      "code": "E152",
+      "name": "Black 7984",
+      "job": "Colouring",
+      "source": "Synthetic black colouring",
+      "verdict": "halal"
+    },
+    {
+      "code": "E161h",
+      "name": "Zeaxanthin",
+      "job": "Colouring",
+      "source": "Plants, mainly marigold flowers",
+      "verdict": "halal"
+    },
+    {
+      "code": "E161i",
+      "name": "Citranaxanthin",
+      "job": "Colouring",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E161j",
+      "name": "Astaxanthin",
+      "job": "Colouring",
+      "source": "Microalgae",
+      "verdict": "halal"
+    },
+    {
+      "code": "E181",
+      "name": "Tannin / Tannic Acid",
+      "job": "Colouring",
+      "source": "Nut galls",
+      "verdict": "halal"
+    },
+    {
+      "code": "E467",
+      "name": "Ethylhydroxyethyl Cellulose",
+      "job": "Thickener",
+      "source": "Made from plant cellulose",
+      "verdict": "halal"
+    },
+    {
+      "code": "E543",
+      "name": "Calcium Sodium Polyphosphate",
+      "job": "Emulsifier",
+      "source": "Made synthetically from phosphoric acid (E338)",
+      "verdict": "halal"
+    },
+    {
+      "code": "E550",
+      "name": "Sodium Silicate / Water Glass",
+      "job": "Anticaking agent",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E906",
+      "name": "Gum Benzoic / Benzoin",
+      "job": "Glazing agent",
+      "source": "Resin of the styrax tree",
+      "verdict": "halal"
+    },
+    {
+      "code": "E910",
+      "name": "L-Cysteine",
+      "job": "Flour treatment agent",
+      "source": "Human hair, feathers or a synthetic process",
+      "verdict": "doubtful",
+      "note": "It's another number for L-cysteine (E920). Haram if it comes from human hair."
+    },
+    {
+      "code": "E913",
+      "name": "Lanolin",
+      "job": "Glazing agent",
+      "source": "Grease from sheep's wool",
+      "verdict": "halal"
+    },
+    {
+      "code": "E915",
+      "name": "Esters of Colophony",
+      "job": "Glazing agent",
+      "source": "Made from pine resin and other fats",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful, because of the other fats in it."
+    },
+    {
+      "code": "E940",
+      "name": "Dichlorodifluoromethane",
+      "job": "Propellant gas",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E1000",
+      "name": "Cholic Acid",
+      "job": "Emulsifier",
+      "source": "Bile acid",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. Bile acid comes from animals."
+    },
+    {
+      "code": "E1423",
+      "name": "Acetylated Distarch Glycerol",
+      "job": "Thickener",
+      "source": "Made from starch and glycerol (E422)",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. The glycerol in it can come from plant or animal fat."
+    },
+    {
+      "code": "E1430",
+      "name": "Distarch Glycerine",
+      "job": "Thickener",
+      "source": "Made from starch and glycerol (E422)",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. The glycerol in it can come from plant or animal fat."
+    },
+    {
+      "code": "E1441",
+      "name": "Hydroxypropyl Distarch Glycerine",
+      "job": "Thickener",
+      "source": "Made from starch and glycerol (E422)",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. The glycerol in it can come from plant or animal fat."
+    },
+    {
+      "code": "E1443",
+      "name": "Hydroxypropyl Starch Glycerol",
+      "job": "Thickener",
+      "source": "Made from starch and glycerol (E422)",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. The glycerol in it can come from plant or animal fat."
+    },
+    {
+      "code": "E165",
+      "name": "Gardenia Blue",
+      "job": "Colouring",
+      "source": "Blue colouring made from the fruit of the gardenia plant",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E183",
+      "name": "Jagua Blue",
+      "job": "Colouring",
+      "source": "Blue colouring made from the fruit of the jagua tree",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E228",
+      "name": "Potassium Hydrogen Sulphite / Potassium Bisulphite",
+      "job": "Preservative",
+      "source": "Potassium salt of sulphurous acid",
+      "verdict": "halal"
+    },
+    {
+      "code": "E242",
+      "name": "Dimethyl Dicarbonate",
+      "job": "Preservative",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E243",
+      "name": "Ethyl Lauroyl Arginate",
+      "job": "Preservative",
+      "source": "Made from the amino acid arginine, lauric acid (a fatty acid) and ethanol",
+      "verdict": "unrated",
+      "note": "Ask where the fatty acid comes from."
+    },
+    {
+      "code": "E246",
+      "name": "Glycolipids",
+      "job": "Preservative",
+      "source": "Made by a mushroom that is fed glucose",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E267",
+      "name": "Buffered Vinegar",
+      "job": "Preservative",
+      "source": "Made from vinegar",
+      "verdict": "depends",
+      "note": "Vinegar itself is widely accepted, but some halal lists want to know how it was made. See E260."
+    },
+    {
+      "code": "E284",
+      "name": "Boric Acid",
+      "job": "Preservative",
+      "source": "A mineral",
+      "verdict": "halal"
+    },
+    {
+      "code": "E285",
+      "name": "Sodium Tetraborate / Borax",
+      "job": "Preservative",
+      "source": "A mineral",
+      "verdict": "halal"
+    },
+    {
+      "code": "E305",
+      "name": "Ascorbyl Stearate",
+      "job": "Antioxidant",
+      "source": "Made from vitamin C and stearic acid (E570)",
+      "verdict": "doubtful",
+      "note": "One halal list accepts it, but stearic acid can come from plant or animal fat."
+    },
+    {
+      "code": "E315",
+      "name": "Erythorbic Acid / Iso-ascorbic Acid",
+      "job": "Antioxidant",
+      "source": "Made from sugar by fermentation",
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    {
+      "code": "E316",
+      "name": "Sodium Erythorbate / Sodium Iso-ascorbate",
+      "job": "Antioxidant",
+      "source": "Sodium salt of erythorbic acid (E315)",
+      "verdict": "halal",
+      "note": "Most halal lists we checked accept it. Singapore's Islamic council (MUIS) marks it doubtful because of its source or how it's made."
+    },
+    {
+      "code": "E342",
+      "name": "Ammonium Phosphates",
+      "job": "Acidity regulator",
+      "source": "Ammonium salts of phosphoric acid (E338)",
+      "verdict": "halal"
+    },
+    {
+      "code": "E345",
+      "name": "Magnesium Citrate",
+      "job": "Acidity regulator",
+      "source": "Magnesium salt of citric acid (E330)",
+      "verdict": "halal"
+    },
+    {
+      "code": "E354",
+      "name": "Calcium Tartrate",
+      "job": "Acidity regulator",
+      "source": "Calcium salt of tartaric acid (E334)",
+      "verdict": "doubtful",
+      "note": "It depends on the tartaric acid, which is often a by-product of wine."
+    },
+    {
+      "code": "E356",
+      "name": "Sodium Adipate",
+      "job": "Acidity regulator",
+      "source": "Sodium salt of adipic acid (E355)",
+      "verdict": "halal"
+    },
+    {
+      "code": "E384",
+      "name": "Isopropyl Citrate",
+      "job": "Antioxidant",
+      "source": "Made from citric acid (E330) and isopropyl alcohol",
+      "verdict": "halal"
+    },
+    {
+      "code": "E386",
+      "name": "Disodium EDTA",
+      "job": "Sequestrant",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E392",
+      "name": "Extracts of Rosemary",
+      "job": "Antioxidant",
+      "source": "Taken from rosemary leaves with a solvent, which can be ethanol",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E407a",
+      "name": "Processed Eucheuma Seaweed",
+      "job": "Thickening agent, stabiliser",
+      "source": "Red seaweed",
+      "verdict": "halal"
+    },
+    {
+      "code": "E409",
+      "name": "Arabinogalactan",
+      "job": "Thickening agent, stabiliser",
+      "source": "Gum from the wood of larch trees",
+      "verdict": "halal"
+    },
+    {
+      "code": "E417",
+      "name": "Tara Gum",
+      "job": "Thickening agent, stabiliser",
+      "source": "Seeds of the tara tree",
+      "verdict": "halal"
+    },
+    {
+      "code": "E418",
+      "name": "Gellan Gum",
+      "job": "Thickening agent, stabiliser",
+      "source": "Made by bacteria that are fed sugar",
+      "verdict": "halal"
+    },
+    {
+      "code": "E419",
+      "name": "Gum Ghatti",
+      "job": "Thickening agent, stabiliser",
+      "source": "Gum from an Indian tree",
+      "verdict": "halal"
+    },
+    {
+      "code": "E423",
+      "name": "Octenyl Succinic Acid Modified Gum Arabic",
+      "job": "Emulsifier",
+      "source": "Gum arabic (E414), changed with an acid",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E424",
+      "name": "Curdlan",
+      "job": "Thickening agent, stabiliser",
+      "source": "Made by bacteria that are fed sugar",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E425",
+      "name": "Konjac / Konjac Gum / Konjac Glucomannan",
+      "job": "Thickening agent",
+      "source": "Root of the konjac plant",
+      "verdict": "halal"
+    },
+    {
+      "code": "E426",
+      "name": "Soybean Hemicellulose",
+      "job": "Thickening agent, stabiliser",
+      "source": "Fibre from soya beans",
+      "verdict": "halal"
+    },
+    {
+      "code": "E427",
+      "name": "Cassia Gum",
+      "job": "Thickening agent",
+      "source": "Seeds of cassia plants",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E440",
+      "name": "Pectin / Amidated Pectin",
+      "job": "Gelling agent, stabiliser",
+      "source": "Taken from apple pulp and the peel of citrus fruit",
+      "verdict": "halal"
+    },
+    {
+      "code": "E444",
+      "name": "Sucrose Acetate Isobutyrate",
+      "job": "Emulsifier",
+      "source": "Made from sugar, with acetic and isobutyric acid",
+      "verdict": "halal"
+    },
+    {
+      "code": "E445",
+      "name": "Glycerol Esters of Wood Rosin / Ester Gum",
+      "job": "Emulsifier",
+      "source": "Made from pine resin and glycerol (E422)",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. The glycerol in it can come from plant or animal fat."
+    },
+    {
+      "code": "E451",
+      "name": "Triphosphates",
+      "job": "Mineral salt, stabiliser",
+      "source": "Sodium or potassium salts of phosphoric acid (E338)",
+      "verdict": "halal"
+    },
+    {
+      "code": "E452",
+      "name": "Polyphosphates",
+      "job": "Mineral salt, stabiliser",
+      "source": "Sodium, potassium or calcium salts of phosphoric acid (E338)",
+      "verdict": "halal"
+    },
+    {
+      "code": "E459",
+      "name": "Beta-cyclodextrin",
+      "job": "Stabiliser",
+      "source": "Made from starch with an enzyme",
+      "verdict": "halal"
+    },
+    {
+      "code": "E462",
+      "name": "Ethyl Cellulose",
+      "job": "Thickening agent",
+      "source": "Prepared from plant cellulose",
+      "verdict": "halal"
+    },
+    {
+      "code": "E468",
+      "name": "Crosslinked Sodium Carboxymethylcellulose / Croscarmellose",
+      "job": "Stabiliser",
+      "source": "Prepared from plant cellulose",
+      "verdict": "halal"
+    },
+    {
+      "code": "E479b",
+      "name": "Thermally Oxidised Soya Bean Oil with Mono- and Diglycerides",
+      "job": "Emulsifier",
+      "source": "Made from soya bean oil and mono- and diglycerides (E471)",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. Like E471, its fat can come from plants or animals."
+    },
+    {
+      "code": "E480",
+      "name": "Dioctyl Sodium Sulphosuccinate",
+      "job": "Emulsifier",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E499",
+      "name": "Stigmasterol-rich Plant Sterols",
+      "job": "Stabiliser",
+      "source": "Made from plant oils",
+      "verdict": "unrated",
+      "note": "It's meant for alcoholic frozen cocktails, so check the drink itself."
+    },
+    {
+      "code": "E512",
+      "name": "Stannous Chloride",
+      "job": "Antioxidant",
+      "source": "A salt of tin",
+      "verdict": "halal"
+    },
+    {
+      "code": "E517",
+      "name": "Ammonium Sulphate",
+      "job": "Acidity regulator",
+      "source": "Made from ammonia and sulphuric acid",
+      "verdict": "halal"
+    },
+    {
+      "code": "E520",
+      "name": "Aluminium Sulphate / Alum",
+      "job": "Firming agent",
+      "source": "An aluminium salt",
+      "verdict": "halal"
+    },
+    {
+      "code": "E521",
+      "name": "Aluminium Sodium Sulphate / Soda Alum",
+      "job": "Firming agent",
+      "source": "An aluminium salt",
+      "verdict": "halal"
+    },
+    {
+      "code": "E522",
+      "name": "Aluminium Potassium Sulphate / Potash Alum",
+      "job": "Firming agent, acidity regulator",
+      "source": "An aluminium salt",
+      "verdict": "halal"
+    },
+    {
+      "code": "E523",
+      "name": "Aluminium Ammonium Sulphate / Ammonium Alum",
+      "job": "Firming agent, acidity regulator",
+      "source": "An aluminium salt",
+      "verdict": "halal"
+    },
+    {
+      "code": "E534",
+      "name": "Iron Tartrate",
+      "job": "Anticaking agent",
+      "source": "Made from an iron salt and tartaric acid (E334)",
+      "verdict": "doubtful",
+      "note": "It isn't on the halal lists we checked. Tartaric acid is often a by-product of wine."
+    },
+    {
+      "code": "E538",
+      "name": "Calcium Ferrocyanide",
+      "job": "Anticaking agent",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E555",
+      "name": "Potassium Aluminium Silicate / Mica",
+      "job": "Anticaking agent",
+      "source": "A mineral",
+      "verdict": "halal"
+    },
+    {
+      "code": "E574",
+      "name": "Gluconic Acid",
+      "job": "Acidity regulator",
+      "source": "Made from glucose",
+      "verdict": "halal"
+    },
+    {
+      "code": "E580",
+      "name": "Magnesium Gluconate",
+      "job": "Acidity regulator",
+      "source": "Magnesium salt of gluconic acid (E574)",
+      "verdict": "halal"
+    },
+    {
+      "code": "E585",
+      "name": "Ferrous Lactate",
+      "job": "Colouring",
+      "source": "Iron salt of lactic acid (E270)",
+      "verdict": "depends",
+      "note": "Two halal lists accept it. It depends on the lactic acid it's made from."
+    },
+    {
+      "code": "E586",
+      "name": "4-Hexylresorcinol",
+      "job": "Antioxidant",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E624",
+      "name": "Monoammonium Glutamate",
+      "job": "Flavour enhancer",
+      "source": "Ammonium salt of glutamic acid (E620)",
+      "verdict": "depends",
+      "note": "Two halal lists accept it. Like MSG (E621), it depends on what the bacteria that make it are fed."
+    },
+    {
+      "code": "E625",
+      "name": "Magnesium Diglutamate",
+      "job": "Flavour enhancer",
+      "source": "Magnesium salt of glutamic acid (E620)",
+      "verdict": "depends",
+      "note": "Two halal lists accept it. Like MSG (E621), it depends on what the bacteria that make it are fed."
+    },
+    {
+      "code": "E626",
+      "name": "Guanylic Acid",
+      "job": "Flavour enhancer",
+      "source": "Made from yeast extract or sardines, or by fermentation",
+      "verdict": "depends",
+      "note": "Two halal lists accept it. Like E627, it depends on what it's made from."
+    },
+    {
+      "code": "E628",
+      "name": "Dipotassium Guanylate",
+      "job": "Flavour enhancer",
+      "source": "Potassium salt of guanylic acid (E626)",
+      "verdict": "depends",
+      "note": "Two halal lists accept it. Like E627, it depends on what it's made from."
+    },
+    {
+      "code": "E629",
+      "name": "Calcium Guanylate",
+      "job": "Flavour enhancer",
+      "source": "Calcium salt of guanylic acid (E626)",
+      "verdict": "depends",
+      "note": "Two halal lists accept it. Like E627, it depends on what it's made from."
+    },
+    {
+      "code": "E630",
+      "name": "Inosinic Acid",
+      "job": "Flavour enhancer",
+      "source": "Made from meat or fish, or by fermentation",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. Like E631, it can come from fish or from meat, including pork."
+    },
+    {
+      "code": "E632",
+      "name": "Dipotassium Inosinate",
+      "job": "Flavour enhancer",
+      "source": "Potassium salt of inosinic acid (E630)",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. Like E631, it can come from fish or from meat, including pork."
+    },
+    {
+      "code": "E633",
+      "name": "Calcium Inosinate",
+      "job": "Flavour enhancer",
+      "source": "Calcium salt of inosinic acid (E630)",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. Like E631, it can come from fish or from meat, including pork."
+    },
+    {
+      "code": "E634",
+      "name": "Calcium 5'-Ribonucleotides",
+      "job": "Flavour enhancer",
+      "source": "A mix of E629 and E633",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. It depends on what both parts were made from."
+    },
+    {
+      "code": "E640",
+      "name": "Glycine and its Sodium Salt",
+      "job": "Flavour enhancer",
+      "source": "An amino acid that is made synthetically or from animal protein",
+      "verdict": "doubtful",
+      "note": "Two halal lists say it depends on the source, which can be animal."
+    },
+    {
+      "code": "E641",
+      "name": "L-Leucine",
+      "job": "Flavour enhancer",
+      "source": "An amino acid",
+      "verdict": "depends",
+      "note": "One halal list accepts it. Amino acids can also be made from animal protein, so ask the maker."
+    },
+    {
+      "code": "E650",
+      "name": "Zinc Acetate",
+      "job": "Flavour enhancer",
+      "source": "Zinc salt of acetic acid (E260)",
+      "verdict": "halal"
+    },
+    {
+      "code": "E902",
+      "name": "Candelilla Wax",
+      "job": "Glazing agent",
+      "source": "Leaves of the candelilla plant",
+      "verdict": "halal"
+    },
+    {
+      "code": "E908",
+      "name": "Rice Bran Wax",
+      "job": "Glazing agent",
+      "source": "Rice bran",
+      "verdict": "halal"
+    },
+    {
+      "code": "E912",
+      "name": "Montanic Acid Esters",
+      "job": "Glazing agent",
+      "source": "Wax from brown coal",
+      "verdict": "halal"
+    },
+    {
+      "code": "E914",
+      "name": "Oxidised Polyethylene Wax",
+      "job": "Glazing agent",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E921",
+      "name": "L-Cystine",
+      "job": "Flour treatment agent",
+      "source": "An amino acid that can be made from hair or feathers",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. It's closely related to L-cysteine (E920), which is haram when it comes from human hair."
+    },
+    {
+      "code": "E922",
+      "name": "Potassium Persulphate",
+      "job": "Flour treatment agent",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E923",
+      "name": "Ammonium Persulphate",
+      "job": "Flour treatment agent",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E927b",
+      "name": "Carbamide / Urea",
+      "job": "Flour treatment agent",
+      "source": "Made from ammonia and carbon dioxide",
+      "verdict": "halal"
+    },
+    {
+      "code": "E930",
+      "name": "Calcium Peroxide",
+      "job": "Flour treatment agent",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    },
+    {
+      "code": "E938",
+      "name": "Argon",
+      "job": "Packaging gas",
+      "source": "Taken from the air",
+      "verdict": "halal"
+    },
+    {
+      "code": "E939",
+      "name": "Helium",
+      "job": "Packaging gas",
+      "source": "Taken from natural gas",
+      "verdict": "halal"
+    },
+    {
+      "code": "E941",
+      "name": "Nitrogen",
+      "job": "Packaging gas, propellant",
+      "source": "Taken from the air",
+      "verdict": "halal"
+    },
+    {
+      "code": "E942",
+      "name": "Nitrous Oxide",
+      "job": "Propellant",
+      "source": "Made by heating ammonium nitrate",
+      "verdict": "halal"
+    },
+    {
+      "code": "E943a",
+      "name": "Butane",
+      "job": "Propellant",
+      "source": "Taken from natural gas or oil",
+      "verdict": "halal"
+    },
+    {
+      "code": "E943b",
+      "name": "Isobutane",
+      "job": "Propellant",
+      "source": "Taken from natural gas or oil",
+      "verdict": "halal"
+    },
+    {
+      "code": "E944",
+      "name": "Propane",
+      "job": "Propellant",
+      "source": "Taken from natural gas or oil",
+      "verdict": "halal"
+    },
+    {
+      "code": "E948",
+      "name": "Oxygen",
+      "job": "Packaging gas",
+      "source": "Taken from the air",
+      "verdict": "halal"
+    },
+    {
+      "code": "E949",
+      "name": "Hydrogen",
+      "job": "Packaging gas",
+      "source": "Made from natural gas or water",
+      "verdict": "halal"
+    },
+    {
+      "code": "E953",
+      "name": "Isomalt",
+      "job": "Sweetener",
+      "source": "Made from sugar",
+      "verdict": "halal"
+    },
+    {
+      "code": "E955",
+      "name": "Sucralose / Splenda",
+      "job": "Sweetener",
+      "source": "Made from sugar",
+      "verdict": "halal"
+    },
+    {
+      "code": "E958",
+      "name": "Glycyrrhizin / Liquorice Extract",
+      "job": "Sweetener, flavour enhancer",
+      "source": "Root of the liquorice plant",
+      "verdict": "halal"
+    },
+    {
+      "code": "E959",
+      "name": "Neohesperidine DC",
+      "job": "Sweetener",
+      "source": "Made from the peel of bitter oranges",
+      "verdict": "halal"
+    },
+    {
+      "code": "E960",
+      "name": "Steviol Glycosides / Stevia (E960a to E960d)",
+      "job": "Sweetener",
+      "source": "Leaves of the stevia plant. Some kinds are made with yeast or enzymes",
+      "verdict": "halal"
+    },
+    {
+      "code": "E961",
+      "name": "Neotame",
+      "job": "Sweetener",
+      "source": "Made from aspartame (E951)",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E962",
+      "name": "Salt of Aspartame-acesulfame",
+      "job": "Sweetener",
+      "source": "Made from aspartame (E951) and acesulfame K (E950)",
+      "verdict": "depends",
+      "note": "Two halal lists accept it. Others question the aspartame in it."
+    },
+    {
+      "code": "E964",
+      "name": "Polyglycitol Syrup",
+      "job": "Sweetener",
+      "source": "Made from starch",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E966",
+      "name": "Lactitol",
+      "job": "Sweetener",
+      "source": "Made from lactose, the sugar in milk",
+      "verdict": "halal"
+    },
+    {
+      "code": "E968",
+      "name": "Erythritol",
+      "job": "Sweetener",
+      "source": "Made by yeast that is fed glucose",
+      "verdict": "halal"
+    },
+    {
+      "code": "E969",
+      "name": "Advantame",
+      "job": "Sweetener",
+      "source": "Made from aspartame (E951) and vanillin",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E999",
+      "name": "Quillaia Extract",
+      "job": "Foaming agent",
+      "source": "Bark of the soapbark tree",
+      "verdict": "halal"
+    },
+    {
+      "code": "E1100",
+      "name": "Amylase",
+      "job": "Flour treatment agent, enzyme",
+      "source": "An enzyme from microbes, plants or animals",
+      "verdict": "doubtful",
+      "note": "One halal certifier says it depends on the source, which can be animal."
+    },
+    {
+      "code": "E1101",
+      "name": "Protease / Papain / Bromelain",
+      "job": "Enzyme",
+      "source": "An enzyme from microbes, plants or animals. Papain comes from papaya and bromelain from pineapple",
+      "verdict": "doubtful",
+      "note": "It isn't on the halal lists we checked, and enzymes can come from animals."
+    },
+    {
+      "code": "E1102",
+      "name": "Glucose Oxidase",
+      "job": "Enzyme, antioxidant",
+      "source": "Made by a mould",
+      "verdict": "halal"
+    },
+    {
+      "code": "E1103",
+      "name": "Invertase",
+      "job": "Enzyme, stabiliser",
+      "source": "Made by yeast",
+      "verdict": "halal"
+    },
+    {
+      "code": "E1104",
+      "name": "Lipase",
+      "job": "Enzyme",
+      "source": "An enzyme from microbes or animals",
+      "verdict": "doubtful",
+      "note": "It isn't on the halal lists we checked, and enzymes can come from animals."
+    },
+    {
+      "code": "E1105",
+      "name": "Lysozyme",
+      "job": "Preservative, enzyme",
+      "source": "Usually egg white",
+      "verdict": "depends",
+      "note": "Two halal lists accept it. Another says to check the source, which is usually egg white."
+    },
+    {
+      "code": "E1203",
+      "name": "Polyvinyl Alcohol",
+      "job": "Coating",
+      "source": "Made synthetically. It isn't drinking alcohol",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E1204",
+      "name": "Pullulan",
+      "job": "Coating",
+      "source": "Made from starch by a fungus",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E1205",
+      "name": "Basic Methacrylate Copolymer",
+      "job": "Coating",
+      "source": "Made synthetically",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E1206",
+      "name": "Neutral Methacrylate Copolymer",
+      "job": "Coating",
+      "source": "Made synthetically",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E1207",
+      "name": "Anionic Methacrylate Copolymer",
+      "job": "Coating",
+      "source": "Made synthetically",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E1208",
+      "name": "Polyvinylpyrrolidone-vinyl Acetate Copolymer",
+      "job": "Coating",
+      "source": "Made synthetically",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E1209",
+      "name": "Polyvinyl Alcohol-polyethylene Glycol-graft-copolymer",
+      "job": "Coating",
+      "source": "Made synthetically",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E1401",
+      "name": "Acid-treated Starch",
+      "job": "Thickener",
+      "source": "Starch treated with acid",
+      "verdict": "halal"
+    },
+    {
+      "code": "E1402",
+      "name": "Alkaline-treated Starch",
+      "job": "Thickener",
+      "source": "Starch treated with an alkali",
+      "verdict": "halal"
+    },
+    {
+      "code": "E1451",
+      "name": "Acetylated Oxidised Starch",
+      "job": "Thickener",
+      "source": "Starch treated with acetic anhydride and an oxidiser",
+      "verdict": "halal"
+    },
+    {
+      "code": "E1452",
+      "name": "Starch Aluminium Octenyl Succinate",
+      "job": "Thickener, anticaking agent",
+      "source": "Starch, changed with an acid and an aluminium salt",
+      "verdict": "unrated"
+    },
+    {
+      "code": "E1503",
+      "name": "Castor Oil",
+      "job": "Glazing agent",
+      "source": "Seeds of the castor plant",
+      "verdict": "halal"
+    },
+    {
+      "code": "E1517",
+      "name": "Glyceryl Diacetate / Diacetin",
+      "job": "Flavour carrier",
+      "source": "Made from glycerol (E422) and acetic acid",
+      "verdict": "doubtful",
+      "note": "South Africa's SANHA marks it doubtful. Glycerol can come from plant or animal fat."
+    },
+    {
+      "code": "E1519",
+      "name": "Benzyl Alcohol",
+      "job": "Flavour carrier",
+      "source": "Made synthetically. It isn't drinking alcohol",
+      "verdict": "halal"
+    },
+    {
+      "code": "E1521",
+      "name": "Polyethylene Glycol",
+      "job": "Flavour carrier, glazing agent",
+      "source": "Made synthetically",
+      "verdict": "halal"
+    }
+  ]
+}

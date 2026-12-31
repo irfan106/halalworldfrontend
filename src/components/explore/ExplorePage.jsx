@@ -16,6 +16,7 @@ import { addRecent } from "../../lib/recentPlaces";
 import { writeJson } from "../../lib/storage";
 import { describeSearch, suggestChanges } from "../../lib/suggestions";
 import usePageTitle from "../../lib/usePageTitle";
+import { usualFoods, usualPrayerPlaces } from "../../lib/usualKinds";
 import { usePlaces } from "../../lib/usePlaces";
 import { FactIcon } from "../icons";
 import NotFound from "../layout/NotFound";
@@ -107,20 +108,20 @@ const Explore = ({ type, country, pathArea }) => {
     const around = findTown(country.code, area)?.area || area;
     return countTowns(around ? places.filter((place) => place.area === around) : places);
   }, [places, country.code, area]);
-  // Until the counts are known all kinds are shown, so the page doesn't jump.
+  // Until the counts are known the usual kinds are shown, so the page doesn't jump.
   const foods = useMemo(() => {
-    if (loading && type === "restaurants") return FOODS;
+    if (loading && type === "restaurants") return usualFoods(FOODS, country.code);
     const listed = countFoods(places).filter(({ count }) => count >= MIN_PLACES);
     return listed.length >= MIN_FOODS ? listed : [];
-  }, [places, loading, type]);
+  }, [places, loading, type, country.code]);
   // Counted within the chosen area. A chosen kind stays, so it can be undone.
   const kinds = useMemo(() => {
     if (type !== "mosques") return [];
-    if (loading) return PRAYER_KINDS;
+    if (loading) return usualPrayerPlaces(PRAYER_KINDS, country.code, area);
     const here = countPrayerKinds(area ? places.filter((place) => isInArea(place, area)) : places);
     const isMissing = kind && !here.some(({ key }) => key === kind);
     return isMissing ? [...here, { ...PRAYER_KINDS.find(({ key }) => key === kind), count: 0 }] : here;
-  }, [type, places, loading, area, kind]);
+  }, [type, places, loading, area, kind, country.code]);
   const distances = useMemo(() => {
     if (!isNear) return null;
     return new Map(
@@ -204,7 +205,9 @@ const Explore = ({ type, country, pathArea }) => {
     () => (results.length === 0 && !loading ? suggestChanges(places, { query, area, food, kind, filters }) : []),
     [results.length, loading, places, query, area, food, kind, filters]
   );
-  const countText = `${results.length.toLocaleString("en")} ${results.length === 1 ? noun[0] : noun[1]}`;
+  const countText = loading
+    ? `Loading ${noun[1]}…`
+    : `${results.length.toLocaleString("en")} ${results.length === 1 ? noun[0] : noun[1]}`;
 
   return (
     <>
@@ -287,9 +290,7 @@ const Explore = ({ type, country, pathArea }) => {
             </p>
           )}
 
-          {loading ? (
-            <LoadingCards count={6} label="Loading places" withArt={type === "restaurants"} />
-          ) : error ? (
+          {error && !loading ? (
             <div className="notice">
               <h2>The list didn't load</h2>
               <p>Check your internet connection, then try again.</p>
@@ -321,7 +322,9 @@ const Explore = ({ type, country, pathArea }) => {
                   }
                 />
               </div>
-              {results.length === 0 ? (
+              {loading ? (
+                <LoadingCards count={6} withArt={type === "restaurants"} kind={type === "restaurants" ? "restaurant" : "mosque"} />
+              ) : results.length === 0 ? (
                 <div className="notice">
                   <h2>{describeSearch({ query, area, food, kind, filters }, noun[1])}</h2>
                   {suggestions.length > 0 ? (
@@ -363,7 +366,7 @@ const Explore = ({ type, country, pathArea }) => {
                   ))}
                 </ul>
               )}
-              {results.length > shown && (
+              {!loading && results.length > shown && (
                 <div className="explore__more">
                   <p>{`${shown} of ${results.length.toLocaleString("en")} shown`}</p>
                   <button type="button" className="button" onClick={() => setShown((count) => count + PAGE_SIZE)}>

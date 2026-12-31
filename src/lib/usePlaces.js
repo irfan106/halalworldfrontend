@@ -73,7 +73,9 @@ export const usePlaces = (type, country, { skip = false } = {}) => {
     () =>
       tidyPlaces([
         ...(data?.places || []).filter(Boolean).map((raw) => addExtras(toPlace(raw, type, country), extra)),
-        ...((!skip && others?.[type]) || []).map((row) => fromOpenStreetMap(row, type, country)),
+        // Added to the database's places, never shown before them: on their own
+        // they would look like the whole list.
+        ...((!skip && data?.places?.length && others?.[type]) || []).map((row) => fromOpenStreetMap(row, type, country)),
       ]),
     [data, type, country, extra, others, skip]
   );

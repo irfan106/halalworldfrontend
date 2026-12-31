@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { gql, useQuery } from "@apollo/client";
-import { buildAdditiveIndex, mergeAdditives, toAdditive } from "./additives";
+import { listAdditives } from "./additiveList";
+import { buildAdditiveIndex } from "./additives";
 
 const GET_ENUMBERS = gql`
   query GetENumbers {
@@ -19,10 +20,7 @@ const GET_ENUMBERS = gql`
 export const useAdditives = ({ skip = false } = {}) => {
   const { loading, error, data, refetch } = useQuery(GET_ENUMBERS, { notifyOnNetworkStatusChange: true, skip });
   const additives = useMemo(
-    () =>
-      mergeAdditives((data?.enumbers || []).map(toAdditive)).sort(
-        (a, b) => parseInt(a.number, 10) - parseInt(b.number, 10) || a.number.localeCompare(b.number)
-      ),
+    () => (data?.enumbers ? listAdditives(data.enumbers) : []),
     [data]
   );
   const index = useMemo(() => buildAdditiveIndex(additives), [additives]);

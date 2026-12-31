@@ -37,7 +37,7 @@ const PlaceContent = ({ type, country, placeId }) => {
       </div>
     );
   }
-  if (error) {
+  if (error && !place) {
     return (
       <div className="wrap notice">
         <h1>This place didn't load</h1>

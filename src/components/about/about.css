@@ -34,8 +34,8 @@
   grid-column: span 3;
 }
 
-.terms--four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.terms--six {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .term {
@@ -192,7 +192,6 @@
 }
 
 @media (max-width: 1060px) {
-  .terms--four,
   .kept {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

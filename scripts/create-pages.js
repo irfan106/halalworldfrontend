@@ -7,7 +7,8 @@ const fs = require("fs");
 const path = require("path");
 const { airportFood } = require("../src/lib/airportFood");
 const { areaName, isInArea, listPath } = require("../src/lib/areas");
-const { additivePath, ANSWERS, describeNames, mergeAdditives, plainNumber, similarAdditives, toAdditive, VERDICTS } = require("../src/lib/additives");
+const { additivePath, ANSWERS, describeNames, NOT_IN_UK, plainNumber, similarAdditives, VERDICTS } = require("../src/lib/additives");
+const { listAdditives } = require("../src/lib/additiveList");
 const { COUNTRIES } = require("../src/lib/countries");
 const { EMAIL } = require("../src/lib/message");
 const {
@@ -300,6 +301,7 @@ const writeAdditive = (additive, additives) => {
       note && h2("Why") + p(note),
       job && h2("What it does") + p(job),
       source && h2("What it's made from") + p(source),
+      additive.notApprovedInUk && h2("Where it's used") + p(NOT_IN_UK),
       h2("Similar additives"),
       ul(similar.map(additiveText)),
       ul([a("/numbers", PAGES["/numbers"].title)]),
@@ -386,7 +388,7 @@ const main = async () => {
     query("{ enumbers { _id Number Name HalalStatusFirst HalalStatusSecond Tag Type } }"),
     ...lists.map(({ type, country }) => loadPlaces(type, country)),
   ]);
-  const additives = mergeAdditives(additiveRows.map(toAdditive)).sort((x, y) => parseInt(x.number, 10) - parseInt(y.number, 10));
+  const additives = listAdditives(additiveRows);
 
   lists.forEach(({ type, country }, index) => {
     // Closed places get no page, so search engines drop them.

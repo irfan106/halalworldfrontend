@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { additivePath, ANSWERS, describeNames, GROUPS, groupOf, VERDICTS } from "../../lib/additives";
+import { additivePath, ANSWERS, describeNames, GROUPS, groupOf, NOT_IN_UK, VERDICTS } from "../../lib/additives";
 import VerdictIcon from "./VerdictIcon";
 
 const nameOf = ({ name, type }) => name || type || "Name not listed";
@@ -52,6 +52,12 @@ export const AdditiveDetail = ({ additive, isPage }) => {
         <section>
           <Subheading>What it's made from</Subheading>
           <p>{additive.source}</p>
+        </section>
+      )}
+      {additive.notApprovedInUk && (
+        <section>
+          <Subheading>Where it's used</Subheading>
+          <p>{NOT_IN_UK}</p>
         </section>
       )}
       <p className="additive-detail__note">

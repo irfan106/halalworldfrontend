@@ -4,7 +4,9 @@ export const VERDICTS = {
   halal: "Halal",
   depends: "Depends on source",
   doubtful: "Doubtful",
+  differ: "Scholars differ",
   haram: "Haram",
+  unrated: "Not rated",
 };
 
 // The short answer to "Is E471 halal?"
@@ -12,11 +14,16 @@ export const ANSWERS = {
   halal: "Yes, it's listed as halal.",
   depends: "Often, but it depends on how it was made.",
   doubtful: "Not always. It depends on what it was made from.",
+  differ: "Scholars differ. Some allow it and others say it's haram.",
   haram: "No, it's listed as haram.",
+  unrated: "We don't know yet. It isn't on the halal lists we checked.",
 };
 
+export const NOT_IN_UK =
+  "It isn't on the UK's list of approved additives, so you may only see it on older labels or in other countries.";
+
 const tidy = (value) =>
-  String(value ?? "").replace(/\s+/g, " ").replace(/porkl/g, "pork").replace(/\bMono-and Di/g, "Mono- and Di").replace(/^Genrally Halal$/, "").trim();
+  String(value ?? "").replace(/\s+/g, " ").replace(/porkl/g, "pork").replace(/\bMono-and Di/g, "Mono- and Di").replace(/^Genrally Halal$/, "").replace(/\b(by|p)- (?=\w)/g, "$1-").trim();
 
 // Some records are tagged halal while their note lists cases where they are
 // not (for example, an alcohol or pork glycerin carrier). Those are shown as
@@ -32,6 +39,11 @@ const getVerdict = (tag, note) => {
 // The notes use older spellings, and some repeat the answer before the reason.
 const plainWords = (note) =>
   note
+    // Thirty colours carry this one, with small differences.
+    .replace(
+      /^Halal if used as 100% dry colou?r\. (Mushbooh|Doubtful) if used as liquid colou?r, the solvent (other than water )?has to be Halal\.?$/i,
+      "Halal as a dry powder. In a liquid colour, what it's dissolved in has to be halal too. The International Islamic Fiqh Academy allows a small amount of alcohol for this."
+    )
     .replace(/^Mushbooh,\s*(\w)/, (_, letter) => letter.toUpperCase())
     .replace(/, (Halal|Haraam|Mushbooh) if\b/g, (_, word) => `, ${word.toLowerCase()} if`)
     .replace("Halal if no if it is", "Halal if it is")
@@ -65,7 +77,7 @@ export const toAdditive = (raw) => {
   };
 };
 
-const STRICTEST_FIRST = ["haram", "doubtful", "depends", "halal"];
+const STRICTEST_FIRST = ["haram", "differ", "doubtful", "unrated", "depends", "halal"];
 const byStrictness = (a, b) => STRICTEST_FIRST.indexOf(a.verdict) - STRICTEST_FIRST.indexOf(b.verdict);
 
 // Many numbers are in the database twice, once with the name and once with the
@@ -148,7 +160,17 @@ const LABEL_NAMES = {
   carmine: "120",
   cochineal: "120",
   "l-cysteine": "920",
+  datem: "472",
+  stevia: "960",
+  "cellulose gum": "466",
+  "ammonium bicarbonate": "503",
+  "sodium bicarbonate": "500",
+  "gum arabic": "414",
+  "xanthan gum": "415",
 };
+
+// Gelatine is INS 428 outside Europe, and talc and magnesium silicate share 553.
+const SAME_NUMBER = { 428: "441", 553: "553a" };
 
 // Not additives, but words a halal shopper needs to notice, including how they
 // appear on Japanese and Korean packaging.
@@ -228,6 +250,9 @@ export const buildAdditiveIndex = (additives) => {
       const key = name.toLowerCase().trim();
       if (key.length >= 6 && !byName.has(key)) byName.set(key, additive);
     });
+  });
+  Object.entries(SAME_NUMBER).forEach(([number, known]) => {
+    if (byNumber.has(known) && !byNumber.has(number)) byNumber.set(number, byNumber.get(known));
   });
   Object.entries(LABEL_NAMES).forEach(([name, number]) => {
     if (byNumber.has(number)) byName.set(name, byNumber.get(number));

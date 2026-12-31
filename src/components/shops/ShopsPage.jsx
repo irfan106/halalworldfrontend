@@ -8,6 +8,7 @@ import { COUNTRIES } from "../../lib/countries";
 import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
 import { countProvinces, countShopTypes, filterShops, SHOP_TYPES } from "../../lib/shops";
 import usePageTitle from "../../lib/usePageTitle";
+import { usualShops } from "../../lib/usualKinds";
 import Dropdown from "../controls/Dropdown";
 import ExploreHead from "../explore/ExploreHead";
 import PicturePicker from "../explore/PicturePicker";
@@ -57,10 +58,13 @@ const Shops = ({ country }) => {
 
   const shops = useMemo(() => (allShops || []).filter((shop) => shop.country === country.code), [allShops, country.code]);
   const areas = useMemo(() => countProvinces(shops), [shops]);
+  const loading = !allShops && !failed;
   const types = useMemo(() => {
+    // Until the counts are known the usual kinds are shown, so the page doesn't jump.
+    if (loading) return usualShops(SHOP_TYPES, country.code);
     const listed = countShopTypes(shops).filter(({ count }) => count >= MIN_SHOPS);
     return listed.length >= MIN_TYPES ? listed : [];
-  }, [shops]);
+  }, [shops, loading, country.code]);
   const hasHours = shops.filter(({ hours }) => hours).length >= MIN_SHOPS;
   const results = useMemo(() => {
     const found = filterShops(shops, { query, area, type, openNow, sort }).map((shop) => ({
@@ -130,12 +134,10 @@ const Shops = ({ country }) => {
               <h2>The list didn't load</h2>
               <p>Check your internet connection, then reload the page.</p>
             </div>
-          ) : !allShops ? (
-            <LoadingCards count={6} label="Loading shops" withArt />
           ) : (
             <>
               <div className="explore__count shops__count">
-                <p role="status">{results.length === 1 ? "1 shop" : `${results.length} shops`}</p>
+                <p role="status">{loading ? "Loading shops…" : results.length === 1 ? "1 shop" : `${results.length} shops`}</p>
                 {hasHours && (
                   <button
                     type="button"
@@ -166,7 +168,9 @@ const Shops = ({ country }) => {
                 {openNow && " Shops that don't list their hours are left out."}
               </p>
 
-              {results.length === 0 ? (
+              {loading ? (
+                <LoadingCards count={6} kind="shop" withArt />
+              ) : results.length === 0 ? (
                 <div className="notice">
                   <h2>{query ? `No shops for “${query}”` : openNow ? "No shops we know to be open now" : "No shops found"}</h2>
                   <p>

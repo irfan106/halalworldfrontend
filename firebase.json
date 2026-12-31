@@ -36,6 +36,33 @@
           }
         ]
       }
+    ],
+    "redirects": [
+      {
+        "source": "/numbers/e150-a-d",
+        "destination": "/numbers/e150",
+        "type": 301
+      },
+      {
+        "source": "/numbers/e450a-b-c",
+        "destination": "/numbers/e450",
+        "type": 301
+      },
+      {
+        "source": "/numbers/e553",
+        "destination": "/numbers/e553a",
+        "type": 301
+      },
+      {
+        "source": "/numbers/e440a",
+        "destination": "/numbers/e440",
+        "type": 301
+      },
+      {
+        "source": "/numbers/e440b",
+        "destination": "/numbers/e440",
+        "type": 301
+      }
     ]
   }
 }

@@ -7,10 +7,12 @@ import VerdictIcon from "./VerdictIcon";
 import "./packet.css";
 
 const MEANINGS = {
-  halal: "Nothing against it in our list.",
+  halal: "Listed as halal. The note gives any doubts.",
   depends: "Fine from plants, not from pork or alcohol. Ask the maker.",
   doubtful: "Can come from an animal or alcohol. Ask the maker or skip it.",
+  differ: "Some scholars allow it, others don't. Follow the ones you trust.",
   haram: "Don't eat it.",
+  unrated: "Not on those lists. Ask the maker or a certifier.",
 };
 
 const countWords = (findings) => {

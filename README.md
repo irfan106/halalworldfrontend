@@ -29,7 +29,7 @@ This repository holds the website. It is a React app that reads its listings fro
   prayer room and Muslim menu.
 - **Halal shops:** 189 supermarkets, groceries, butchers and spice shops, with an "Open now" filter.
 - **Ingredient checker:** paste a food label in English, Japanese or Korean and see which ingredients are halal,
-  depend on their source, are doubtful or are haram. The 297 additives can be searched too,
+  depend on their source, are doubtful or are haram. The 435 additives can be searched too,
   and each has its own page, such as `/numbers/e471`.
 
 ### Pray
@@ -129,6 +129,10 @@ search engines, and `404.html`.
   [`src/lib/areas.js`](src/lib/areas.js). Cities and districts with at least three places have pages too, such as
   `/restaurants/jp/nagoya`. They are listed in [`src/data/towns.js`](src/data/towns.js), with the words that show an
   address is there.
+- E-number corrections and the numbers the API lacks are in [`src/data/additives.json`](src/data/additives.json). Names
+  follow the UK's list of approved additives, and answers were compared with five halal lists (named on the About page).
+  Where one has a doubt the note gives it, and a number on none of them is shown as "Not rated". Where fatwa councils
+  disagree, as on E120 and E904, the answer is "Scholars differ".
 - Each page also carries the details of its own place or additive, so a phone shows them without waiting for the API.
 - Most places in Canada, and some in Japan and South Korea, come from OpenStreetMap, in
   [`places-canada.json`](src/data/places-canada.json), [`places-japan.json`](src/data/places-japan.json) and

@@ -18,10 +18,69 @@
   border-radius: 28px;
 }
 
-.place-card--loading {
-  min-height: 210px;
-  border-color: transparent;
+/* The outline of a card while its place is on the way. */
+.place-card--loading .place-card__head > div {
+  flex: 1;
+}
+
+.place-card--loading .place-art {
+  background: var(--green-tint);
+}
+
+/* An empty plate, where the food will be. */
+.place-card--restaurant .place-art::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 196px;
+  height: 196px;
+  border: 26px solid #fff;
+  border-radius: 50%;
   background: var(--surface);
+  transform: translateX(-50%);
+}
+
+.place-card--loading .place-card__kind {
+  background: var(--green-tint);
+}
+
+.bone {
+  display: block;
+  height: 12px;
+  margin: 7px 0;
+  border-radius: 6px;
+  background: var(--line);
+}
+
+.bone--name {
+  height: 18px;
+  margin: 4px 0 12px;
+  border-radius: 9px;
+}
+
+.place-card--loading li.bone {
+  width: 72%;
+}
+
+.place-card--loading .place-card__status .bone {
+  width: 52%;
+}
+
+.place-card--additive {
+  min-height: 208px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .place-card--loading :is(.bone, .place-art, .place-card__kind) {
+    animation: bone-pulse 900ms ease-in-out infinite alternate;
+  }
+}
+
+@keyframes bone-pulse {
+  to {
+    opacity: 0.5;
+  }
 }
 
 .place-card:not(.place-card--loading):hover {
@@ -227,9 +286,21 @@
     gap: 12px;
   }
 
-  .place-card:not(.place-card--loading),
-  .place-card--art:not(.place-card--loading) {
+  .place-card,
+  .place-card--art {
     min-height: 0;
+  }
+
+  .place-card--loading {
+    min-height: 154px;
+  }
+
+  .place-card--loading.place-card--shop {
+    min-height: 330px;
+  }
+
+  .place-card--loading.place-card--additive {
+    min-height: 188px;
   }
 
   .place-art {
