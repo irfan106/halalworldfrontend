@@ -4,6 +4,7 @@
 
 import links from "../data/blocked-links.json";
 import prefectures from "../data/prefectures.json";
+import { findTowns, isInArea } from "./areas";
 import { findFoods } from "./food";
 import { prayerKind } from "./prayerPlaces";
 
@@ -85,7 +86,9 @@ const toWebsite = (value) => {
     url = `https://${text}`;
   }
   const host = url.replace(/^https?:\/\//i, "").split(/[/?#:]/)[0].replace(/^www\./i, "").toLowerCase();
-  return BLOCKED_HOSTS.has(host) ? "" : url;
+  if (BLOCKED_HOSTS.has(host)) return "";
+  // A page that is gone: link to the front page if the site itself is still there.
+  return links.pages[url.replace(/\/+$/, "")] ?? url;
 };
 
 // Fields can hold several numbers, split by slashes, commas or only spaces.
@@ -130,16 +133,19 @@ export const toPlace = (raw, type, country) => {
   const link = type === "mosques" ? raw.officialPageLink : raw.officialPage;
   const website = toWebsite(link);
   const description = cleanDescription(raw.description);
+  const area = toArea(raw, country);
+  const address = clean(raw.location);
   return {
     id: raw._id,
     type,
     country,
     name,
     localName,
-    area: toArea(raw, country),
-    address: clean(raw.location),
+    area,
+    towns: findTowns({ country, area, address }),
+    address,
     description,
-    foods: type === "restaurants" ? findFoods({ name, description }) : [],
+    foods: type === "restaurants" ? findFoods({ name, localName, description: [description, raw.cuisine].filter(Boolean).join(", ") }) : [],
     station: clean(raw.access),
     website,
     phone: toPhone(raw.contact) || (website ? "" : toPhone(link)),
@@ -209,7 +215,7 @@ export const halalScore = ({ facts, station, image }) =>
 export const filterPlaces = (places, { query = "", area = "", food = "", kind = "", filters = [], sort = "halal" }) => {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = places.filter((place) => {
-    if (area && place.area !== area) return false;
+    if (area && !isInArea(place, area)) return false;
     if (food && !place.foods?.some(({ key }) => key === food)) return false;
     if (kind && prayerKind(place).key !== kind) return false;
     if (!matchesFilters(place, filters)) return false;
@@ -237,6 +243,20 @@ export const countAreas = (places) => {
     if (area) counts[area] = (counts[area] || 0) + 1;
   });
   return Object.entries(counts).sort(([a], [b]) => a.localeCompare(b));
+};
+
+// Towns with enough places for a page of their own, by name.
+const MIN_IN_TOWN = 3;
+export const countTowns = (places) => {
+  const counts = {};
+  places.forEach(({ towns = [] }) =>
+    towns.forEach((town) => {
+      counts[town] = (counts[town] || 0) + 1;
+    })
+  );
+  return Object.entries(counts)
+    .filter(([, count]) => count >= MIN_IN_TOWN)
+    .sort(([a], [b]) => a.localeCompare(b));
 };
 
 const mapQuery = (place) =>

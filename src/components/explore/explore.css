@@ -31,6 +31,11 @@
   height: 158px;
 }
 
+/* Long names wrap before they reach the landmarks. */
+.explore-head__title {
+  max-width: calc(100% - 370px);
+}
+
 /* Pages without a search bar: the drawing stands on the bottom edge and sinks
    behind it as you scroll. */
 .explore-head--page {
@@ -823,6 +828,10 @@
     scrollbar-width: none;
   }
 
+  .explore-head__title {
+    max-width: calc(100% - 290px);
+  }
+
   .country-scene {
     width: 320px;
     height: 130px;
@@ -833,6 +842,10 @@
   .explore-head .wrap {
     gap: 0;
     padding-block: 28px 20px;
+  }
+
+  .explore-head__title {
+    max-width: none;
   }
 
   .country-scene {

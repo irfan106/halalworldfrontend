@@ -34,7 +34,12 @@ export const PRAYER_KINDS = [
   { key: "other", label: "Other places", where: ["in another place", "in other places"], pattern: /(?:)/ },
 ].map(({ where, ...kind }) => (where ? { ...kind, one: `prayer room ${where[0]}`, many: `prayer rooms ${where[1]}` } : kind));
 
-export const prayerKind = ({ name }) => PRAYER_KINDS.find(({ pattern }) => pattern.test(name));
+// OpenStreetMap only lists places built or kept for worship, so one without a
+// telling name is still a mosque.
+export const prayerKind = ({ name, isWorship }) => {
+  const kind = PRAYER_KINDS.find(({ pattern }) => pattern.test(name));
+  return kind.key === "other" && isWorship ? PRAYER_KINDS[0] : kind;
+};
 
 // Mosques first, then the most common kinds, with "Other places" at the end.
 export const countPrayerKinds = (places) => {

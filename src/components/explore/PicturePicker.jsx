@@ -14,7 +14,7 @@ const PicturePicker = ({ title, options, value, onChange }) => {
               {art}
             </span>
             <strong>{label}</strong>
-            <small>{count.toLocaleString("en")}</small>
+            <small>{count?.toLocaleString("en") ?? "\u00a0"}</small>
           </button>
         ))}
       </div>

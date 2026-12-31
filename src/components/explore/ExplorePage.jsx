@@ -4,13 +4,13 @@ import { Drawer, useMediaQuery } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RefreshIcon from "@mui/icons-material/Refresh";
-import { findArea, listPath } from "../../lib/areas";
+import { findArea, findTown, isInArea, listPath } from "../../lib/areas";
 import { COUNTRIES } from "../../lib/countries";
 import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
-import { countFoods, showFoodFirst } from "../../lib/food";
+import { countFoods, FOODS, showFoodFirst } from "../../lib/food";
 import { countPrayerKinds, PRAYER_KINDS } from "../../lib/prayerPlaces";
 import { listTitle } from "../../lib/pageMeta";
-import { countAreas, FILTERS, filterPlaces, placePath } from "../../lib/places";
+import { countAreas, countTowns, FILTERS, filterPlaces, placePath } from "../../lib/places";
 import { describeRules, useRules } from "../../lib/preferences";
 import { addRecent } from "../../lib/recentPlaces";
 import { writeJson } from "../../lib/storage";
@@ -102,17 +102,25 @@ const Explore = ({ type, country, pathArea }) => {
 
   const { places, loading, error, refetch } = usePlaces(type, country.code);
   const areas = useMemo(() => countAreas(places), [places]);
+  // On the page of an area or town, only the towns in the same area.
+  const towns = useMemo(() => {
+    const around = findTown(country.code, area)?.area || area;
+    return countTowns(around ? places.filter((place) => place.area === around) : places);
+  }, [places, country.code, area]);
+  // Until the counts are known all kinds are shown, so the page doesn't jump.
   const foods = useMemo(() => {
+    if (loading && type === "restaurants") return FOODS;
     const listed = countFoods(places).filter(({ count }) => count >= MIN_PLACES);
     return listed.length >= MIN_FOODS ? listed : [];
-  }, [places]);
+  }, [places, loading, type]);
   // Counted within the chosen area. A chosen kind stays, so it can be undone.
   const kinds = useMemo(() => {
     if (type !== "mosques") return [];
-    const here = countPrayerKinds(area ? places.filter((place) => place.area === area) : places);
+    if (loading) return PRAYER_KINDS;
+    const here = countPrayerKinds(area ? places.filter((place) => isInArea(place, area)) : places);
     const isMissing = kind && !here.some(({ key }) => key === kind);
     return isMissing ? [...here, { ...PRAYER_KINDS.find(({ key }) => key === kind), count: 0 }] : here;
-  }, [type, places, area, kind]);
+  }, [type, places, loading, area, kind]);
   const distances = useMemo(() => {
     if (!isNear) return null;
     return new Map(
@@ -216,7 +224,7 @@ const Explore = ({ type, country, pathArea }) => {
       />
 
       <div className="wrap explore">
-        {type === "mosques" && <PrayerTimes country={country.code} area={area} places={places} />}
+        {type === "mosques" && <PrayerTimes country={country.code} area={area} places={places} loading={loading} />}
         {kinds.length > 1 && (
           <PicturePicker
             title="Where would you like to pray?"
@@ -368,7 +376,7 @@ const Explore = ({ type, country, pathArea }) => {
           )}
         </section>
 
-        <AreaLinks type={type} country={country} areas={areas} area={area} />
+        <AreaLinks type={type} country={country} areas={areas} towns={towns} area={area} />
 
         <Drawer
           anchor={isWide ? "right" : "bottom"}

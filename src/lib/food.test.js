@@ -34,3 +34,13 @@ test("shows the chosen food first", () => {
   expect(showFoodFirst(place, "turkish").foods.map(({ key }) => key)).toEqual(["turkish", "indian"]);
   expect(place.foods[0].key).toBe("indian");
 });
+
+test("reads Korean dishes from the Korean name", () => {
+  const first = (name, localName) => findFoods({ name, localName, description: "" })[0]?.label;
+  expect(first("U Ri", "우리횟집")).toBe("Korean seafood");
+  expect(first("Ildossi Dakgalbi-Mia Branch", "")).toBe("Korean chicken");
+  expect(first("Kikusushi", "기꾸초밥")).toBe("Sushi");
+  // 약초밥상 is a herb table, not 초밥 (sushi), and 인도네시아 is not 인도 (India).
+  expect(first("Slow City Herb Table", "슬로시티약초밥상")).toBe("Korean food");
+  expect(first("Bali", "인도네시아 식당")).toBeUndefined();
+});

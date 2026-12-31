@@ -137,12 +137,15 @@ const About = () => {
                   OpenStreetMap contributors
                 </a>
               </h3>
-              <p>Map positions, shops and most opening hours. Matched by address, so a pin can be a street away.</p>
+              <p>
+                Map positions, shops, most opening hours, most places in Canada and some in Japan and South Korea. Volunteers add these, so a pin can be a
+                street away and halal food there has no certificate behind it.
+              </p>
             </li>
             <li>
               <SourceArt source="website" />
               <h3>Restaurants' own websites</h3>
-              <p>Other opening hours.</p>
+              <p>Other opening hours, and most phone numbers in Japan.</p>
             </li>
           </ul>
           <p className="about__note">

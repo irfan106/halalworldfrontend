@@ -103,8 +103,11 @@ export const GROUPS = [
 export const groupOf = ({ number }) =>
   [...GROUPS].reverse().find(({ from }) => parseInt(number, 10) >= from)?.key;
 
+// "E471", "INS 471", "emulsifier 471" and "colour (129)" all name a number.
+const NUMBER_PREFIX = /^((e|ins)[\s.-]*|\p{L}[\p{L}\s-]*[\s(]+)(?=\d)/u;
+
 export const searchAdditives = (additives, { query = "", group = "" }) => {
-  const text = query.trim().toLowerCase().replace(/^e[\s-]?(?=\d)/, "");
+  const text = query.trim().toLowerCase().replace(NUMBER_PREFIX, "").replace(/\)$/, "");
   const isNumber = /^\d/.test(text);
   return additives.filter((additive) => {
     if (group && groupOf(additive) !== group) return false;
@@ -184,6 +187,36 @@ const expandNumber = (number) => {
   return [base, ...letters.map((letter) => base + letter)];
 };
 
+// "150(a-d)" -> "150", for the names a label can use.
+export const plainNumber = ({ number }) => expandNumber(number)[0] || number;
+
+// What labels outside Europe call each job, next to the number.
+const JOB_NAMES = [
+  [/colouring/i, ["colour", "color"]],
+  [/preservative/i, ["preservative"]],
+  [/food acid/i, ["food acid", "acidity regulator"]],
+  [/emulsifier/i, ["emulsifier"]],
+  [/stabiliser/i, ["stabiliser"]],
+  [/gum|thicken/i, ["thickener"]],
+  [/anticaking/i, ["anticaking agent"]],
+  [/mineral salt/i, ["mineral salt"]],
+  [/antioxidant/i, ["antioxidant"]],
+  [/flavour enhancer/i, ["flavour enhancer"]],
+  [/sweetener/i, ["sweetener"]],
+  [/humectant/i, ["humectant"]],
+  [/glazing/i, ["glazing agent"]],
+  [/flour treatment/i, ["flour treatment agent"]],
+  [/buffer/i, ["acidity regulator"]],
+];
+
+// "Labels can also say INS 471, emulsifier 471 or only 471."
+export const describeNames = (additive) => {
+  const number = plainNumber(additive);
+  const jobs = JOB_NAMES.filter(([pattern]) => pattern.test(additive.job)).flatMap(([, names]) => names);
+  const names = [`INS ${number}`, ...new Set(jobs.map((job) => `${job} ${number}`))].slice(0, 4);
+  return `Labels can also say ${names.join(", ")} or only ${number}.`;
+};
+
 export const buildAdditiveIndex = (additives) => {
   const byNumber = new Map();
   const byName = new Map();
@@ -215,6 +248,11 @@ export const findByNumber = (index, number) => {
 // Group 1 of every pattern is the character before the match. Lookbehind would
 // be simpler, but it breaks the whole app on Safari before 16.4.
 const CODE_PATTERN = /(^|[^\p{L}\d])((?:E|INS)[\s-]?(\d{3,4})([a-g])?(?![\p{L}\d])(?:\s?\([ivx]+\))?)/giu;
+// "colour 129", "Thickener: 1420"
+const JOB_NUMBER_PATTERN = new RegExp(
+  `((?:${JOB_NAMES.flatMap(([, names]) => names).join("|")}|preservatives|colou?rs|emulsifiers|stabili[sz]ers?|thickeners|humectants)[\\s:]+)(\\d{3,4}[a-g]?)(?![\\p{L}\\d%])`,
+  "giu"
+);
 const BARE_NUMBER_PATTERN = /(\()(\d{3,4}[a-g]?)(?=\))/gi;
 
 const latinWarnings = WARNING_WORDS.filter(([word]) => isLatin(word));
@@ -248,10 +286,12 @@ export const scanLabel = (text, index) => {
     add(match, additive ? { additive } : { unknownCode: `E${number}` });
   }
   // "emulsifier (471)": a bare number only counts if we recognise it.
-  for (const match of text.matchAll(BARE_NUMBER_PATTERN)) {
-    const additive = findByNumber(index, match[2]);
-    if (additive) add(match, { additive });
-  }
+  [BARE_NUMBER_PATTERN, JOB_NUMBER_PATTERN].forEach((pattern) => {
+    for (const match of text.matchAll(pattern)) {
+      const additive = findByNumber(index, match[2]);
+      if (additive) add(match, { additive });
+    }
+  });
   if (index.namePattern) {
     for (const match of text.matchAll(index.namePattern)) {
       add(match, { additive: index.byName.get(match[2].toLowerCase()) });

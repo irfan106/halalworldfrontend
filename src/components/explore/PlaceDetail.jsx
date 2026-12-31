@@ -168,7 +168,7 @@ const PlaceDetail = ({ place, isPage }) => {
   return (
     <article className="place-detail">
       <div className="place-detail__main">
-        {(isRestaurant || place.image) && <PlaceArt place={place} alt={place.name} />}
+        {(isRestaurant || place.image) && <PlaceArt place={place} alt={place.name} isMain />}
         <Heading>{place.name}</Heading>
         {place.localName && <p className="place-detail__local">{place.localName}</p>}
         <p className="place-detail__kind">{describeKind(place)}</p>

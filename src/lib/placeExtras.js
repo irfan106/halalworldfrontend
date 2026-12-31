@@ -1,9 +1,14 @@
-// Adds what the API doesn't hold: coordinates, local-language addresses and
-// hours, from data/places-extra.json and data/placeDetails.js.
+// Adds what the API doesn't hold: coordinates, local-language addresses, phone
+// numbers, websites and hours, from data/places-extra.json and data/placeDetails.js.
 import fixes from "../data/listing-fixes.json";
 import { PLACE_DETAILS } from "../data/placeDetails";
+import { toPlace } from "./places";
 
-export const addExtras = (place, { coords, hours, hoursFrom, local }) => {
+export const isFromMap = ({ id }) => id.startsWith("osm-");
+
+export const addExtras = (place, { coords, hours, hoursFrom, local, phones = {}, websites = {} }) => {
+  // Places from OpenStreetMap already have theirs.
+  if (isFromMap(place)) return place;
   const point = coords[place.id];
   return {
     ...place,
@@ -12,7 +17,32 @@ export const addExtras = (place, { coords, hours, hoursFrom, local }) => {
     hours: hours[place.id] || null,
     hoursUrl: hoursFrom[place.id] || "",
     localAddress: local[place.id] || "",
+    phone: place.phone || phones[place.id] || "",
+    website: place.website || websites[place.id] || "",
     ...PLACE_DETAILS[place.id],
+  };
+};
+
+// Places from OpenStreetMap that aren't in the database, from the
+// data/places-*.json files. Volunteers add "halal" there without a certificate,
+// so the text says who says so, and the certificate stays "not stated".
+export const fromOpenStreetMap = (row, type, country) => {
+  const { coords, hours, allHalal, byName, tradition } = row;
+  const place = toPlace(allHalal ? { ...row, pork: "No" } : row, type, country);
+  const says = allHalal
+    ? "OpenStreetMap says all its food is halal. Ask who certified it."
+    : byName
+      ? "It has halal in its name, and OpenStreetMap doesn't say more. Ask before you order."
+      : "OpenStreetMap says it has halal food, but not which dishes. Ask before you order.";
+  return {
+    ...place,
+    description: type === "restaurants" ? says : tradition ? `OpenStreetMap lists it as ${tradition}.` : "",
+    coords: { lat: coords[0], lng: coords[1] },
+    isApproximate: false,
+    hours: hours || null,
+    hoursUrl: "",
+    localAddress: "",
+    isWorship: type === "mosques",
   };
 };
 

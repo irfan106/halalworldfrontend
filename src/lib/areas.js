@@ -1,5 +1,7 @@
-// Prefectures and provinces have pages of their own: /restaurants/jp/kyoto
+// Prefectures, provinces and larger towns have pages of their own:
+// /restaurants/jp/kyoto and /restaurants/jp/nagoya
 import prefectures from "../data/prefectures.json";
+import { TOWNS } from "../data/towns";
 
 const AREAS = {
   jp: prefectures,
@@ -15,7 +17,17 @@ const AREAS = {
 
 const toSlug = (area) => area.toLowerCase().replace(/\s+/g, "-");
 
-export const findArea = (country, slug) => (AREAS[country] || []).find((area) => toSlug(area) === slug) || "";
+export const findTown = (country, name) => (TOWNS[country] || []).find((town) => town.name === name);
+
+// An area or a town, from its address on this site.
+export const findArea = (country, slug) =>
+  [...(AREAS[country] || []), ...(TOWNS[country] || []).map(({ name }) => name)].find((area) => toSlug(area) === slug) || "";
+
+// The towns an address is in. A district is listed before the city it is in.
+export const findTowns = ({ country, area, address }) =>
+  (TOWNS[country] || []).filter((town) => town.area === area && town.pattern.test(address)).map(({ name }) => name);
+
+export const isInArea = (place, area) => place.area === area || Boolean(place.towns?.includes(area));
 
 // People search for "Jeju" and "Gyeonggi", without the word for province.
 export const areaName = (area) => area.replace(/-do$/, "");

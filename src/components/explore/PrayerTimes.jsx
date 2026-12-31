@@ -1,5 +1,6 @@
 import React from "react";
 import { CITIES } from "../../data/cities";
+import { findTown, isInArea } from "../../lib/areas";
 import { describeWait, localDay } from "../../lib/localDay";
 import useNow from "../../lib/useNow";
 
@@ -8,20 +9,28 @@ import useNow from "../../lib/useNow";
 const pickSpot = (country, area, places) => {
   const cities = CITIES.filter((city) => city.country === country);
   if (!area) return cities[0];
-  const city = cities.find((item) => item.area === area);
+  const town = findTown(country, area);
+  const city = cities.find((item) => item.name === area || item.area === (town?.isDistrict ? town.area : area));
   if (city) return city;
-  const place = places.find((item) => item.area === area && item.coords);
+  const place = places.find((item) => isInArea(item, area) && item.coords);
   return place && { name: area, country, area, coords: place.coords };
 };
 
-const PrayerTimes = ({ country, area, places }) => {
+const PrayerTimes = ({ country, area, places, loading }) => {
   const now = useNow();
-  const spot = pickSpot(country, area, places);
+  const known = pickSpot(country, area, places);
+  // Keeps its place in the page until the spot is known.
+  const isWaiting = !known && loading;
+  const spot = known || (isWaiting && pickSpot(country));
   if (!spot) return null;
   const { prayers, next, clock } = localDay(spot, now);
 
   return (
-    <section className="times" aria-label={`Prayer times in ${spot.name}`}>
+    <section
+      className="times"
+      aria-label={`Prayer times in ${spot.name}`}
+      style={isWaiting ? { visibility: "hidden" } : undefined}
+    >
       <div className="times__next">
         <h2>
           {next.name} {next.isTomorrow ? "tomorrow at" : "at"} {next.time}

@@ -1,6 +1,7 @@
 import {
   additivePath,
   buildAdditiveIndex,
+  describeNames,
   findByNumber as lookUp,
   GROUPS,
   groupOf,
@@ -139,4 +140,21 @@ test("gives every additive a clean address and close neighbours", () => {
     "/numbers/e160a",
   ]);
   expect(similarAdditives(additives, byCode("E120")).map(({ code }) => code)).toEqual(["E150(a-d)", "E160a"]);
+});
+
+test("a number is found by the names labels give it", () => {
+  const find = (query) => searchAdditives(additives, { query }).map(({ code }) => code);
+  ["ins 330", "INS330", "e-330", "food acid 330", "acidity regulator (330)", "330"].forEach((query) =>
+    expect(find(query)).toEqual(["E330"])
+  );
+  expect(find("citric")).toEqual(["E330"]);
+  expect(codes("Colour 120, emulsifier: 471, water 330 ml")).toEqual(["E120", "E471"]);
+  expect(codes("colour 120% natural")).toEqual([]);
+});
+
+test("other names come from the number and what the additive does", () => {
+  expect(describeNames({ number: "471", job: "Emulsifier, stabiliser" })).toBe(
+    "Labels can also say INS 471, emulsifier 471, stabiliser 471 or only 471."
+  );
+  expect(describeNames({ number: "150(a-d)", job: "" })).toBe("Labels can also say INS 150 or only 150.");
 });

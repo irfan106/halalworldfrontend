@@ -1,7 +1,8 @@
 import fixes from "../data/listing-fixes.json";
 import { describeBranch, needsBranchText } from "./pageMeta";
-import { copyOf, isClosed, tidyPlaces } from "./placeExtras";
+import { addExtras, copyOf, fromOpenStreetMap, isClosed, tidyPlaces } from "./placeExtras";
 import { describeFact, FACTS, isSuggestable, toPlace } from "./places";
+import { prayerKind } from "./prayerPlaces";
 
 const facts = { certified: "unknown", pork: "unknown", alcohol: "unknown", muslimMenu: "unknown", prayerRoom: "unknown" };
 const place = (id, over = {}) => ({
@@ -51,4 +52,36 @@ test("describes a branch with only what is known", () => {
   expect(places.map(needsBranchText)).toEqual([true, true, false]);
   expect(describeBranch(places[0])).toBe("Ali is a restaurant at 1-2, Ueno, Taito-ku, Tokyo. It serves no pork and no alcohol. It has a prayer room.");
   expect(describeBranch(places[1])).toBe("Ali is a restaurant at 1-2, Ueno, Taito-ku, Tokyo.");
+});
+
+test("a place from OpenStreetMap never counts as certified", () => {
+  const row = {
+    _id: "osm-n1", name: "Damascus Grill", prefecture: "Ontario", location: "1 King Street, London, ON",
+    cuisine: "syrian", coords: [42.98, -81.25],
+  };
+  const found = fromOpenStreetMap(row, "restaurants", "cand");
+  expect(Object.values(found.facts)).toEqual(["unknown", "unknown", "unknown", "unknown", "unknown"]);
+  expect(found.description).toMatch(/^OpenStreetMap says/);
+  expect(found.foods[0].label).toBe("Middle Eastern food");
+  expect(isSuggestable(found)).toBe(false);
+  expect(fromOpenStreetMap({ ...row, allHalal: true }, "restaurants", "cand").facts).toMatchObject({ certified: "unknown", pork: "no" });
+  // Saved places are looked up again, and these must keep their own details.
+  expect(addExtras(found, { coords: {}, hours: {}, hoursFrom: {}, local: {} }).coords).toEqual({ lat: 42.98, lng: -81.25 });
+});
+
+test("a place of worship without a telling name is a mosque", () => {
+  const row = { _id: "osm-n2", name: "Al Aman", prefecture: "Quebec", location: "Laval, QC", coords: [45.5, -73.7] };
+  expect(prayerKind(fromOpenStreetMap(row, "mosques", "cand")).key).toBe("mosque");
+  expect(prayerKind({ name: "Al Aman" }).key).toBe("other");
+});
+
+test("adds a phone and website only where the listing has none", () => {
+  const more = { coords: {}, hours: {}, hoursFrom: {}, local: {}, phones: { a: "03-1111-1111", b: "03-2222-2222" }, websites: { a: "https://a.example" } };
+  expect(addExtras(place("a"), more)).toMatchObject({ phone: "03-1111-1111", website: "https://a.example" });
+  expect(addExtras(place("b", { phone: "03-3333-3333" }), more)).toMatchObject({ phone: "03-3333-3333", website: "" });
+});
+
+test("says so when only the name says halal", () => {
+  const row = { _id: "osm-n3", name: "Osaka Halal Restaurant", prefecture: "Osaka", location: "Osaka", coords: [34.7, 135.4], byName: true };
+  expect(fromOpenStreetMap(row, "restaurants", "jp").description).toMatch(/^It has halal in its name/);
 });

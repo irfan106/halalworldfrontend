@@ -73,6 +73,20 @@ const DISHES = {
       <path d="M150 6 186 118M164 4l32 110" stroke={C.clay} strokeWidth="6" strokeLinecap="round" />
     </>
   ),
+  korean: (
+    <>
+      <path d="M6 92h26v22H6ZM168 92h26v22h-26Z" fill={C.ink} />
+      <circle cx="100" cy="100" r="84" fill={C.ink} />
+      <circle cx="100" cy="100" r="68" fill={C.clay} />
+      <circle cx="100" cy="100" r="58" fill="#e2683f" />
+      {[[72, 74, -14], [130, 84, 18], [78, 132, 10]].map(([x, y, turn]) => (
+        <rect key={x} x={x - 17} y={y - 13} width="34" height="26" rx="7" fill={C.cream} transform={`rotate(${turn} ${x} ${y})`} />
+      ))}
+      {egg(108, 112, 0.9)}
+      <path d="M96 62l18-10M128 132l16-12M54 104l14 10" stroke={C.leaf} strokeWidth="8" strokeLinecap="round" />
+      {dots([[100, 82], [126, 112], [100, 146], [60, 92]], 5, C.sun)}
+    </>
+  ),
   indian: (
     <>
       <path d="M12 118Q-2 60 60 26q34-16 56 8 18 24-8 62-44 66-76 58-16-4-20-36Z" fill={C.bread} />
@@ -172,6 +186,7 @@ const BACKDROPS = {
   ramen: "#fbe3bd",
   sushi: "#cfe6ea",
   japanese: "#f6d9cd",
+  korean: "#fbe9b7",
   indian: "#dcebe2",
   turkish: "#cfe0d5",
   arab: "#fbe3bd",

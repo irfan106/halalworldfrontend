@@ -6,23 +6,29 @@ require("./shared-code");
 const fs = require("fs");
 const path = require("path");
 const { airportFood } = require("../src/lib/airportFood");
-const { areaName, listPath } = require("../src/lib/areas");
-const { additivePath, ANSWERS, mergeAdditives, similarAdditives, toAdditive, VERDICTS } = require("../src/lib/additives");
+const { areaName, isInArea, listPath } = require("../src/lib/areas");
+const { additivePath, ANSWERS, describeNames, mergeAdditives, plainNumber, similarAdditives, toAdditive, VERDICTS } = require("../src/lib/additives");
 const { COUNTRIES } = require("../src/lib/countries");
 const { EMAIL } = require("../src/lib/message");
 const {
   additiveTitle, airportTitle, describeBranch, describeList, describePlaceKind, fullTitle, listTitle, needsBranchText,
   PAGES, placeIn, placeTitle, SITE: MAIN_SITE,
 } = require("../src/lib/pageMeta");
-const { countAreas, describeFact, FACTS, filterPlaces, placePath, shortAddress, toPlace } = require("../src/lib/places");
+const { countAreas, countTowns, describeFact, FACTS, filterPlaces, placePath, shortAddress, toPlace } = require("../src/lib/places");
+const { PAGE_DATA_ID } = require("../src/lib/pageData");
 const { DAY_NAMES, describeDay } = require("../src/lib/hours");
-const { addExtras, copyOf, tidyPlaces } = require("../src/lib/placeExtras");
+const { addExtras, copyOf, fromOpenStreetMap, isFromMap, tidyPlaces } = require("../src/lib/placeExtras");
 const { countProvinces, provinceOf } = require("../src/lib/shops");
 const { toStructuredData } = require("../src/lib/structuredData");
 const { airportPath, AIRPORTS } = require("../src/data/airports");
 const { CITIES } = require("../src/data/cities");
 const { GUIDES } = require("../src/data/guides");
 const extras = require("../src/data/places-extra.json");
+const morePlaces = {
+  jp: require("../src/data/places-japan.json"),
+  sk: require("../src/data/places-korea.json"),
+  cand: require("../src/data/places-canada.json"),
+};
 const shops = require("../src/data/shops.json");
 const { STORE_WORDS } = require("../src/data/storeWords");
 
@@ -46,6 +52,9 @@ const p = (text) => (text ? `<p>${escape(text)}</p>` : "");
 const a = (to, text) => `<a href="${escape(to)}">${escape(text)}</a>`;
 const ul = (items) => (items.length > 0 ? `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>` : "");
 
+// "<" is written as a code, so no text can end the script early.
+const toJson = (data) => JSON.stringify(data).replace(/</g, "\\u003c");
+
 // The home page's own title and preview tags come out before new ones go in.
 const template = fs
   .readFileSync(path.join(BUILD, "index.html"), "utf8")
@@ -60,7 +69,7 @@ const HEADER =
 const written = new Set();
 const sitemap = [];
 
-const writePage = (route, { title, description, image, heading, body = "", data, canonical = route, noIndex = false }) => {
+const writePage = (route, { title, description, image, heading, body = "", data, pageData, photo, canonical = route, noIndex = false }) => {
   const url = SITE + canonical;
   const name = fullTitle(route === "/" ? "" : title);
   const tags = [
@@ -74,8 +83,10 @@ const writePage = (route, { title, description, image, heading, body = "", data,
     `<meta property="og:url" content="${escape(url)}" />`,
     `<meta property="og:image" content="${escape(image || `${SITE}/preview.png`)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    // "<" is written as a code, so no text can end the script early.
-    data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>` : "",
+    // Starts the main photo right away, before the app asks for it.
+    photo ? `<link rel="preload" as="image" href="${escape(photo)}" fetchpriority="high" />` : "",
+    data ? `<script type="application/ld+json">${toJson(data)}</script>` : "",
+    pageData ? `<script type="application/json" id="${PAGE_DATA_ID}">${toJson({ path: canonical, ...pageData })}</script>` : "",
   ].join("");
   // The app replaces this as soon as it starts.
   const content = `${HEADER}<main class="wrap plain-page"><h1>${escape(heading || title)}</h1>${body || p(description)}</main>`;
@@ -124,7 +135,10 @@ const loadPlaces = async (type, country) => {
     `{ places: ${type}(country: "${country}", limit: 10000, offset: 0) { _id name prefecture location ${FIELDS[type]} } }`
   );
   // Ids become file names, so skip any that could point outside the build.
-  return rows.filter(({ _id }) => /^[\w-]+$/.test(_id)).map((row) => addExtras(toPlace(row, type, country), extras));
+  return [
+    ...rows.filter(({ _id }) => /^[\w-]+$/.test(_id)).map((row) => addExtras(toPlace(row, type, country), extras)),
+    ...(morePlaces[country]?.[type] || []).map((row) => fromOpenStreetMap(row, type, country)),
+  ];
 };
 
 const factsWith = (place, values) => (place.type === "restaurants" ? FACTS.filter(({ key }) => values.includes(place.facts[key])) : []);
@@ -141,7 +155,7 @@ const describePlace = (place) => {
   const facts = statedFacts(place).filter((fact) => fact !== "Halal certified");
   const kind = describePlaceKind(place);
   if (place.type === "mosques" && place.address) return shorten(`${place.name}, ${kind} at ${shortAddress(place)}. Directions and what's nearby.`, 160);
-  const start = `${capital(kind)} in ${placeIn(place.country, place.area)}.`;
+  const start = `${capital(kind)} in ${placeIn(place.country, place.towns[0] || place.area)}.`;
   const middle = facts.length > 0 ? ` ${capital(facts.join(", ").toLowerCase().replace("muslim", "Muslim"))}.` : "";
   return shorten(`${start}${middle} ${shorten(place.description, 90) || "See the address, directions and what's nearby."}`, 160);
 };
@@ -155,13 +169,17 @@ const writePlace = (place, route = placePath(place)) => {
   const { type, country, area } = place;
   writePage(route, {
     canonical: placePath(place),
+    // Only a name and a street is too little to be a search result.
+    noIndex: isFromMap(place) && !place.phone && !place.website && !place.hours,
     title: placeTitle(place),
     heading: place.name,
     description: describePlace(place),
     image: /^https:\/\//.test(place.image) ? place.image : "",
+    photo: place.image,
     data: toStructuredData(place, SITE),
+    pageData: { place },
     body: [
-      p(`${capital(describePlaceKind(place))} in ${placeIn(country, area)}`),
+      p(`${capital(describePlaceKind(place))} in ${placeIn(country, place.towns[0] || area)}`),
       p(needsBranchText(place) && describeBranch(place)),
       p(place.description),
       ul([...statedFacts(place), ...unclearFacts(place)].map(escape)),
@@ -172,7 +190,7 @@ const writePlace = (place, route = placePath(place)) => {
         ? h2("Opening hours") + ul(DAY_NAMES.map((day, index) => escape(`${day}: ${describeDay(place.hours[index])}`)))
         : "",
       ul([
-        ...(area ? [a(listPath(type, country, area), listTitle(type, country, area))] : []),
+        ...[place.towns[0], area].filter(Boolean).map((name) => a(listPath(type, country, name), listTitle(type, country, name))),
         a(listPath(type, country), listTitle(type, country)),
       ]),
     ].join(""),
@@ -182,6 +200,8 @@ const writePlace = (place, route = placePath(place)) => {
 const writeLists = (type, country, places) => {
   const sorted = filterPlaces(places, { sort: type === "restaurants" ? "halal" : "mosque" });
   const areas = countAreas(places);
+  const towns = countTowns(places);
+  const links = (list) => ul(list.map(([area, count]) => `${a(listPath(type, country, area), areaName(area))} (${count})`));
   const other = type === "restaurants" ? "mosques" : "restaurants";
   const title = listTitle(type, country);
   const description = describeList(type, country, "", places);
@@ -191,25 +211,30 @@ const writeLists = (type, country, places) => {
     body: [
       p(description),
       h2(`By ${COUNTRIES[country].areaLabel.toLowerCase()}`),
-      ul(areas.map(([area, count]) => `${a(listPath(type, country, area), areaName(area))} (${count})`)),
+      links(areas),
+      towns.length > 0 ? h2("By city or district") + links(towns) : "",
       ul(sorted.slice(0, FIRST_PLACES).map(placeItem)),
       ul([a(listPath(other, country), listTitle(other, country)), a(`/shops/${country}`, listTitle("shops", country))]),
     ].join(""),
   });
 
-  areas.forEach(([area, count]) => {
+  // Towns with only a place or two still open, but aren't a search result.
+  const smallTowns = [...new Set(places.flatMap((place) => place.towns))].map((town) => [town, 0]);
+  const names = new Map([...smallTowns, ...towns, ...areas]);
+  names.forEach((count, area) => {
     const route = listPath(type, country, area);
     if (route.includes("?")) {
       console.warn(`"${area}" isn't in src/lib/areas.js, so it has no page of its own`);
       return;
     }
-    const here = sorted.filter((place) => place.area === area);
+    const here = sorted.filter((place) => isInArea(place, area));
+    const inside = countTowns(places.filter((place) => place.area === area));
     const text = describeList(type, country, area, here);
     writePage(route, {
       title: listTitle(type, country, area),
       description: text,
       noIndex: count < MIN_PLACES,
-      body: [p(text), ul(here.map(placeItem)), ul([a(listPath(type, country), title)])].join(""),
+      body: [p(text), links(inside), ul(here.map(placeItem)), ul([a(listPath(type, country), title)])].join(""),
     });
   });
 };
@@ -260,20 +285,23 @@ const writeAirport = (airport, restaurants) => {
 
 const writeAdditive = (additive, additives) => {
   const { code, name, verdict, note, job, source } = additive;
+  const similar = similarAdditives(additives, additive);
   writePage(additivePath(additive), {
     title: additiveTitle(additive),
     heading: `Is ${code} halal?`,
-    description: shorten(`${ANSWERS[verdict]} ${code}${name ? ` (${name})` : ""}: ${note || source || job}`.trim(), 155),
+    description: shorten(`${ANSWERS[verdict]} ${code}, also INS ${plainNumber(additive)}${name ? ` (${name})` : ""}${note || source || job ? `: ${note || source || job}` : "."}`, 155),
     // Without either there is no answer worth finding.
     noIndex: !note && !source,
+    pageData: { additive, similar },
     body: [
       p(name),
+      p(describeNames(additive)),
       p(ANSWERS[verdict]),
       note && h2("Why") + p(note),
       job && h2("What it does") + p(job),
       source && h2("What it's made from") + p(source),
       h2("Similar additives"),
-      ul(similarAdditives(additives, additive).map(additiveText)),
+      ul(similar.map(additiveText)),
       ul([a("/numbers", PAGES["/numbers"].title)]),
     ].filter(Boolean).join(""),
   });

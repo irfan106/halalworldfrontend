@@ -64,3 +64,8 @@ test("trusts the address when the filed prefecture is wrong", () => {
   expect(area("Osaka", "7-1 Fukushima, Fukushima-ku, Osaka")).toBe("Osaka");
   expect(area("Kyoto", "12 Sanjo-dori")).toBe("Kyoto");
 });
+
+test("a page that is gone links to the front page, or nowhere", () => {
+  expect(restaurant({ officialPage: "https://www.siddique.co.jp/hanzomon/" }).website).toBe("https://www.siddique.co.jp/");
+  expect(restaurant({ officialPage: "https://bengal-curry.business.site" }).website).toBe("");
+});

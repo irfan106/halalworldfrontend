@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import BackIcon from "@mui/icons-material/ArrowBack";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { additivePath, findByNumber, similarAdditives } from "../../lib/additives";
+import { readPageData } from "../../lib/pageData";
 import { additiveTitle } from "../../lib/pageMeta";
 import { useAdditives } from "../../lib/useAdditives";
 import usePageTitle from "../../lib/usePageTitle";
@@ -15,11 +16,13 @@ import "./ingredients.css";
 
 const AdditivePage = () => {
   const { slug } = useParams();
-  const { additives, index, loading, error, refetch } = useAdditives();
-  const additive = additives.find((item) => additivePath(item) === `/numbers/${slug}`);
+  const path = `/numbers/${slug}`;
+  const sent = readPageData(path);
+  const { additives, index, loading, error, refetch } = useAdditives({ skip: Boolean(sent) });
+  const additive = sent?.additive || additives.find((item) => additivePath(item) === path);
   usePageTitle(additive ? additiveTitle(additive) : null);
 
-  if (loading) {
+  if (loading && !additive) {
     return (
       <div className="wrap place-page page-loading">
         <LoadingRows count={2} label="Loading this additive" />
@@ -60,7 +63,7 @@ const AdditivePage = () => {
       <section className="additive-page__more">
         <h2>Similar additives</h2>
         <ul className="place-cards additive-cards">
-          {similarAdditives(additives, additive).map((item) => <AdditiveCard key={item.code} additive={item} />)}
+          {(sent?.similar || similarAdditives(additives, additive)).map((item) => <AdditiveCard key={item.code} additive={item} />)}
         </ul>
       </section>
     </div>

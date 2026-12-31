@@ -65,7 +65,7 @@ const ExploreHead = ({
     <header className="explore-head">
       <div className="wrap">
         <div className="explore-head__top">
-          <h1>{title}</h1>
+          <h1 className="explore-head__title">{title}</h1>
           <nav className="pills" aria-label="Country">
             {COUNTRY_LIST.map(({ code, name }) => (
               <Link key={code} to={countryLink(code)} aria-current={code === country.code ? "page" : undefined}>

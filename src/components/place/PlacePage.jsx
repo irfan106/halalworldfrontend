@@ -5,7 +5,9 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { areaName, findArea, listPath } from "../../lib/areas";
 import { COUNTRIES } from "../../lib/countries";
 import { placeTitle } from "../../lib/pageMeta";
+import { readPageData } from "../../lib/pageData";
 import { copyOf } from "../../lib/placeExtras";
+import { placePath } from "../../lib/places";
 import { addRecent } from "../../lib/recentPlaces";
 import usePageTitle from "../../lib/usePageTitle";
 import { usePlaces } from "../../lib/usePlaces";
@@ -16,8 +18,9 @@ import NotFound from "../layout/NotFound";
 import "../explore/explore.css";
 
 const PlaceContent = ({ type, country, placeId }) => {
-  const { places, closed, loading, error, refetch } = usePlaces(type, country.code);
-  const place = places.find((item) => item.id === placeId);
+  const sent = readPageData(placePath({ type, country: country.code, id: placeId }))?.place;
+  const { places, closed, loading, error, refetch } = usePlaces(type, country.code, { skip: Boolean(sent) });
+  const place = sent || places.find((item) => item.id === placeId);
   const shut = closed.find((item) => item.id === placeId);
   usePageTitle(place ? placeTitle(place) : shut ? `${shut.name} has closed` : null);
 
@@ -29,7 +32,7 @@ const PlaceContent = ({ type, country, placeId }) => {
 
   if (loading) {
     return (
-      <div className="wrap place-page">
+      <div className="wrap place-page page-loading">
         <LoadingRows count={2} label="Loading this place" />
       </div>
     );
@@ -68,6 +71,7 @@ const PlaceContent = ({ type, country, placeId }) => {
           {type === "restaurants" ? "Restaurants" : "Mosques"} in {country.name}
         </Link>
         {place.area && <Link to={listPath(type, country.code, place.area)}>{areaName(place.area)}</Link>}
+        {place.towns?.[0] && <Link to={listPath(type, country.code, place.towns[0])}>{place.towns[0]}</Link>}
       </nav>
       <PlaceDetail key={place.id} place={place} isPage />
     </div>

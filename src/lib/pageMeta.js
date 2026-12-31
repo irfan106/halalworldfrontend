@@ -1,6 +1,7 @@
 // Titles and descriptions, shared by the site and by scripts/create-pages.js,
 // so search engines read the same words before and after JavaScript runs.
-import { areaName } from "./areas";
+import { plainNumber } from "./additives";
+import { areaName, findTown } from "./areas";
 import { COUNTRIES } from "./countries";
 import { DAY_NAMES } from "./hours";
 import { isMosque, shortAddress } from "./places";
@@ -55,7 +56,18 @@ export const fullTitle = (title) => {
   return `${title} | Halal World`;
 };
 
-export const placeIn = (country, area) => [area && areaName(area), COUNTRIES[country].name].filter(Boolean).join(", ");
+// "Kyoto, Japan", "Nagoya, Japan" and "Asakusa, Tokyo"
+export const placeIn = (country, area) => {
+  const town = findTown(country, area);
+  return [area && areaName(area), town?.isDistrict ? town.area : COUNTRIES[country].name].filter(Boolean).join(", ");
+};
+
+// The name people know best for where a place is: "Nagoya", not "Aichi".
+const knownAs = ({ country, area, towns = [] }) => {
+  const town = findTown(country, towns[0]);
+  if (town?.isDistrict) return placeIn(country, town.name);
+  return town?.name || (area ? areaName(area) : COUNTRIES[country].name);
+};
 
 export const listTitle = (type, country, area = "") => {
   const where = placeIn(country, area);
@@ -94,7 +106,7 @@ export const describePlaceKind = (place) => {
 
 // Short, because search results cut titles at about 60 letters.
 export const placeTitle = (place) =>
-  `${place.name}, ${describePlaceKind(place)} in ${place.area ? areaName(place.area) : COUNTRIES[place.country].name}`;
+  `${place.name}, ${describePlaceKind(place)} in ${knownAs(place)}`;
 
 const joinWords = (words) => [words.slice(0, -1).join(", "), words[words.length - 1]].filter(Boolean).join(" and ");
 
@@ -123,9 +135,13 @@ export const describeBranch = (place) => {
 
 export const needsBranchText = (place) => place.type === "restaurants" && (!place.description || place.sharesText);
 
-export const additiveTitle = ({ code, name }) => {
+// People also search for "INS 471", the same number outside Europe.
+export const additiveTitle = (additive) => {
+  const { code, name } = additive;
   const short = name.split(" / ")[0];
-  return `Is ${code} halal?${short && short.length <= 34 ? ` ${short}` : ""}`;
+  // "Alpha- / Beta-Carotene" has no first name of its own.
+  const isName = short && !short.endsWith("-") && short.length <= 34;
+  return `Is ${code} (INS ${plainNumber(additive)}) halal?${isName ? ` ${short}` : ""}`;
 };
 
 export const airportTitle = ({ name }) => `${name} Airport prayer rooms and halal food`;

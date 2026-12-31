@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { additivePath, ANSWERS, GROUPS, groupOf, VERDICTS } from "../../lib/additives";
+import { additivePath, ANSWERS, describeNames, GROUPS, groupOf, VERDICTS } from "../../lib/additives";
 import VerdictIcon from "./VerdictIcon";
 
 const nameOf = ({ name, type }) => name || type || "Name not listed";
@@ -43,6 +43,10 @@ export const AdditiveDetail = ({ additive, isPage }) => {
       <section>
         <Subheading>What it does</Subheading>
         <p>{jobOf(additive)}</p>
+      </section>
+      <section>
+        <Subheading>Other names on labels</Subheading>
+        <p>{describeNames(additive)}</p>
       </section>
       {additive.source && (
         <section>
