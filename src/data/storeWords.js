@@ -21,7 +21,7 @@ export const STORE_WORDS = {
       ["ポークエキス / 肉エキス", "Pork or meat extract", "noodles"],
     ],
     ask: [["豚肉は|入っていますか？", "Does this contain pork?"], ["アルコールは|入っていますか？", "Does this contain alcohol?"]],
-    answers: [["はい、|入っています", "Yes, it does"], ["いいえ、|入っていません", "No, it doesn't"], ["わかりません", "I don't know"]],
+    answers: [["はい、|入っています", "Yes, it does", "bad"], ["いいえ、|入っていません", "No, it doesn't", "good"], ["わかりません", "I don't know", "unknown"]],
   },
   sk: {
     name: "South Korea",
@@ -43,6 +43,6 @@ export const STORE_WORDS = {
       ["소고기 / 닭고기", "Beef or chicken, rarely halal slaughtered", "chicken"],
     ],
     ask: [["돼지고기가 들어 있나요?", "Does this contain pork?"], ["알코올이 들어 있나요?", "Does this contain alcohol?"]],
-    answers: [["네, 들어 있어요", "Yes, it does"], ["아니요, 안 들어 있어요", "No, it doesn't"], ["잘 모르겠어요", "I don't know"]],
+    answers: [["네, 들어 있어요", "Yes, it does", "bad"], ["아니요, 안 들어 있어요", "No, it doesn't", "good"], ["잘 모르겠어요", "I don't know", "unknown"]],
   },
 };

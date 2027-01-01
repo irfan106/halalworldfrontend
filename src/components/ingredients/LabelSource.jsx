@@ -8,12 +8,14 @@ import ProductPicture from "./ProductPicture";
 import "./scanner.css";
 
 const COPY_TIP = "You can still copy the text from the photo in your phone's gallery, then paste it here.";
+const NO_INTERNET = "Looking up a product needs internet. Without it, type the words from the packet below.";
+
 const PHOTO_PROBLEMS = {
   photo: "This photo didn't open. Try taking it again.",
   size: "This photo is too big. Try taking it again.",
   fast: "That's a lot of photos in a short time. Wait ten minutes, then try again.",
   limit: `Photo reading has reached today's limit. ${COPY_TIP}`,
-  offline: "The photo couldn't be sent. Check your internet connection, then try again.",
+  offline: "The photo couldn't be sent. Check your internet connection, or type the words from the packet below.",
   reader: `The photo couldn't be read just now. ${COPY_TIP}`,
 };
 
@@ -88,7 +90,7 @@ const LabelSource = ({ source, onSource, onText }) => {
           ? [{ kind: "product", check: makeCheck("product", product) }, product.ingredients]
           : [{ kind: "problem", text: `Nobody has added barcode ${code} yet. Take a photo of the ingredients instead.` }, ""];
       } catch {
-        return [{ kind: "problem", text: "The product list didn't answer. Try again, or take a photo of the ingredients." }, ""];
+        return [{ kind: "problem", text: navigator.onLine === false ? NO_INTERNET : "The product list didn't answer. Try again, or take a photo of the ingredients." }, ""];
       }
     });
   };

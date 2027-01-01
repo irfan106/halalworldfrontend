@@ -1,0 +1,177 @@
+.phone-app {
+  padding-top: 44px;
+}
+
+.phone-app section + section {
+  margin-top: 64px;
+}
+
+.phone-app h2 {
+  font-size: 1.875rem;
+}
+
+.phone-app h2 + p {
+  margin-top: 6px;
+}
+
+.install-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.install-cards > li {
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px;
+  border-radius: 32px;
+  background: #cfe6ea;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+.install-cards > li:nth-child(2) {
+  background: var(--green-tint);
+}
+
+.install-cards > li:nth-child(3) {
+  background: #f8dcb4;
+}
+
+.install-cards h3 {
+  font-size: 1.375rem;
+}
+
+.install-cards ol {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 20px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+/* Steps in order, so each one has its number. */
+.install-cards ol li {
+  display: grid;
+  align-content: center;
+  position: relative;
+  min-height: 34px;
+  padding-left: 48px;
+  counter-increment: step;
+}
+
+.install-cards ol li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff;
+  font-weight: 700;
+}
+
+.install-cards small {
+  display: block;
+  font-size: 0.9375rem;
+}
+
+.install-cards .source {
+  margin-top: auto;
+  color: inherit;
+}
+
+.phone-app__note {
+  max-width: 46rem;
+  margin-top: 20px;
+  color: var(--muted);
+}
+
+.offline-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.offline-card {
+  padding: 28px 32px;
+  border-radius: 32px;
+  background: var(--green-tint);
+}
+
+.offline-card--needs {
+  background: var(--surface);
+}
+
+.offline-card h3 {
+  font-size: 1.375rem;
+}
+
+.offline-points {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+}
+
+.offline-points > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+}
+
+.offline-points svg {
+  grid-row: 1 / 3;
+  margin-top: 1px;
+  color: var(--green);
+}
+
+.offline-card--needs svg {
+  color: var(--muted);
+}
+
+.offline-points dt {
+  font-weight: 600;
+}
+
+.offline-points dd {
+  margin: 0;
+}
+
+@media (max-width: 1000px) {
+  .install-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .phone-app {
+    padding-top: 32px;
+  }
+
+  .phone-app section + section {
+    margin-top: 48px;
+  }
+
+  .phone-app h2 {
+    font-size: 1.625rem;
+  }
+
+  .install-cards > li,
+  .offline-card {
+    padding: 22px;
+    border-radius: 28px;
+  }
+
+  .offline-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}

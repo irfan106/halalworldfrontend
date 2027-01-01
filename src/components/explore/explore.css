@@ -429,8 +429,20 @@
   margin: 20px 0 28px;
 }
 
+.place-page__kept {
+  margin: 14px 0 0;
+  padding: 12px 22px;
+  border-radius: 24px;
+  background: var(--amber-tint);
+}
+
 .place-detail section {
   margin-bottom: 28px;
+}
+
+.place-detail__ask {
+  margin-top: 14px;
+  font-weight: 600;
 }
 
 /* Every fact has its own tile in the same spot, known or not. */

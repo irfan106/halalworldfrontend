@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { airportPath, AIRPORTS } from "../../data/airports";
 import { CITIES } from "../../data/cities";
 import { GUIDES } from "../../data/guides";
+import { QUESTIONS } from "../../data/questions";
 import { DEFAULT_TRIPS, findRoute } from "../../data/routes";
 import { PAGES } from "../../lib/pageMeta";
 import { COUNTRIES, COUNTRY_LIST } from "../../lib/countries";
@@ -11,8 +12,12 @@ import { dateAt, defaultMethod, formatDate, formatTime, prayerTimes, ramadanDate
 import { readJson } from "../../lib/storage";
 import usePageTitle from "../../lib/usePageTitle";
 import { CountryScene } from "../home/HeroScene";
+import { PhoneAppIcon } from "../icons";
 import AirportScene from "./AirportScene";
 import CityArt from "./CityArt";
+import CounterScene from "./CounterScene";
+import PhoneScene from "./PhoneScene";
+import PlanScene from "./PlanScene";
 import RamadanScene from "./RamadanScene";
 import StoreScene from "./StoreScene";
 import TrainScene from "./TrainScene";
@@ -41,6 +46,8 @@ const describeAirports = (country) => {
   return `${listed}. Which terminal, which floor, and where to eat.`;
 };
 
+const isIn = (country) => ({ id }) => CITIES.find((city) => city.id === id).country === country;
+
 const toolsFor = (country) => {
   const city = CITIES.find((item) => item.country === country);
   const airport = AIRPORTS.find((item) => item.country === country);
@@ -58,6 +65,18 @@ const toolsFor = (country) => {
           text: `The words to look for on a label in ${COUNTRIES[country].name}.`,
           art: <StoreScene />,
         },
+    ...(QUESTIONS[country]
+      ? [
+          {
+            id: "questions",
+            to: `/trip/questions?country=${country}`,
+            title: "Questions for a restaurant",
+            text: `Ask about pork, alcohol and broth in ${QUESTIONS[country].language}, aloud or on your screen.`,
+            art: <CounterScene />,
+          },
+        ]
+      : [{ id: "app", to: "/app", title: "On your phone", text: "Open Halal World from your home screen, with or without internet.", art: <PhoneScene /> }]),
+    { id: "plan", to: "/saved/trip-plan", title: "My trip plan", text: "Put your saved places into days, then share the plan with a link.", art: <PlanScene /> },
   ];
 };
 
@@ -101,10 +120,10 @@ const TripPage = () => {
         </ul>
 
         <section aria-labelledby="guides-title">
-          <h2 id="guides-title">One day in the city</h2>
+          <h2 id="guides-title">One day in a city in {COUNTRIES[country].name}</h2>
           <p>Three sights in a day, with halal food and a place to pray near each one.</p>
           <ul className="day-cards">
-            {GUIDES.map(({ id, title, sights }) => (
+            {GUIDES.filter(isIn(country)).map(({ id, title, sights }) => (
               <li key={id} className="day-card">
                 <CityArt scene={id} />
                 <h3>
@@ -119,6 +138,12 @@ const TripPage = () => {
             ))}
           </ul>
         </section>
+        {country !== "cand" && (
+          <Link className="button trip__app" to="/app">
+            <PhoneAppIcon />
+            Keep Halal World on your phone for the trip
+          </Link>
+        )}
       </div>
     </>
   );

@@ -32,9 +32,12 @@ const morePlaces = {
   sk: require("../src/data/places-korea.json"),
   cand: require("../src/data/places-canada.json"),
 };
+const { createServiceWorker } = require("./create-service-worker");
 const shops = require("../src/data/shops.json");
 const { STORE_WORDS } = require("../src/data/storeWords");
 const { SWAPS } = require("../src/data/swaps");
+const { QUESTIONS } = require("../src/data/questions");
+const { OFFLINE, PHONE_STEPS } = require("../src/data/phoneApp");
 const { RULE_TITLES, SCHOOLS } = require("../src/data/travelPrayers");
 
 const BUILD = path.join(__dirname, "..", "build");
@@ -74,7 +77,7 @@ const HEADER =
 const written = new Set();
 const sitemap = [];
 
-const writePage = (route, { title, description, image, heading, body = "", data, pageData, photo, canonical = route, noIndex = false }) => {
+const writePage = (route, { title, description, image, heading, body = "", data, pageData, photo, canonical = route, noIndex = false, isEmpty = false }) => {
   const url = SITE + canonical;
   const name = fullTitle(route === "/" ? "" : title);
   const tags = [
@@ -94,7 +97,7 @@ const writePage = (route, { title, description, image, heading, body = "", data,
     pageData ? `<script type="application/json" id="${PAGE_DATA_ID}">${toJson({ path: canonical, ...pageData })}</script>` : "",
   ].join("");
   // The app replaces this as soon as it starts.
-  const content = `${HEADER}<main class="wrap plain-page"><h1>${escape(heading || title)}</h1>${body || p(description)}</main>`;
+  const content = isEmpty ? "" : `${HEADER}<main class="wrap plain-page"><h1>${escape(heading || title)}</h1>${body || p(description)}</main>`;
   const file = path.resolve(BUILD, route === "/" ? "index.html" : `${route.slice(1)}.html`);
   if (!file.startsWith(path.resolve(BUILD) + path.sep)) throw new Error(`Unsafe path: ${route}`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -319,6 +322,9 @@ const storeText = ({ name, avoid, check, ask }) =>
     .map(([heading, words]) => `<h3>${heading}</h3>${ul(words.map(([word, meaning]) => escape(`${word.replace("|", "")}: ${meaning}`)))}`)
     .join("");
 
+const questionText = ({ language, start, food, place }) =>
+  h2(`In ${language}`) + ul([start, ...food, ...place].map(({ phrase, meaning }) => escape(`${phrase.replace(/\|/g, "")} ${meaning}`)));
+
 const additiveText = (additive) =>
   `${a(additivePath(additive), `${additive.code} ${additive.name}`.trim())}: ${VERDICTS[additive.verdict]}`;
 
@@ -336,7 +342,7 @@ const writeFixedPages = (additives) => {
       return a(route, listTitle("restaurants", country, area));
     });
   const prayPages = ["/qibla", "/travel-prayers", "/prayer-calendar"];
-  const tripPages = ["/trip/route", "/trip/ramadan", "/trip/airports", "/trip/convenience-stores"];
+  const tripPages = ["/trip/route", "/trip/ramadan", "/trip/airports", "/trip/convenience-stores", "/trip/questions", "/app"];
 
   const bodies = {
     "/": p(PAGES["/"].description) + ul([...lists, ...cities]) + ul([...pages(["/near", "/numbers", "/swaps", "/trip", ...tripPages, ...prayPages, "/about", "/contact"]), ...guides]),
@@ -351,6 +357,11 @@ const writeFixedPages = (additives) => {
     "/trip/ramadan": p(PAGES["/trip/ramadan"].description) + ul(CITIES.map(({ name, country }) => escape(`${name}, ${COUNTRIES[country].name}`))),
     "/trip/airports": p(PAGES["/trip/airports"].description) + AIRPORTS.map((airport) => `<h2>${a(airportPath(airport), `${airport.name} Airport (${airport.code})`)}</h2>${airportRooms(airport)}`).join(""),
     "/trip/convenience-stores": p(PAGES["/trip/convenience-stores"].description) + Object.values(STORE_WORDS).map(storeText).join(""),
+    "/trip/questions": p(PAGES["/trip/questions"].description) + Object.values(QUESTIONS).map(questionText).join(""),
+    "/app":
+      p(PAGES["/app"].description) +
+      PHONE_STEPS.map(({ title, steps }) => h2(title) + ul(steps.map(([step, more]) => escape([step, more].filter(Boolean).join(" "))))).join("") +
+      h2("Without internet") + ul(OFFLINE.works.map(([name, text]) => escape(`${name}: ${text}`))),
     "/numbers": p(PAGES["/numbers"].description) + ul(additives.map(additiveText)),
     "/swaps":
       p(PAGES["/swaps"].description) +
@@ -386,6 +397,9 @@ const writeFixedPages = (additives) => {
     })
   );
 
+  // What every address opens without internet: nothing but the app itself.
+  writePage("/app-shell", { title: PAGES["/"].title, description: PAGES["/"].description, noIndex: true, isEmpty: true });
+
   writePage("/404", {
     title: "Page not found",
     heading: "This page doesn't exist",
@@ -400,7 +414,7 @@ const main = async () => {
   // Load everything before writing. A build without these pages would tell
   // search engines that they are gone, so it stops here if the API is down.
   const [additiveRows, ...placeLists] = await Promise.all([
-    query("{ enumbers { _id Number Name HalalStatusFirst HalalStatusSecond Tag Type } }"),
+    query("{ enumbers { _id Number Name HalalStatusFirst HalalStatusSecond Tag Type __typename } }"),
     ...lists.map(({ type, country }) => loadPlaces(type, country)),
   ]);
   const additives = listAdditives(additiveRows);
@@ -423,6 +437,7 @@ const main = async () => {
   Object.keys(COUNTRIES).forEach(writeShops);
   writeFixedPages(additives);
   fs.writeFileSync(path.join(BUILD, INDEX_FILE), JSON.stringify(indexRows));
+  createServiceWorker({ build: BUILD, api: process.env.REACT_APP_API_URL || API, additiveRows });
 
   fs.writeFileSync(
     path.join(BUILD, "sitemap.xml"),

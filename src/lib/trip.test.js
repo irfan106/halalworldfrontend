@@ -33,7 +33,9 @@ test("guide sights are in their own city", () => {
   GUIDES.forEach(({ id, sights }) => {
     const city = CITIES.find((item) => item.id === id);
     expect(sights).toHaveLength(3);
-    sights.forEach(({ coords }) => expect(distanceKm(city.coords, coords)).toBeLessThan(15));
+    // Jeju is an island, and its best known sight is on the far side of it.
+    const furthest = id === "jeju" ? 45 : 15;
+    sights.forEach(({ coords }) => expect(distanceKm(city.coords, coords)).toBeLessThan(furthest));
   });
 });
 

@@ -34,6 +34,36 @@ export const GUIDES = [
     ],
   },
   {
+    id: "hiroshima",
+    title: "One day in Hiroshima",
+    summary: "The Peace Memorial Park first, then the castle and the covered streets.",
+    sights: [
+      sight("Peace Memorial Park", 34.3927, 132.4523, "The museum, the cenotaph and the A-Bomb Dome, all within a short walk."),
+      sight("Hiroshima Castle", 34.4026, 132.4592, "Walk the moat and walls. The inside of the main tower is closed."),
+      sight("Hondori", 34.3934, 132.461, "A covered shopping street. Okonomiyaki, the local dish, is often made with pork, so ask first."),
+    ],
+  },
+  {
+    id: "fukuoka",
+    title: "One day in Fukuoka",
+    summary: "Old Hakata in the morning, the lake after lunch, the sea at night.",
+    sights: [
+      sight("Kushida Shrine", 33.593, 130.4106, "Hakata's old shrine, in the middle of the city."),
+      sight("Ohori Park", 33.586, 130.3764, "A flat 2 km path around a lake, with islands joined by bridges."),
+      sight("Fukuoka Tower", 33.5933, 130.3515, "A tall glass tower beside the beach. The viewing deck stays open into the evening."),
+    ],
+  },
+  {
+    id: "sapporo",
+    title: "One day in Sapporo",
+    summary: "A leafy campus, the old clock tower, then the city lights from a mountain.",
+    sights: [
+      sight("Hokkaido University", 43.0706, 141.3436, "A wide green campus to walk through. The ginkgo trees turn gold around the end of October."),
+      sight("Sapporo Clock Tower", 43.0626, 141.3536, "The city's old wooden clock tower. Odori Park is a short walk away."),
+      sight("Mount Moiwa", 43.032, 141.3247, "A ropeway up to a view of the city lights. It stops in bad weather, and for maintenance in spring."),
+    ],
+  },
+  {
     id: "seoul",
     title: "One day in Seoul",
     summary: "Palaces in the morning, Itaewon for food and prayer, the tower at sunset.",
@@ -54,6 +84,16 @@ export const GUIDES = [
     ],
   },
   {
+    id: "jeju",
+    title: "One day in Jeju",
+    summary: "The crater in the east early, then back to Jeju City by the sea.",
+    sights: [
+      sight("Seongsan Ilchulbong", 33.4581, 126.9425, "A volcanic crater beside the sea, known for its sunrise. It usually closes on the first Monday of the month."),
+      sight("Yongduam Rock", 33.5162, 126.5119, "Black lava in the shape of a dragon's head, with waves all around it."),
+      sight("Dongmun Market", 33.5115, 126.526, "Fruit by day and food stalls at night. Black pork is common here, so ask first."),
+    ],
+  },
+  {
     id: "toronto",
     title: "One day in Toronto",
     summary: "Museum, market and lakefront.",
@@ -61,6 +101,26 @@ export const GUIDES = [
       sight("Royal Ontario Museum", 43.6677, -79.3948, "Natural history and world cultures under one roof."),
       sight("St. Lawrence Market", 43.6487, -79.3716, "Food hall and farmers' stalls. It usually closes on Mondays."),
       sight("CN Tower", 43.6426, -79.3871, "Go up just before sunset to see the city by day and by night."),
+    ],
+  },
+  {
+    id: "vancouver",
+    title: "One day in Vancouver",
+    summary: "The sea wall, a market on the water and old brick streets.",
+    sights: [
+      sight("Stanley Park", 49.3017, -123.1417, "Walk or cycle the sea wall, with mountains across the water."),
+      sight("Granville Island", 49.2712, -123.134, "A public market and workshops by the water. In January the market closes on Mondays."),
+      sight("Gastown", 49.2844, -123.1089, "Brick streets around a clock that whistles with steam."),
+    ],
+  },
+  {
+    id: "montreal",
+    title: "One day in Montreal",
+    summary: "Old Montreal, a market lunch and the view from the mountain.",
+    sights: [
+      sight("Notre-Dame Basilica", 45.5045, -73.5561, "A carved and painted church in Old Montreal. On Sundays, visits start in the afternoon."),
+      sight("Jean-Talon Market", 45.5363, -73.6146, "Fruit, vegetables and cheese under one long roof, all year round."),
+      sight("Mount Royal", 45.5039, -73.5874, "The Kondiaronk lookout has the whole city centre below it. Go up in time for sunset.", { beforeDark: true }),
     ],
   },
 ];

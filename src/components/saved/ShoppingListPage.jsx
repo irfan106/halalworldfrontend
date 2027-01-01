@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/DeleteOutline";
-import UndoIcon from "@mui/icons-material/Undo";
 import { listFindings, scanLabel, summarise } from "../../lib/additives";
 import { checkDate, checkName, getShopping, removeFromShopping, restoreShopping, setInBasket, useShopping } from "../../lib/checks";
 import { PAGES } from "../../lib/pageMeta";
@@ -12,6 +10,7 @@ import { IngredientsIcon, ShopIcon } from "../icons";
 import ProductPicture from "../ingredients/ProductPicture";
 import "../ingredients/packet.css";
 import SavedHead from "./SavedHead";
+import UndoBar from "./UndoBar";
 
 const ShoppingListPage = () => {
   usePageTitle(PAGES["/saved/shopping-list"].title);
@@ -101,25 +100,14 @@ const ShoppingListPage = () => {
         </div>
       </div>
       {removed && (
-        <div className="saved-undo" role="status">
-          <p>
-            Removed <strong>{removed.text}</strong>
-          </p>
-          <button
-            type="button"
-            className="text-button"
-            onClick={() => {
-              restoreShopping(removed.list);
-              setRemoved(null);
-            }}
-          >
-            <UndoIcon aria-hidden="true" />
-            Put it back
-          </button>
-          <button type="button" className="menu-button" aria-label="Dismiss" onClick={() => setRemoved(null)}>
-            <CloseIcon />
-          </button>
-        </div>
+        <UndoBar
+          what={removed.text}
+          onUndo={() => {
+            restoreShopping(removed.list);
+            setRemoved(null);
+          }}
+          onDismiss={() => setRemoved(null)}
+        />
       )}
     </>
   );

@@ -222,103 +222,9 @@
   line-height: 1.4;
 }
 
-/* What to say, as speech bubbles */
-.questions > ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 20px;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.questions > ul > li {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  justify-items: start;
-}
-
-.question__bubble {
-  position: relative;
-  display: grid;
-  align-content: center;
-  width: 100%;
-  gap: 4px;
-  margin-bottom: 30px;
-  padding: 30px 34px;
-  border-radius: 32px;
-  background: var(--green-tint);
-}
-
-.question__bubble::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  left: 44px;
-  border: solid transparent;
-  border-width: 18px 22px 0 0;
-  border-top-color: var(--green-tint);
-}
-
-.question__bubble strong {
-  font-size: 1.75rem;
-  line-height: 1.35;
-}
-
-/* Break between words, as the language does. */
-.question__bubble strong,
-.question-card__phrase,
-.question-card li strong {
-  overflow-wrap: anywhere;
-  word-break: keep-all;
-}
-
-.question-card {
-  width: min(860px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
-  padding: 24px 32px 32px;
-  border: 0;
-  border-radius: 32px;
-  color: var(--ink);
-}
-
-.question-card::backdrop {
-  background: rgb(15 35 24 / 70%);
-}
-
-.question-card__close {
-  display: grid;
-  margin: -6px -14px 0 auto;
-}
-
-.question-card__phrase {
-  font-weight: 700;
-  font-size: clamp(2rem, 1.2rem + 4vw, 3.5rem);
-  line-height: 1.3;
-}
-
-.question-card ul {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 28px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.question-card li {
-  display: grid;
-  align-content: center;
-  gap: 2px;
-  padding: 20px 14px;
-  border-radius: 24px;
-  background: var(--green-tint);
-  text-align: center;
-}
-
-.question-card li strong {
-  font-size: 1.375rem;
-  line-height: 1.35;
+.questions__more {
+  margin-top: 28px;
+  font-weight: 600;
 }
 
 .store-guide__next {
@@ -404,29 +310,6 @@
   .product-art {
     width: min(100% - 36px, 130px);
     margin-top: 20px;
-  }
-
-  .questions > ul,
-  .question-card ul {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .question__bubble {
-    margin-bottom: 26px;
-    padding: 22px 24px;
-    border-radius: 28px;
-  }
-
-  .question__bubble strong {
-    font-size: min(1.5rem, 7vw);
-  }
-
-  .question-card {
-    padding: 20px 22px 24px;
-  }
-
-  .question-card li {
-    padding-block: 14px;
   }
 
   .store-guide__next {

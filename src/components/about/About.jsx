@@ -9,7 +9,7 @@ import { VERDICTS } from "../../lib/additives";
 import usePageTitle from "../../lib/usePageTitle";
 import { COUNTS_VISITS } from "../../lib/visits";
 import Contribute from "../home/Contribute";
-import { BarcodeIcon, FactIcon, MuslimMenuIcon } from "../icons";
+import { BarcodeIcon, FactIcon, MuslimMenuIcon, PhoneAppIcon, PlanIcon } from "../icons";
 import VerdictIcon from "../ingredients/VerdictIcon";
 import PassportScene from "./PassportScene";
 import SourceArt from "./SourceArt";
@@ -70,6 +70,8 @@ const KEPT = [
   [HistoryIcon, "Recently viewed", "Only the last six, kept in your browser."],
   [BarcodeIcon, "Products you checked", "The text of the last twelve labels, kept in your browser. Your photos aren't kept."],
   [ListIcon, "Shopping list", "Kept in your browser until you take things off."],
+  [PlanIcon, "Your trip plan", "Kept in your browser. A link you share holds the plan itself, so we never see it, but anyone with the link can read it."],
+  [PhoneAppIcon, "Without internet", "Our own pages and the lists you opened stay on your device, so the site works offline."],
 ];
 
 // Each word wears the colour it has on the site.

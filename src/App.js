@@ -11,6 +11,8 @@ import theme from "./theme";
 import SiteHeader from "./components/layout/SiteHeader";
 import SiteFooter from "./components/layout/SiteFooter";
 import NotFound from "./components/layout/NotFound";
+import OfflineNote from "./components/layout/OfflineNote";
+import PageBoundary from "./components/layout/PageBoundary";
 import Home from "./components/home/Home";
 import AdditivePage from "./components/ingredients/AdditivePage";
 import IngredientsPage from "./components/ingredients/IngredientsPage";
@@ -32,6 +34,7 @@ const LastCountry = ({ section }) => {
 };
 
 // Pages that most visits don't open are loaded when they're needed.
+const TripPlanPage = lazy(() => import("./components/saved/TripPlanPage"));
 const ShoppingListPage = lazy(() => import("./components/saved/ShoppingListPage"));
 const SwapsPage = lazy(() => import("./components/swaps/SwapsPage"));
 const ComparePage = lazy(() => import("./components/saved/ComparePage"));
@@ -47,6 +50,8 @@ const GuidePage = lazy(() => import("./components/trip/GuidePage"));
 const RamadanPage = lazy(() => import("./components/trip/RamadanPage"));
 const AirportsPage = lazy(() => import("./components/trip/AirportsPage"));
 const StoreGuidePage = lazy(() => import("./components/trip/StoreGuidePage"));
+const QuestionsPage = lazy(() => import("./components/trip/QuestionsPage"));
+const PhoneAppPage = lazy(() => import("./components/app/PhoneAppPage"));
 
 // Start each new page at the top, or at the part named in the link, with focus
 // moved there for screen readers.
@@ -88,7 +93,7 @@ const Main = ({ children }) => {
 
   return (
     <main id="main" ref={main} tabIndex={-1}>
-      {children}
+      <PageBoundary path={pathname}>{children}</PageBoundary>
     </main>
   );
 };
@@ -100,6 +105,7 @@ const App = () => (
         Skip to content
       </a>
       <SiteHeader />
+      <OfflineNote />
       <Main>
         <Suspense fallback={<div className="wrap place-page page-loading"><LoadingRows count={3} label="Loading page" /></div>}>
         <Routes>
@@ -121,10 +127,13 @@ const App = () => (
           <Route path="/trip/ramadan" element={<RamadanPage />} />
           <Route path="/trip/airports/:slug?" element={<AirportsPage />} />
           <Route path="/trip/convenience-stores" element={<StoreGuidePage />} />
+          <Route path="/trip/questions" element={<QuestionsPage />} />
+          <Route path="/app" element={<PhoneAppPage />} />
           <Route path="/numbers" element={<IngredientsPage />} />
           <Route path="/numbers/:slug" element={<AdditivePage />} />
           <Route path="/saved" element={<SavedPage />} />
           <Route path="/saved/compare" element={<ComparePage />} />
+          <Route path="/saved/trip-plan" element={<TripPlanPage />} />
           <Route path="/saved/shopping-list" element={<ShoppingListPage />} />
           <Route path="/swaps" element={<SwapsPage />} />
           <Route path="/about" element={<About />} />

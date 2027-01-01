@@ -1,53 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
 import ReportIcon from "@mui/icons-material/FlagOutlined";
 import LanguageIcon from "@mui/icons-material/Language";
 import PhoneIcon from "@mui/icons-material/PhoneOutlined";
 import SeatsIcon from "@mui/icons-material/EventSeatOutlined";
-import ShareIcon from "@mui/icons-material/IosShare";
+import { QUESTIONS } from "../../data/questions";
 import { DAY_NAMES, describeDay, describeOpening } from "../../lib/hours";
 import { describeFact, directionsUrl, FACTS, mapEmbedUrl, placePath } from "../../lib/places";
 import { describeBranch, needsBranchText } from "../../lib/pageMeta";
-import { FactIcon } from "../icons";
+import ShareButton from "../controls/ShareButton";
+import { AskIcon, FactIcon } from "../icons";
 import AddressCard from "../place/AddressCard";
 import FridayPrayer from "../place/FridayPrayer";
 import NearbyPlaces from "../place/NearbyPlaces";
 import PlaceArt from "./PlaceArt";
 import { describeKind } from "./PlaceCard";
 import SaveButton from "./SaveButton";
-
-const ShareButton = ({ place }) => {
-  const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    if (!message) return undefined;
-    const timer = setTimeout(() => setMessage(""), 2500);
-    return () => clearTimeout(timer);
-  }, [message]);
-
-  const share = async () => {
-    const url = window.location.origin + placePath(place);
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: place.name, url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        setMessage("Link copied");
-      }
-    } catch (error) {
-      // Closing the share sheet is not a failure.
-      if (error.name !== "AbortError") setMessage("Couldn't copy link");
-    }
-  };
-
-  return (
-    <button type="button" className="button" onClick={share}>
-      <ShareIcon aria-hidden="true" />
-      <span aria-live="polite">{message || "Share"}</span>
-    </button>
-  );
-};
 
 const OpeningHours = ({ place }) => {
   const opening = describeOpening(place);
@@ -180,13 +149,19 @@ const PlaceDetail = ({ place, isPage }) => {
             Directions
           </a>
           <SaveButton place={place} />
-          <ShareButton place={place} />
+          <ShareButton title={place.name} path={placePath(place)} />
         </div>
 
         {isRestaurant && (
           <section>
             <Subheading>Halal details</Subheading>
             <FactTiles place={place} />
+            {QUESTIONS[place.country] && (
+              <Link className="icon-link place-detail__ask" to={`/trip/questions?country=${place.country}`}>
+                <AskIcon />
+                Ask the staff in {QUESTIONS[place.country].language}
+              </Link>
+            )}
           </section>
         )}
         {isRestaurant && <Certificate place={place} />}

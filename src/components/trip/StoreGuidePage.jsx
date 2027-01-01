@@ -1,25 +1,16 @@
-import React, { useRef } from "react";
+import React from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import CloseIcon from "@mui/icons-material/Close";
-import FullScreenIcon from "@mui/icons-material/Fullscreen";
 import { STORE_WORDS } from "../../data/storeWords";
 import { PAGES } from "../../lib/pageMeta";
 import usePageTitle from "../../lib/usePageTitle";
-import { IngredientsIcon } from "../icons";
+import { AskIcon, IngredientsIcon } from "../icons";
 import ProductArt from "./ProductArt";
+import Question from "./Question";
 import StoreScene from "./StoreScene";
 import "../explore/explore.css";
 import "./store-guide.css";
 
 const splitEnd = (word) => word.match(/^(.*?)([、,・／]?)$/).slice(1);
-
-const Sentence = ({ children }) =>
-  children.split("|").map((part, index) => (
-    <React.Fragment key={part}>
-      {index > 0 && <wbr />}
-      {part}
-    </React.Fragment>
-  ));
 
 // The back of a packet, with the English under every word.
 const ExampleLabel = ({ guide }) => (
@@ -64,38 +55,6 @@ const Shelf = ({ id, title, text, words, lang }) => (
     </ul>
   </section>
 );
-
-// A question that fills the screen, with answers the staff can point at.
-const Question = ({ phrase, meaning, answers, lang }) => {
-  const dialog = useRef(null);
-  return (
-    <li>
-      <p className="question__bubble">
-        <strong lang={lang}><Sentence>{phrase}</Sentence></strong>
-        <span>{meaning}</span>
-      </p>
-      <button type="button" className="button button--primary" onClick={() => dialog.current.showModal()}>
-        <FullScreenIcon aria-hidden="true" />
-        Show full screen
-      </button>
-      <dialog ref={dialog} className="question-card" aria-label={meaning}>
-        <button type="button" className="menu-button question-card__close" aria-label="Close" onClick={() => dialog.current.close()}>
-          <CloseIcon />
-        </button>
-        <p className="question-card__phrase" lang={lang}><Sentence>{phrase}</Sentence></p>
-        <p>{meaning}</p>
-        <ul>
-          {answers.map(([answer, english]) => (
-            <li key={answer}>
-              <strong lang={lang}><Sentence>{answer}</Sentence></strong>
-              <span>{english}</span>
-            </li>
-          ))}
-        </ul>
-      </dialog>
-    </li>
-  );
-};
 
 const StoreGuidePage = () => {
   usePageTitle(PAGES["/trip/convenience-stores"].title);
@@ -148,12 +107,16 @@ const StoreGuidePage = () => {
 
         <section className="questions" aria-labelledby="questions">
           <h2 id="questions">Ask the staff</h2>
-          <p>Show them your screen. They can point at an answer.</p>
-          <ul>
+          <p>Play it aloud, or show them your screen. They can point at an answer.</p>
+          <ul className="question-list">
             {guide.ask.map(([phrase, meaning]) => (
-              <Question key={phrase} phrase={phrase} meaning={meaning} answers={guide.answers} lang={guide.lang} />
+              <Question key={phrase} question={{ phrase, meaning, answers: guide.answers }} lang={guide.lang} />
             ))}
           </ul>
+          <Link className="icon-link questions__more" to={`/trip/questions?country=${code}`}>
+            <AskIcon />
+            More questions, for restaurants
+          </Link>
         </section>
 
         <section className="store-guide__next">

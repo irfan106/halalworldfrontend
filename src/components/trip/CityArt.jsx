@@ -17,6 +17,7 @@ const C = {
   seaDark: "#1f5f68",
   dusk: "#f7cf9b",
   stone: "#e9e3d3",
+  amber: "#e08e2b",
   ink: "#1c2b23",
 };
 
@@ -175,7 +176,172 @@ const Toronto = () => (
   </>
 );
 
-const SCENES = { fuji: Fuji, tokyo: Tokyo, kyoto: Kyoto, osaka: Osaka, seoul: Seoul, busan: Busan, toronto: Toronto };
+// The A-Bomb Dome beside the river, and Hiroshima's paper cranes.
+const crane = (x, y, size, fill) => (
+  <g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
+    <path d="M-4 0-44-34 6-14ZM4 0 44-34-6-14Z" fill={fill} />
+    <path d="M-10-2 0-14 10-2 0 12ZM8-2 34 12l-8 2ZM-8-2-34 8l6 4Z" fill={C.cream} />
+  </g>
+);
+
+const Hiroshima = () => (
+  <>
+    <rect width="600" height="400" fill={C.sky} />
+    <path d="M0 250q90-70 200-30t200-24 200 30v100H0Z" fill={C.soft} />
+    <path d="M0 292q120-34 300-10t300-10v40H0Z" fill={C.mid} />
+    <path d="M176 210h66v86h-66ZM358 196h66v100h-66Z" fill="#c9b79a" />
+    <path d="M236 176h128v120H236Z" fill="#d9c9ac" />
+    <path d="M176 210l14-10 12 8 18-14 22 10v8ZM358 196l20-8 16 12 14-16 16 16Z" fill="#c9b79a" />
+    <g fill={C.ink}>
+      {repeat(3, (i) => <path key={i} d={`M${252 + i * 36} 196h20v34h-20ZM${252 + i * 36} 246h20v50h-20Z`} />)}
+      {repeat(2, (i) => <path key={i} d={`M${186 + i * 27} 224h16v26h-16ZM${186 + i * 27} 262h16v26h-16ZM${370 + i * 27} 214h16v30h-16ZM${370 + i * 27} 258h16v30h-16Z`} />)}
+    </g>
+    <path d="M230 166h140v14H230Z" fill="#b39f80" />
+    <g fill="none" stroke={C.ink} strokeWidth="5">
+      <path d="M242 166q0-76 58-76t58 76M270 166q0-70 30-76M330 166q0-70-30-76M300 90v76M247 138h106M262 112h76" />
+    </g>
+    <rect y="306" width="600" height="94" fill={C.sea} />
+    <path d="M0 296h600v14H0Z" fill={C.stone} />
+    <path d="M230 330h140M200 350h80M310 350h90M254 372h110M60 336h80M460 342h90" stroke={C.mist} strokeWidth="5" strokeLinecap="round" opacity=".7" />
+    {crane(168, 118, 0.9, C.clay)}
+    {crane(426, 92, 1.1, C.sun)}
+    {crane(396, 154, 0.7, C.clay)}
+  </>
+);
+
+const Fukuoka = () => (
+  <>
+    <rect width="600" height="400" fill={C.dusk} />
+    <circle cx="206" cy="128" r="46" fill={C.clay} />
+    <path d="M0 262q100-50 220-22t380-20v90H0Z" fill={C.soft} />
+    <path d="M60 236h60v70H60ZM132 250h60v56h-60ZM420 228h70v78h-70ZM502 246h60v60h-60Z" fill={C.mid} />
+    <path d="M297 20h6v46h-6Z" fill={C.clay} />
+    <path d="m262 86 38-26 38 26v222h-76Z" fill={C.sea} />
+    <path d="M300 60v248h-38V86Z" fill={C.seaDark} />
+    <g stroke={C.sky} strokeWidth="3">
+      {repeat(8, (i) => <path key={i} d={`M262 ${108 + i * 25}h76`} />)}
+      <path d="M281 74v234M319 74v234" />
+    </g>
+    <path d="M256 112h88v20h-88Z" fill={C.sun} />
+    <path d="M232 292h136v24H232Z" fill={C.cream} />
+    <path d="M0 312h600v88H0Z" fill={C.sea} />
+    <path d="M0 312q150 30 300 10t300 6v-22H0Z" fill="#eac489" />
+    <path d="M210 352h80M320 346h110M240 374h150M70 356h80M470 372h80" stroke={C.cream} strokeWidth="5" strokeLinecap="round" opacity=".75" />
+    {[[186, 1], [420, 1.1], [456, 0.8]].map(([x, size]) => (
+      <g key={x} transform={`translate(${x} 318) scale(${size})`}>
+        <path d="M-4-40h8V0h-8Z" fill="#8a4b26" />
+        <circle cy="-54" r="28" fill={C.green} />
+      </g>
+    ))}
+  </>
+);
+
+const Sapporo = () => (
+  <>
+    <rect width="600" height="400" fill={C.sky} />
+    <path d="M0 250 130 130l90 84 90-110 110 100 70-56 110 102v150H0Z" fill={C.seaDark} />
+    <path d="m130 130-44 41 26-4 20 16 22-18 24 4ZM310 104l-40 48 26-4 16 14 20-16 28 2ZM490 148l-36 29 24-2 14 12 16-14 20 6Z" fill="#fff" />
+    <path d="M0 318q150-34 300-14t300-8v104H0Z" fill="#fff" />
+    <path d="M190 236h220v110H190Z" fill={C.cream} />
+    <path d="M170 240 206 190h188l36 50Z" fill={C.clay} />
+    <path d="m196 204 10-14h188l10 14q-40 10-60 0t-60 2-88-2Z" fill="#fff" />
+    <path d="M264 128h72v110h-72Z" fill={C.cream} />
+    <path d="m250 132 50-60 50 60Z" fill={C.clay} />
+    <path d="m276 101 24-29 24 29q-24 12-48 0Z" fill="#fff" />
+    <path d="M297 52h6v24h-6Z" fill={C.ink} />
+    <circle cx="300" cy="172" r="25" fill="#fff" stroke={C.ink} strokeWidth="6" />
+    <path d="M300 157v15l10 7" fill="none" stroke={C.ink} strokeWidth="5" strokeLinecap="round" />
+    <g fill={C.green}>
+      {repeat(5, (i) => (i === 2 ? null : <path key={i} d={`M${204 + i * 42} 262h24v34h-24Z`} />))}
+      <path d="M284 290h32v56h-32Z" />
+    </g>
+    <path d="M190 306h220v7H190Z" fill={C.soft} />
+    <path d="M0 356q150-26 300-10t300-6v60H0Z" fill={C.mist} />
+    <g fill="#fff">{repeat(14, (i) => <circle key={i} cx={30 + i * 42} cy={40 + ((i * 53) % 130)} r={i % 3 === 0 ? 5 : 3.5} />)}</g>
+  </>
+);
+
+const Jeju = () => (
+  <>
+    <rect width="600" height="400" fill={C.dusk} />
+    <circle cx="414" cy="118" r="48" fill={C.clay} />
+    <rect y="230" width="600" height="170" fill={C.sea} />
+    <path d="M110 260q30-16 52-106l22-20 18 14 26-16 30 12 36-14 30 14 34-10 24 18 22-8 18 20q22 76 62 96Z" fill={C.green} />
+    <path d="m184 134 18 14 26-16 30 12 36-14 30 14 34-10 24 18 22-8 18 20q-120 26-260-10Z" fill={C.mid} />
+    <path d="M170 170q-8 50-32 86h40q14-40 14-84ZM404 172q6 54 32 86h-46q-10-40-6-84Z" fill={C.deep} />
+    <path d="M0 250q120-20 260 4t340-8v24H0Z" fill={C.soft} />
+    <path d="M210 290h110M350 300h100M180 316h70M50 300h90M490 306h70" stroke={C.dusk} strokeWidth="5" strokeLinecap="round" opacity=".7" />
+    <path d="M0 352q150-34 300-12t300-12v72H0Z" fill={C.deep} />
+    <g transform="translate(228 384)">
+      <path d="M-30 6v-58q0-16 30-16t30 16V6Z" fill="#6c7a74" />
+      <path d="M-25-64q0-36 25-36t25 36Z" fill="#6c7a74" />
+      <path d="M-34-82h68v9h-68ZM-22-90q2-18 22-18t22 18Z" fill="#4f5d57" />
+      <circle cx="-10" cy="-62" r="6" fill={C.cream} /><circle cx="10" cy="-62" r="6" fill={C.cream} />
+      <path d="M-4-60h8l3 14h-14ZM-22-30h34v9h-34ZM-10-14h34v9h-34Z" fill="#4f5d57" />
+    </g>
+    {[[300, 366], [330, 374], [314, 350], [352, 360], [372, 376]].map(([x, y]) => (
+      <g key={x}>
+        <circle cx={x} cy={y} r="14" fill={C.sun} />
+        <path d={`M${x} ${y - 13}q4-10 14-8-2 10-14 8Z`} fill={C.mid} />
+      </g>
+    ))}
+  </>
+);
+
+const Vancouver = () => (
+  <>
+    <rect width="600" height="400" fill={C.mist} />
+    <circle cx="450" cy="92" r="38" fill={C.sun} />
+    <path d="M0 240 96 120l70 70L270 70l104 110 72-62 154 130v60H0Z" fill={C.seaDark} />
+    <path d="m96 120-34 42 22-4 16 14 30-18ZM270 70l-40 46 26-4 16 18 20-20 22 6ZM446 118l-34 30 26-2 12 12 30-14Z" fill="#fff" />
+    <path d="M0 262q160-34 320-8t280-16v62H0Z" fill={C.green} />
+    <g fill={C.mid}>
+      <path d="M86 176h46v120H86ZM140 206h40v90h-40ZM430 190h44v106h-44ZM482 160h48v136h-48Z" />
+    </g>
+    <path d="M170 272h260l22 34H148Z" fill={C.stone} />
+    <g fill="#fff">
+      {repeat(5, (i) => <path key={i} d={`M${184 + i * 48} 274q18-16 20-66 6 50 32 66Z`} />)}
+    </g>
+    <g stroke={C.soft} strokeWidth="3">
+      {repeat(5, (i) => <path key={i} d={`M${204 + i * 48} 210v62`} />)}
+    </g>
+    <path d="M148 304h304v12H148Z" fill={C.ink} />
+    <rect y="314" width="600" height="86" fill={C.sea} />
+    <path d="M80 336h90M240 332h120M190 356h90M330 358h130M470 338h80M250 380h100" stroke={C.mist} strokeWidth="5" strokeLinecap="round" opacity=".7" />
+  </>
+);
+
+const Montreal = () => (
+  <>
+    <rect width="600" height="400" fill={C.dusk} />
+    <path d="M0 276q120-150 300-136t300 120v140H0Z" fill={C.amber} />
+    <g fill={C.clay}>
+      {repeat(11, (i) => <circle key={i} cx={20 + i * 56} cy={262 + Math.abs(i - 5) * 9} r="34" />)}
+    </g>
+    <path d="M222 150h54v210h-54ZM324 150h54v210h-54Z" fill={C.stone} />
+    <path d="M276 196h48v164h-48Z" fill="#d8d0bb" />
+    <path d="M222 150v-22h10v10h12v-10h10v10h12v-10h10v22ZM324 150v-22h10v10h12v-10h10v10h12v-10h10v22ZM276 196l24-26 24 26Z" fill={C.stone} />
+    <g fill={C.ink}>
+      <path d="M238 210v-26q0-12 11-16 11 4 11 16v26ZM340 210v-26q0-12 11-16 11 4 11 16v26Z" />
+      <path d="M238 286v-32q0-12 11-16 11 4 11 16v32ZM340 286v-32q0-12 11-16 11 4 11 16v32Z" />
+      {repeat(3, (i) => <path key={i} d={`M${235 + i * 50} 360v-34q0-12 15-18 15 6 15 18v34Z`} />)}
+    </g>
+    <circle cx="300" cy="232" r="15" fill={C.sea} />
+    <path d="M216 222h168v6H216ZM216 296h168v6H216Z" fill="#c4baa2" />
+    <path d="M0 356h600v44H0Z" fill={C.deep} />
+    {[[150, 1.1], [452, 1.2], [84, 0.8], [520, 0.8]].map(([x, size]) => (
+      <g key={x} transform={`translate(${x} 362) scale(${size})`}>
+        <path d="M-4-44h8V0h-8Z" fill="#8a4b26" />
+        <circle cy="-62" r="32" fill={C.clayDark} />
+      </g>
+    ))}
+  </>
+);
+
+const SCENES = {
+  fuji: Fuji, tokyo: Tokyo, kyoto: Kyoto, osaka: Osaka, hiroshima: Hiroshima, fukuoka: Fukuoka, sapporo: Sapporo,
+  seoul: Seoul, busan: Busan, jeju: Jeju, toronto: Toronto, vancouver: Vancouver, montreal: Montreal,
+};
 
 const CityArt = ({ scene, label, className, keepTop }) => {
   const Scene = SCENES[scene];

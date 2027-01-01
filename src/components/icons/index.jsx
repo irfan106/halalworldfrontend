@@ -203,6 +203,29 @@ export const StoreIcon = (props) => (
   </Icon>
 );
 
+// A question in a speech bubble.
+export const AskIcon = (props) => (
+  <Icon {...props}>
+    <path d="M6 4h12a3 3 0 0 1 3 3v7.500a3 3 0 0 1-3 3h-6L7.500 21v-3.500H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z" />
+    <path d="M10 9.200a2 2 0 1 1 2.900 1.800c-.6.3-.9.700-.9 1.300M12 14.400v.1" />
+  </Icon>
+);
+
+// Days on a list, the first one ticked.
+export const PlanIcon = (props) => (
+  <Icon {...props}>
+    <path d="M6 3.500h12A1.500 1.500 0 0 1 19.500 5v14a1.500 1.500 0 0 1-1.500 1.500H6A1.500 1.500 0 0 1 4.500 19V5A1.500 1.500 0 0 1 6 3.500Z" />
+    <path d="m7.500 8.600 1.200 1.200 2-2.300M13.500 8.700h3M8 13h8.500M8 16.800h8.500" />
+  </Icon>
+);
+
+export const PhoneAppIcon = (props) => (
+  <Icon {...props}>
+    <path d="M8 2.500h8A1.500 1.500 0 0 1 17.500 4v16a1.500 1.500 0 0 1-1.500 1.500H8A1.500 1.500 0 0 1 6.500 20V4A1.500 1.500 0 0 1 8 2.500Z" />
+    <path d="M12 7v6.500M9.300 11l2.700 2.700 2.700-2.700M10.500 18h3" />
+  </Icon>
+);
+
 export const FACT_ICONS = {
   certified: CertifiedIcon,
   pork: PorkIcon,

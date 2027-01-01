@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import CompareIcon from "@mui/icons-material/CompareArrows";
-import UndoIcon from "@mui/icons-material/Undo";
 import { PAGES } from "../../lib/pageMeta";
 import { COUNTRY_LIST } from "../../lib/countries";
 import { placePath } from "../../lib/places";
@@ -13,8 +12,9 @@ import usePageTitle from "../../lib/usePageTitle";
 import { useWithExtras } from "../../lib/usePlaces";
 import DishArt from "../explore/DishArt";
 import PlaceCard from "../explore/PlaceCard";
-import { MosqueIcon, RestaurantIcon } from "../icons";
+import { MosqueIcon, PlanIcon, RestaurantIcon } from "../icons";
 import SavedHead from "./SavedHead";
+import UndoBar from "./UndoBar";
 
 const MAX_COMPARE = 3;
 
@@ -114,20 +114,7 @@ const SavedPage = () => {
       return current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
     });
 
-  const undo = removed && (
-    <div className="saved-undo" role="status">
-      <p>
-        Removed <strong>{removed.name}</strong>
-      </p>
-      <button type="button" className="text-button" onClick={() => toggleSaved(removed)}>
-        <UndoIcon aria-hidden="true" />
-        Put it back
-      </button>
-      <button type="button" className="menu-button" aria-label="Dismiss" onClick={dismissRemoved}>
-        <CloseIcon />
-      </button>
-    </div>
-  );
+  const undo = removed && <UndoBar what={removed.name} onUndo={() => toggleSaved(removed)} onDismiss={dismissRemoved} />;
 
   if (saved.length === 0) {
     return (
@@ -158,6 +145,12 @@ const SavedPage = () => {
           {saved.length === 1 ? "One place packed" : `${saved.length} places packed`} for your trip. Kept on this device
           until you clear your browser data.
         </p>
+        <div className="saved-start">
+          <Link className="button button--primary" to="/saved/trip-plan">
+            <PlanIcon />
+            Put them into days
+          </Link>
+        </div>
       </SavedHead>
       <div className="wrap saved">
         {groups.map(({ key, type, title, places }, index) => (

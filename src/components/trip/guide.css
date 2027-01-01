@@ -27,7 +27,13 @@
   list-style: none;
 }
 
-.city-switch a {
+.city-switch .icon-link {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.city-switch li a {
   display: grid;
   justify-items: center;
   gap: 8px;
@@ -46,13 +52,18 @@
   border-radius: 50%;
 }
 
-.city-switch a:hover {
+.city-switch li a:hover {
   background: rgb(255 255 255 / 60%);
 }
 
 .city-switch a[aria-current] {
   background: var(--green);
   color: #fff;
+}
+
+.day-stop__places h3 + p {
+  margin: -6px 0 12px;
+  color: var(--muted);
 }
 
 .guide {
@@ -272,7 +283,7 @@
     scrollbar-width: none;
   }
 
-  .city-switch a {
+  .city-switch li a {
     width: 84px;
   }
 

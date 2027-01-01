@@ -1,9 +1,12 @@
 import { COUNTRY_LIST } from "../../lib/countries";
 import {
   AirportIcon,
+  AskIcon,
   CalendarIcon,
   IngredientsIcon,
   MosqueIcon,
+  PhoneAppIcon,
+  PlanIcon,
   QiblaIcon,
   RamadanIcon,
   RestaurantIcon,
@@ -153,13 +156,45 @@ export const NAV_GROUPS = [
           ["South Korea", "/trip/convenience-stores?country=sk"],
         ],
       },
+      {
+        title: "Questions for a restaurant",
+        text: "Ask about pork, alcohol and broth.",
+        to: "/trip/questions",
+        Icon: AskIcon,
+        links: [
+          ["Japanese", "/trip/questions?country=jp"],
+          ["Korean", "/trip/questions?country=sk"],
+        ],
+      },
+      {
+        title: "My trip plan",
+        text: "Saved places in days, to share.",
+        to: "/saved/trip-plan",
+        Icon: PlanIcon,
+        links: [
+          ["Saved places", "/saved"],
+          ["Shopping list", "/saved/shopping-list"],
+        ],
+      },
+      {
+        title: "On your phone",
+        text: "From your home screen, without internet.",
+        to: "/app",
+        Icon: PhoneAppIcon,
+        links: [
+          ["iPhone", "/app#iphone"],
+          ["Android", "/app#android"],
+          ["Without internet", "/app#offline"],
+        ],
+      },
     ],
   },
 ];
 
-const GROUP_BY_SECTION = { restaurants: "eat", shops: "eat", numbers: "eat", swaps: "eat", mosques: "pray", qibla: "pray", trip: "travel" };
+const GROUP_BY_SECTION = { restaurants: "eat", shops: "eat", numbers: "eat", swaps: "eat", mosques: "pray", qibla: "pray", trip: "travel", app: "travel" };
 
 export const groupForPath = (pathname) => {
   if (/^\/(trip\/(airports|ramadan)|travel-prayers|prayer-calendar)/.test(pathname)) return "pray";
+  if (pathname.startsWith("/saved/trip-plan")) return "travel";
   return GROUP_BY_SECTION[pathname.split("/")[1]];
 };

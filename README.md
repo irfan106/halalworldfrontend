@@ -57,13 +57,20 @@ This repository holds the website. It is a React app that reads its listings fro
 ### Travel
 
 - **Food along your route:** choose two cities and see where to eat and pray at each main stop.
-- **City guides:** one day in Tokyo, Kyoto, Osaka, Seoul, Busan or Toronto, planned around meals and prayers.
+- **City guides:** one day in each of 12 cities, planned around meals and prayers: Tokyo, Kyoto, Osaka, Hiroshima,
+  Fukuoka, Sapporo, Seoul, Busan, Jeju, Toronto, Vancouver and Montreal.
 - **Convenience store guide:** what to look for on a label, with Japanese and Korean words.
+- **Questions for a restaurant:** ask about pork, alcohol, broth and shared pans in Japanese or Korean. Each one plays
+  aloud with the phone's own voice, or fills the screen with answers the staff can point at.
+- **My trip plan:** saved places put into days, with prayer times and opening hours for each date. The share link holds
+  the whole plan after the `#`, so it never reaches a server.
 
 ### On every page
 
 - **My rules:** set your own halal rules once and they apply everywhere. Text size is here too.
 - **Saved places:** keep restaurants and mosques in the browser and compare them side by side. No account needed.
+- **Works without internet:** saved places, the trip plan, prayer times, E-numbers, store words and lists opened before.
+- **On a phone's home screen:** it installs like an app. `/app` has the steps for iPhone, Android and computers.
 - **Suggest a place, report a mistake, or write to us:** messages arrive in a Google Form.
 
 The site never guesses. When a listing doesn't say whether a place serves pork or alcohol, it shows "Not stated".
@@ -131,7 +138,7 @@ Restart `npm start` after changing it. Git ignores this file, and `npm run build
 
 Google and apps such as WhatsApp read a page before, or without, running JavaScript. After each build,
 [`scripts/create-pages.js`](scripts/create-pages.js) asks the live API for every listing and writes an HTML file for each
-page, about 2,900 in all, with its title, picture and main text. It also writes `sitemap.xml`, the list of pages for
+page, about 3,000 in all, with its title, picture and main text. It also writes `sitemap.xml`, the list of pages for
 search engines, and `404.html`.
 
 The same script writes `places-index.json`, the short list of every place that the search box reads. With `npm start` that
@@ -165,6 +172,13 @@ file doesn't exist, so the search page only works in a build.
 | `SITE_URL` | `https://halal-world.co.in` | Links inside the pages and sitemap |
 | `PREVIEW_API_URL` | The live API | Where the pages get their listings |
 
+### Without internet
+
+The build also writes `sw.js`, a service worker, from [`scripts/service-worker.js`](scripts/service-worker.js). It keeps the
+site's own files (about 1.7 MB before compression), every E-number, and the lists a visitor has opened. Pages and lists still
+come from the internet first, so nobody sees old details while they're connected. Maps, photos and the barcode reader
+aren't kept. With `npm start` there is no service worker, so test this in a build.
+
 ### Visit counts
 
 The live site counts page views with [GoatCounter](https://www.goatcounter.com), without cookies.
@@ -192,8 +206,9 @@ src/
     place/           The full page of one restaurant or mosque
     shops/           Halal shops
     ingredients/     Ingredient checker and additive list
-    trip/            Routes, city guides, Ramadan, airports, store guide
-    saved/           Saved places, comparing them, and the shopping list
+    trip/            Routes, city guides, Ramadan, airports, store guide, questions to ask
+    saved/           Saved places, comparing them, the trip plan and the shopping list
+    app/             How to put the site on a phone, and what works without internet
     swaps/           What to cook with instead
     settings/        My rules and text size
     contact/         Suggest, report and write to us

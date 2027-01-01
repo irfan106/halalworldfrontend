@@ -15,6 +15,7 @@ import useCentred from "../../lib/useCentred";
 import usePageTitle from "../../lib/usePageTitle";
 import { usePlaces } from "../../lib/usePlaces";
 import PlaceCard, { LoadingCards } from "../explore/PlaceCard";
+import { CityIcon } from "../icons";
 import NotFound from "../layout/NotFound";
 import CityArt from "./CityArt";
 import SightArt from "./SightArt";
@@ -34,11 +35,36 @@ const SUNSET = { ...PARTS[2], key: "sunset", name: "Late afternoon" };
 // Look close by first. If nothing is listed there, the closest ones further out
 // help more than an empty space.
 const FOOD_KM = 2.5;
+const RIDE_FOOD_KM = 5;
 const FAR_FOOD_KM = 10;
 const PRAYER_KM = 50;
 
 // Halal certification scores 100, so it is worth walking up to 1 km further for.
 const KM_PER_POINT = 0.01;
+
+const byScore = (a, b) => a.km - halalScore(a.place) * KM_PER_POINT - (b.km - halalScore(b.place) * KM_PER_POINT);
+
+// Where to eat near a sight: [places, how they were found]. Somewhere we're sure
+// of, a short ride away, comes before somewhere close that still needs a question.
+// A restaurant comes back later in the day only when there is nothing else.
+const findFood = (suitable, askFirst, used, { coords }) => {
+  const fresh = ({ id }) => !used.has(id);
+  const closest = (places, maxKm) => nearest(places, coords, { limit: 2, maxKm }).sort(byScore);
+  const best = (places) => nearest(places, coords, { limit: 25, maxKm: FOOD_KM }).sort(byScore).slice(0, 2);
+  const choices = [
+    () => [best(suitable.filter(fresh)), "near"],
+    () => [closest(suitable.filter(fresh), RIDE_FOOD_KM), "far"],
+    () => [best(askFirst.filter(fresh)), "ask"],
+    () => [best(suitable), "near"],
+  ];
+  for (const choose of choices) {
+    const found = choose();
+    if (found[0].length > 0) return found;
+  }
+  return [closest(suitable, FAR_FOOD_KM), "far"];
+};
+
+const FOOD_TITLES = { near: " nearby", far: ", a little further away", ask: " nearby, ask first" };
 
 const mapUrl = ({ name, coords }) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${coords.lat},${coords.lng}`)}`;
@@ -48,12 +74,13 @@ const transitUrl = (from, to) =>
     `${from.coords.lat},${from.coords.lng}`
   )}&destination=${encodeURIComponent(`${to.coords.lat},${to.coords.lng}`)}`;
 
-const CitySwitch = ({ current }) => {
+const CitySwitch = ({ current, country }) => {
   const row = useCentred(current);
+  const guides = GUIDES.filter(({ id }) => CITIES.find((city) => city.id === id).country === country);
   return (
     <nav className="city-switch" aria-label="City guides">
       <ul ref={row}>
-        {GUIDES.map(({ id, title }) => (
+        {guides.map(({ id, title }) => (
           <li key={id}>
             <Link to={`/trip/guides/${id}`} aria-label={title} aria-current={id === current ? "page" : undefined}>
               <CityArt scene={id} />
@@ -62,14 +89,19 @@ const CitySwitch = ({ current }) => {
           </li>
         ))}
       </ul>
+      <Link className="icon-link" to={`/trip?country=${country}#guides-title`}>
+        <CityIcon />
+        All city guides
+      </Link>
     </nav>
   );
 };
 
-const NearbyPlaces = ({ city, meal, food, isFar, mosque, hasRules }) => (
+const NearbyPlaces = ({ city, meal, food, how, mosque, hasRules }) => (
   <div className="day-stop__places">
     <section>
-      <h3>{isFar && food.length > 0 ? `${meal}, a little further away` : `${meal} nearby`}</h3>
+      <h3>{meal + FOOD_TITLES[food.length > 0 ? how : "near"]}</h3>
+      {food.length > 0 && how === "ask" && <p>We don't have every halal detail for these. Ask before you order.</p>}
       {food.length > 0 ? (
         <ul className="place-cards">
           {food.map(({ place, km }) => <PlaceCard key={place.id} place={place} km={km} to={placePath(place)} />)}
@@ -114,17 +146,15 @@ const Guide = ({ guide }) => {
   const times = prayerTimes(city.coords, dateAt(timeZone), defaultMethod(city.country));
 
   const stops = useMemo(() => {
-    const suitable = restaurants.places.filter((place) => isSuggestable(place) && followsRules(place, rules));
+    const allowed = restaurants.places.filter((place) => followsRules(place, rules));
+    const suitable = allowed.filter(isSuggestable);
+    const askFirst = allowed.filter((place) => !isSuggestable(place) && !["yes", "mixed"].includes(place.facts.pork));
     // Suggest each restaurant only once in a day, unless there is nothing else.
     const used = new Set();
     return guide.sights.map((sight) => {
-      const near = nearest(suitable.filter(({ id }) => !used.has(id)), sight.coords, { limit: 25, maxKm: FOOD_KM });
-      const isFar = near.length === 0;
-      const food = (isFar ? nearest(suitable, sight.coords, { limit: 2, maxKm: FAR_FOOD_KM }) : near)
-        .sort((a, b) => a.km - halalScore(a.place) * KM_PER_POINT - (b.km - halalScore(b.place) * KM_PER_POINT))
-        .slice(0, 2);
+      const [food, how] = findFood(suitable, askFirst, used, sight);
       food.forEach(({ place }) => used.add(place.id));
-      return { sight, food, isFar, mosque: nearest(mosques.places, sight.coords, { limit: 1, maxKm: PRAYER_KM })[0] };
+      return { sight, food, how, mosque: nearest(mosques.places, sight.coords, { limit: 1, maxKm: PRAYER_KM })[0] };
     });
   }, [restaurants.places, mosques.places, rules, guide]);
 
@@ -136,7 +166,7 @@ const Guide = ({ guide }) => {
             <h1>{guide.title}</h1>
             <p>{guide.summary}</p>
           </div>
-          <CitySwitch current={guide.id} />
+          <CitySwitch current={guide.id} country={city.country} />
         </div>
       </header>
 
@@ -151,7 +181,7 @@ const Guide = ({ guide }) => {
           </div>
         )}
         <ol className="day">
-          {stops.map(({ sight, food, isFar, mosque }, index) => {
+          {stops.map(({ sight, food, how, mosque }, index) => {
             const { key, name, meal, prayer } = sight.beforeDark ? SUNSET : PARTS[index];
             const next = stops[index + 1]?.sight;
             return (
@@ -186,7 +216,7 @@ const Guide = ({ guide }) => {
                       city={city}
                       meal={meal}
                       food={food}
-                      isFar={isFar}
+                      how={how}
                       mosque={mosque}
                       hasRules={rules.length > 0}
                     />

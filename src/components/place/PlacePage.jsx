@@ -5,6 +5,7 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { areaName, findArea, listPath } from "../../lib/areas";
 import { COUNTRIES } from "../../lib/countries";
 import { placeTitle } from "../../lib/pageMeta";
+import { useKeptPlace } from "../../lib/keptPlace";
 import { readPageData } from "../../lib/pageData";
 import { copyOf } from "../../lib/placeExtras";
 import { placePath } from "../../lib/places";
@@ -20,7 +21,9 @@ import "../explore/explore.css";
 const PlaceContent = ({ type, country, placeId }) => {
   const sent = readPageData(placePath({ type, country: country.code, id: placeId }))?.place;
   const { places, closed, loading, error, refetch } = usePlaces(type, country.code, { skip: Boolean(sent) });
-  const place = sent || places.find((item) => item.id === placeId);
+  const kept = useKeptPlace(placeId);
+  const isKept = Boolean(error) && !sent && Boolean(kept);
+  const place = sent || places.find((item) => item.id === placeId) || (isKept ? kept : undefined);
   const shut = closed.find((item) => item.id === placeId);
   usePageTitle(place ? placeTitle(place) : shut ? `${shut.name} has closed` : null);
 
@@ -73,6 +76,11 @@ const PlaceContent = ({ type, country, placeId }) => {
         {place.area && <Link to={listPath(type, country.code, place.area)}>{areaName(place.area)}</Link>}
         {place.towns?.[0] && <Link to={listPath(type, country.code, place.towns[0])}>{place.towns[0]}</Link>}
       </nav>
+      {isKept && (
+        <p className="place-page__kept" role="status">
+          These details are from the last time you opened this place. They may have changed.
+        </p>
+      )}
       <PlaceDetail key={place.id} place={place} isPage />
     </div>
   );

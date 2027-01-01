@@ -5,6 +5,8 @@ import "./motion.css";
 import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { API_URL } from "./lib/api";
+import { keepForOffline } from "./lib/offline";
+import { listenForInstall } from "./lib/install";
 import { ApolloClient, InMemoryCache, ApolloProvider } from "@apollo/client";
 
 const client = new ApolloClient({
@@ -18,6 +20,9 @@ root.render(
     <App />
   </ApolloProvider>
 );
+
+listenForInstall();
+keepForOffline();
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))

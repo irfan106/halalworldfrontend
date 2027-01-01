@@ -61,6 +61,22 @@
   background: #dcebe2;
 }
 
+.trip-tile--questions {
+  background: #fbe3d6;
+}
+
+.trip-tile--plan {
+  background: #cfe6ea;
+}
+
+.trip-tile--app {
+  background: #f8dcb4;
+}
+
+.trip__app {
+  margin-top: 32px;
+}
+
 .trip-tile h3 {
   font-size: 1.625rem;
 }
@@ -269,7 +285,7 @@
     font-size: 1.75rem;
   }
 
-  /* Picture on the left, so six cities stay a short scroll. */
+  /* Picture on the left, so the cities stay a short scroll. */
   .day-card {
     display: grid;
     grid-template-rows: auto 1fr;

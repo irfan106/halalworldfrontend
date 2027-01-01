@@ -4,6 +4,7 @@ import DownloadIcon from "@mui/icons-material/FileDownloadOutlined";
 import { CITIES } from "../../data/cities";
 import { CITY_OPTIONS } from "../../data/cityOptions";
 import { daysFrom, listEvents, toCalendar } from "../../lib/calendar";
+import { dayOptions, toDayId } from "../../lib/dayOptions";
 import { timeZoneOf } from "../../lib/hours";
 import { PAGES } from "../../lib/pageMeta";
 import { addDays, ASR_TIMES, dateAt, defaultMethod, formatDate, formatTime, METHODS, ramadanDates } from "../../lib/prayer";
@@ -26,10 +27,6 @@ const LENGTHS = [["3", "3 days"], ["7", "1 week"], ["14", "2 weeks"], ["30", "30
 const REMINDERS = [["none", "No reminder"], ["0", "At the time"], ["10", "10 minutes before"], ["30", "30 minutes before"]].map(
   ([value, label]) => ({ value, label })
 );
-const DAYS_AHEAD = 365;
-
-const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
-const toId = (date) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
 
 const save = (text, name) => {
   const url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
@@ -61,16 +58,7 @@ const PrayerCalendarPage = () => {
 
   const timeZone = timeZoneOf(city);
   const todayTime = dateAt(timeZone).getTime();
-  const starts = useMemo(
-    () =>
-      daysFrom(new Date(todayTime), DAYS_AHEAD).map((date, index) => ({
-        value: toId(date),
-        label: index === 0 ? `Today, ${formatDate(date)}` : formatDate(date),
-        group: monthName.format(date),
-        date,
-      })),
-    [todayTime]
-  );
+  const starts = useMemo(() => dayOptions(new Date(todayTime)), [todayTime]);
   const start = starts.find(({ value }) => value === startId) || starts[0];
   const days = useMemo(() => {
     if (kind === "prayers") return daysFrom(start.date, Number(length));
@@ -80,7 +68,7 @@ const PrayerCalendarPage = () => {
   const events = useMemo(() => listEvents({ city, days, kind, method, asr }), [city, days, kind, method, asr]);
   const firstDay = events.filter(({ day }) => day === days[0]);
   const last = days[days.length - 1];
-  const choices = [city.id, kind, method, asr, reminder, toId(days[0]), days.length].join();
+  const choices = [city.id, kind, method, asr, reminder, toDayId(days[0]), days.length].join();
 
   const update = (changes) => {
     const next = new URLSearchParams(params);
@@ -91,7 +79,7 @@ const PrayerCalendarPage = () => {
     const minutes = reminder === "none" ? null : Number(reminder);
     save(
       toCalendar({ city, events, kind, method, reminder: minutes }),
-      `${kind === "ramadan" ? "ramadan" : "prayer-times"}-${city.id}-${toId(days[0])}.ics`
+      `${kind === "ramadan" ? "ramadan" : "prayer-times"}-${city.id}-${toDayId(days[0])}.ics`
     );
     setSaved(choices);
   };

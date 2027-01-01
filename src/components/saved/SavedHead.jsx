@@ -2,6 +2,7 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useShopping } from "../../lib/checks";
 import { useSavedPlaces } from "../../lib/savedPlaces";
+import { countPlaces, usePlan } from "../../lib/tripPlan";
 import SuitcaseScene from "./SuitcaseScene";
 import "../explore/explore.css";
 import "./saved.css";
@@ -10,6 +11,7 @@ const SavedHead = ({ title, children }) => {
   const { pathname } = useLocation();
   const tabs = [
     ["/saved", "Places", useSavedPlaces().length],
+    ["/saved/trip-plan", "Trip plan", countPlaces(usePlan())],
     ["/saved/shopping-list", "Shopping list", useShopping().length],
   ];
   return (

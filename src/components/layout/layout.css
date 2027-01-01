@@ -680,3 +680,25 @@
     height: 46px;
   }
 }
+
+/* Under the header while there's no internet */
+.offline-note {
+  background: var(--amber-tint);
+}
+
+.offline-note .wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+}
+
+.offline-note svg {
+  flex: none;
+  color: var(--amber);
+}
+
+.offline-note a {
+  color: inherit;
+  font-weight: 600;
+}

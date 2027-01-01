@@ -35,6 +35,14 @@ export const PAGES = {
     title: "Halal food in convenience stores in Japan and South Korea",
     description: "The Japanese and Korean words to look for on food labels, and what to ask the shop.",
   },
+  "/trip/questions": {
+    title: "Halal questions to ask at a restaurant in Japanese and Korean",
+    description: "Ask about pork, alcohol, broth and shared pans in Japanese or Korean. Play the question aloud or show it full screen, with answers to point at.",
+  },
+  "/app": {
+    title: "Halal World on your phone, with or without internet",
+    description: "Put Halal World on your iPhone or Android home screen in a few taps, and see what keeps working without internet on a trip.",
+  },
   "/qibla": {
     title: "Qibla direction and compass",
     description: "Which way to face for prayer in Japan, South Korea and Canada. Use your phone as a compass, or follow a plain direction on a laptop.",
@@ -69,6 +77,7 @@ export const PAGES = {
     description: "Suggest a place, report a mistake or ask a question about Halal World.",
   },
   "/saved": { title: "Saved places", description: "The places you saved on this device.", isPrivate: true },
+  "/saved/trip-plan": { title: "My trip plan", description: "Your saved places, day by day.", isPrivate: true },
   "/saved/shopping-list": { title: "Shopping list", description: "Products you checked, with their answers.", isPrivate: true },
   "/saved/compare": { title: "Compare places", description: "Your saved places side by side.", isPrivate: true },
 };
