@@ -63,7 +63,7 @@ const ADDITIVES = [
 }));
 
 const KEPT = [
-  [LocationIcon, "Your location", "Used only while the page is open. We don't store it or send it anywhere."],
+  [LocationIcon, "Your location", "Used only while the page is open, and never stored. On the map, the area around it loads from OpenFreeMap."],
   [BookmarkIcon, "Saved places", "Kept in your browser until you clear its data."],
   [RulesIcon, "Your halal rules", "Kept in your browser, along with your text size."],
   [HistoryIcon, "Recently viewed", "Only the last six, kept in your browser."],
@@ -204,10 +204,11 @@ const About = () => {
             ))}
           </ul>
           <p className="about__note">
-            Two things do leave your device, only when you use them. A barcode number goes to Open Food Facts to find the
+            Three things do leave your device, only when you use them. A barcode number goes to Open Food Facts to find the
             product. A photo of ingredients goes to{" "}
             <Source href="https://cloud.google.com/vision/docs/data-usage">Google's text reader</Source>, which doesn't save
-            it, and neither do we.
+            it, and neither do we. The map loads the area you look at from{" "}
+            <Source href="https://openfreemap.org/privacy/">OpenFreeMap</Source>, which uses no cookies.
           </p>
           {COUNTS_VISITS && (
             <p className="about__note">

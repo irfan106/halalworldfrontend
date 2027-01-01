@@ -1,4 +1,4 @@
-import { CalculationMethod, Coordinates, PrayerTimes } from "adhan";
+import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from "adhan";
 
 // Which method each country's community timetables most often follow. Local
 // mosques can differ by a few minutes, and the page says so.
@@ -21,8 +21,14 @@ export const dateAt = (timeZone, offsetDays = 0, now = new Date()) => {
   return new Date(year, month - 1, day + offsetDays, 12);
 };
 
-export const prayerTimes = (coords, date, method) =>
-  new PrayerTimes(new Coordinates(coords.lat, coords.lng), date, CalculationMethod[method]());
+// Asr starts later in the Hanafi school than in the others.
+export const ASR_TIMES = { standard: "Earlier: Maliki, Shafi'i, Hanbali", hanafi: "Later: Hanafi" };
+
+export const prayerTimes = (coords, date, method, asr = "standard") => {
+  const settings = CalculationMethod[method]();
+  if (asr === "hanafi") settings.madhab = Madhab.Hanafi;
+  return new PrayerTimes(new Coordinates(coords.lat, coords.lng), date, settings);
+};
 
 export const formatTime = (date, timeZone) =>
   new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" }).format(date);

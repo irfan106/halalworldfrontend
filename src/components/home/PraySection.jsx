@@ -6,7 +6,7 @@ import { describeWait } from "../../lib/localDay";
 import { isMosque, placePath } from "../../lib/places";
 import { usePlaces } from "../../lib/usePlaces";
 import Dropdown from "../controls/Dropdown";
-import { AirportIcon, MosqueIcon, RamadanIcon } from "../icons";
+import { AirportIcon, MosqueIcon, QiblaIcon, RamadanIcon } from "../icons";
 
 const PraySection = ({ city, onCity, day, ready }) => {
   const { places } = usePlaces("mosques", city.country, { skip: !ready });
@@ -61,6 +61,10 @@ const PraySection = ({ city, onCity, day, ready }) => {
             <Link className="button button--primary" to={`/mosques/${city.country}`}>
               <MosqueIcon />
               Find a place to pray
+            </Link>
+            <Link className="button" to={`/qibla?city=${city.id}`}>
+              <QiblaIcon />
+              Qibla
             </Link>
             <Link className="button" to={`/trip/ramadan?city=${city.id}`}>
               <RamadanIcon />

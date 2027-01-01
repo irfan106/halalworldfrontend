@@ -16,6 +16,7 @@ import usePageTitle from "../../lib/usePageTitle";
 import { usePlaces } from "../../lib/usePlaces";
 import Dropdown from "../controls/Dropdown";
 import PlaceCard, { LoadingCards } from "../explore/PlaceCard";
+import { CalendarIcon } from "../icons";
 import Moon from "./Moon";
 import RamadanScene from "./RamadanScene";
 import "../explore/explore.css";
@@ -206,6 +207,10 @@ const RamadanPage = () => {
             Choose a day to see who's open. Times are for the city centre, so follow your local
             mosque where you can.
           </p>
+          <Link className="button ramadan__calendar" to={`/prayer-calendar?show=ramadan&city=${city.id}&method=${method}`}>
+            <CalendarIcon />
+            Add all {days.length} days to your calendar
+          </Link>
           <ol className="moons">
             {month.map((item, itemIndex) => (
               <li key={item.day.toISOString()}>

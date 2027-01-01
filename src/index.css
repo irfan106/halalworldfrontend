@@ -286,7 +286,6 @@ textarea.field {
 }
 
 /* Search box and filter buttons */
-.home-search__fields .field,
 .search-field .field {
   padding-left: 20px;
   border-radius: var(--pill);

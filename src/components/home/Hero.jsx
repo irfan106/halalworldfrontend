@@ -17,7 +17,7 @@ const STARS = [
 ];
 
 // The sky shows the real time of day in the chosen country.
-const Hero = ({ country, onCountry, city, day }) => {
+const Hero = ({ country, city, day }) => {
   const { phase, isDark, progress, clock, next } = day;
   const orbit = {
     left: `${77 + progress * 17}%`,
@@ -40,7 +40,7 @@ const Hero = ({ country, onCountry, city, day }) => {
           Restaurants, mosques and prayer rooms in Japan, South Korea and Canada, with what's
           certified and what's served.
         </p>
-        <HomeSearch country={country} onCountry={onCountry} />
+        <HomeSearch />
       </div>
 
       <div className="hero__ground">

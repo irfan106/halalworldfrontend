@@ -9,7 +9,7 @@ import { NAV_GROUPS } from "./navigation";
 
 // The same groups as the header, then Halal World itself. Three links each.
 const COLUMNS = [
-  ...NAV_GROUPS.map(({ id, label, items }) => ({ id, label, links: items.map(({ title, to }) => [title, to]) })),
+  ...NAV_GROUPS.map(({ id, label, items }) => ({ id, label, links: items.slice(0, 3).map(({ title, to }) => [title, to]) })),
   {
     id: "about",
     label: "Halal World",

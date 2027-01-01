@@ -9,7 +9,7 @@ import { CountryScene } from "../home/HeroScene";
 
 // Typing updates the list after a short pause, so the address bar and the
 // list don't change on every key.
-const useSearchText = (query, onQuery) => {
+export const useSearchText = (query, onQuery) => {
   const [text, setText] = useState(query);
   const sentQuery = useRef(query);
   useEffect(() => {

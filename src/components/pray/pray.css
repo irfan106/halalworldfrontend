@@ -1,0 +1,453 @@
+/* Shared by the three prayer pages */
+.source {
+  font-size: 0.9375rem;
+}
+
+.note-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-cards:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.note-cards li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+.note-cards h3 {
+  font-size: 1.1875rem;
+}
+
+.note-cards .source {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.pray-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* Qibla */
+.qibla {
+  padding-bottom: 72px;
+}
+
+.qibla__main {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 32px 72px;
+}
+
+.qibla__dial {
+  scroll-margin-top: calc(var(--header-height) + 16px);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.qibla__advice {
+  font: 700 1.625rem/1.3 var(--display);
+}
+
+.qibla__rough {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.dial {
+  width: min(400px, 100%);
+}
+
+.dial svg {
+  display: block;
+  width: 100%;
+}
+
+.dial__face {
+  fill: var(--green-tint);
+  transition: fill 200ms;
+}
+
+.dial--facing .dial__face {
+  fill: var(--turmeric);
+}
+
+.dial__turns {
+  transition: transform 120ms linear;
+}
+
+.dial__tick {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.dial text {
+  fill: var(--muted);
+  font: 700 20px var(--display);
+  text-anchor: middle;
+}
+
+.dial .dial__north {
+  fill: var(--red);
+}
+
+.dial__needle {
+  fill: var(--green);
+}
+
+.dial__goal {
+  fill: #fff;
+  stroke: var(--green);
+  stroke-width: 4;
+}
+
+.dial__hub {
+  fill: #fff;
+}
+
+.qibla__words h2 {
+  font-size: 2.25rem;
+  line-height: 1.2;
+}
+
+.qibla__words h2 + p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.qibla__words h3 {
+  margin-top: 28px;
+  font-size: 1.1875rem;
+}
+
+.qibla__words ul {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding-left: 1.2em;
+}
+
+.qibla__words li::marker {
+  color: var(--green);
+}
+
+.qibla__words .button {
+  margin-top: 20px;
+}
+
+.qibla__map {
+  margin-top: 56px;
+}
+
+.qibla__map h2 {
+  font-size: 1.75rem;
+}
+
+.qibla-map {
+  height: min(520px, 70vh);
+  margin-top: 18px;
+}
+
+/* Praying while you travel */
+.travel-prayers,
+.prayer-calendar {
+  padding-block: 44px 72px;
+}
+
+.travel-prayers section + section {
+  margin-top: 60px;
+}
+
+.travel-prayers h2,
+.calendar-help h2 {
+  font-size: 1.875rem;
+}
+
+.travel-prayers section > p {
+  max-width: 46em;
+  margin-top: 10px;
+}
+
+.travel-prayers .note-cards + p,
+.school-table + p {
+  margin-top: 20px;
+}
+
+.rule-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 0;
+}
+
+.rule-cards > div {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+}
+
+.rule-cards dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.rule-cards dd {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+
+.rule-cards dd > strong {
+  color: var(--green);
+  font: 700 1.5rem/1.25 var(--display);
+}
+
+.rule-cards__sources {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.trip-example {
+  margin-top: 16px;
+  padding: 24px 28px;
+  border-radius: 28px;
+  background: var(--green);
+  color: #fff;
+}
+
+.trip-example h3 {
+  font-size: 1.1875rem;
+}
+
+.trip-example p {
+  margin-top: 6px;
+}
+
+.units {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.units li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 18px 8px;
+  border-radius: 28px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.units strong {
+  font: 700 2.25rem/1.2 var(--display);
+}
+
+.units li span:first-child {
+  font-weight: 600;
+}
+
+.units .units__short {
+  background: var(--amber-tint);
+}
+
+.school-table {
+  margin-top: 20px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+}
+
+.school-table table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+}
+
+.school-table :is(th, td) {
+  padding: 14px 16px;
+  text-align: left;
+}
+
+.school-table :is(th, td):first-child {
+  padding-left: 28px;
+}
+
+.school-table thead th {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.school-table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.school-table .is-chosen {
+  background: var(--green-tint);
+}
+
+/* Prayer times for a calendar */
+.prayer-calendar {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: 32px 56px;
+}
+
+.calendar-form h2 {
+  font-size: 1.875rem;
+}
+
+.calendar-form__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  margin-top: 18px;
+}
+
+/* A page of a wall calendar. */
+.calendar-sheet {
+  display: grid;
+  gap: 10px;
+  padding: 0 28px 24px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #fff;
+}
+
+.calendar-sheet h2 {
+  margin-inline: -29px;
+  margin-top: -1px;
+  padding: 18px 28px 16px;
+  border-radius: 28px 28px 0 0;
+  background: var(--green);
+  color: #fff;
+  font-size: 1.625rem;
+}
+
+.calendar-sheet p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.calendar-sheet ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-sheet li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 7px 0;
+}
+
+.calendar-sheet li + li {
+  border-top: 1px solid var(--line);
+}
+
+.calendar-sheet li strong {
+  font: 700 1.25rem/1.35 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-help {
+  grid-column: 1 / -1;
+  margin-top: 24px;
+}
+
+.calendar-help > p {
+  margin-top: 20px;
+}
+
+@media (max-width: 1060px) {
+  .rule-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qibla__main {
+    gap: 32px 40px;
+  }
+
+  .prayer-calendar {
+    gap: 32px;
+  }
+}
+
+@media (max-width: 760px) {
+  .qibla__main,
+  .prayer-calendar,
+  .note-cards,
+  .note-cards:has(> :nth-child(2):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dial {
+    width: min(320px, 100%);
+  }
+
+  .qibla__words h2 {
+    font-size: 1.75rem;
+  }
+
+  .travel-prayers section + section {
+    margin-top: 44px;
+  }
+
+  .units {
+    gap: 6px;
+  }
+
+  .units li {
+    padding: 14px 2px;
+    border-radius: 20px;
+    font-size: 0.8125rem;
+  }
+
+  .units strong {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .rule-cards,
+  .calendar-form__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dial__turns {
+    transition: none;
+  }
+}

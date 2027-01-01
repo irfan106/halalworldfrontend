@@ -1,4 +1,5 @@
 import { describeOpening } from "./hours";
+import { chooseQuery, toSearchText, toWords } from "./search";
 
 // OpenStreetMap gives each shop one kind, but many sell more than that kind
 // says, and their name tells: "Noor Halal Meat & Grocers".
@@ -37,15 +38,30 @@ export const countProvinces = (shops) => {
 const byName = (a, b) => a.name.localeCompare(b.name);
 const byCity = (a, b) => (a.area || "~").localeCompare(b.area || "~") || byName(a, b);
 
+const shopText = (shop) =>
+  toSearchText([shop.name, shop.localName, shop.address, shop.area, shop.kind, "halal shop store"].filter(Boolean).join(" \n "));
+
+const lists = new WeakMap();
+export const shopTexts = (shops) => {
+  if (!lists.has(shops)) lists.set(shops, shops.map(shopText));
+  return lists.get(shops);
+};
+
 export const filterShops = (shops, { query = "", area = "", type = "", openNow = false, sort = "city" }, now) => {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = toWords(query);
   return shops
     .filter((shop) => {
       if (area && provinceOf(shop) !== area) return false;
       if (type && !findShopTypes(shop).includes(type)) return false;
       if (openNow && !describeOpening(shop, now)?.open) return false;
-      const text = [shop.name, shop.localName, shop.address, shop.area, shop.kind].join(" ").toLowerCase();
+      const text = words.length > 0 ? shopText(shop) : "";
       return words.every((word) => text.includes(word));
     })
     .sort(sort === "name" ? byName : byCity);
 };
+
+export const checkShopQuery = (shops, query) =>
+  chooseQuery(query, shopTexts(shops), (text) => filterShops(shops, { query: text }).length);
+
+export const shopMapsUrl = (shop) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.lat},${shop.lng}`)}`;

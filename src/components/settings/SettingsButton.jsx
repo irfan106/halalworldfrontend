@@ -5,7 +5,7 @@ import { useRules } from "../../lib/preferences";
 import RulesPanel from "./RulesPanel";
 import "./settings.css";
 
-const SettingsButton = () => {
+const SettingsButton = ({ className = "nav-link" }) => {
   const [open, setOpen] = useState(false);
   const isWide = useMediaQuery("(min-width: 761px)", { noSsr: true });
   const rules = useRules();
@@ -13,7 +13,7 @@ const SettingsButton = () => {
 
   return (
     <>
-      <button type="button" className="nav-link" onClick={() => setOpen(true)}>
+      <button type="button" className={className} onClick={() => setOpen(true)}>
         <TuneIcon aria-hidden="true" />
         <span>My rules</span>
         {rules.length > 0 && <span className="nav-count">{rules.length}</span>}

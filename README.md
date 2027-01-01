@@ -22,11 +22,18 @@ This repository holds the website. It is a React app that reads its listings fro
 
 ## What it does
 
+### Find
+
+- **Search everything:** one box for restaurants, mosques, shops, cities, airports and E-numbers. It forgives spelling,
+  so "ramen Shinjoku" finds Shinjuku.
+- **Near me:** the closest food, place to pray and halal shop, in a list and on a map. Works from your location, a city or
+  any spot on the map. Your location never goes into the page address and is never stored.
+
 ### Eat
 
 - **Restaurants:** 1,613 listings (Japan 915, South Korea 380, Canada 318). Search by name, dish, city or
   station, pick a type of food, or sort by distance from you. Filter by halal certified, no pork, no alcohol,
-  prayer room and Muslim menu.
+  prayer room and Muslim menu. "Open now" covers the restaurants whose hours are known, and says how many that is.
 - **Halal shops:** 189 supermarkets, groceries, butchers and spice shops, with an "Open now" filter.
 - **Ingredient checker:** scan a barcode, photograph the ingredients or paste them, in English, Japanese, Korean or
   French, and see which are halal,
@@ -39,6 +46,11 @@ This repository holds the website. It is a React app that reads its listings fro
 - **Airport prayer rooms:** which terminal and floor at 13 airports, and whether it is before or after security.
   Each airport has its own page, such as `/trip/airports/tokyo-narita`.
 - **Ramadan times:** suhoor and iftar for every day of the month in 19 cities, with a choice of calculation method.
+
+- **Qibla:** the direction from your spot or any of 19 cities. A phone works as a compass, corrected for magnetic north.
+  Elsewhere it is explained in plain words, with a line on a street map.
+- **Praying while you travel:** when prayers may be shortened or combined in five schools, with a source for each rule.
+- **Calendar files:** prayer times or Ramadan times for a trip, as an `.ics` file made in the browser.
 
 ### Travel
 
@@ -77,6 +89,8 @@ Halal World does not certify any place itself.
 - [Apollo Client](https://www.apollographql.com/docs/react) for the GraphQL API
 - Plain CSS for all styling, with [MUI](https://mui.com) for icons and side panels
 - [adhan](https://github.com/batoulapps/adhan-js) to calculate prayer times in the browser
+- [MapLibre GL JS](https://maplibre.org) with free [OpenFreeMap](https://openfreemap.org) maps, which need no key. The map
+  only loads on the Near me page.
 - [Firebase Hosting](https://firebase.google.com/docs/hosting)
 
 ## Run it on your computer
@@ -117,6 +131,9 @@ Google and apps such as WhatsApp read a page before, or without, running JavaScr
 [`scripts/create-pages.js`](scripts/create-pages.js) asks the live API for every listing and writes an HTML file for each
 page, about 2,900 in all, with its title, picture and main text. It also writes `sitemap.xml`, the list of pages for
 search engines, and `404.html`.
+
+The same script writes `places-index.json`, the short list of every place that the search box reads. With `npm start` that
+file doesn't exist, so the search page only works in a build.
 
 - An address without a file is "not found" to search engines, so **build and deploy again after adding listings**.
 - If the API can't be reached, the build fails. Don't deploy it: search engines would think the places are gone.

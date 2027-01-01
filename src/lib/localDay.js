@@ -4,7 +4,7 @@ import { dateAt, defaultMethod, formatTime, prayerTimes } from "./prayer";
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 
-const PRAYERS = [
+export const PRAYERS = [
   ["fajr", "Fajr"],
   ["dhuhr", "Dhuhr"],
   ["asr", "Asr"],

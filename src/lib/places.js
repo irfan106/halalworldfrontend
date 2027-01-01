@@ -6,7 +6,9 @@ import links from "../data/blocked-links.json";
 import prefectures from "../data/prefectures.json";
 import { findTowns, isInArea } from "./areas";
 import { findFoods } from "./food";
+import { describeOpening } from "./hours";
 import { prayerKind } from "./prayerPlaces";
+import { chooseQuery, toSearchText, toWords } from "./search";
 
 const AREA_FIXES = [
   [/인천/, "Incheon"],
@@ -212,22 +214,48 @@ export const halalScore = ({ facts, station, image }) =>
   (station ? 1 : 0) +
   (image ? 1 : 0);
 
-export const filterPlaces = (places, { query = "", area = "", food = "", kind = "", filters = [], sort = "halal" }) => {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+// What people call a place when they search: "halal restaurant", "masjid".
+const typeWords = (place) => {
+  if (place.type === "restaurants") return "halal food restaurant";
+  return isMosque(place) ? "mosque masjid prayer" : "prayer room musalla";
+};
+
+const texts = new WeakMap();
+export const searchText = (place) => {
+  if (!texts.has(place)) {
+    const { name, localName, area, address, localAddress, station, description, foods = [] } = place;
+    const parts = [name, localName, area, address, localAddress, station, description, ...foods.map(({ label }) => label)];
+    texts.set(place, toSearchText([...parts, typeWords(place)].filter(Boolean).join(" \n ")));
+  }
+  return texts.get(place);
+};
+
+const lists = new WeakMap();
+export const searchTexts = (places) => {
+  if (!lists.has(places)) lists.set(places, places.map(searchText));
+  return lists.get(places);
+};
+
+export const isOpenNow = (place, now) => Boolean(describeOpening(place, now)?.open);
+
+export const filterPlaces = (
+  places,
+  { query = "", area = "", food = "", kind = "", filters = [], openNow = false, sort = "halal" },
+  now
+) => {
+  const words = toWords(query);
   const matches = places.filter((place) => {
     if (area && !isInArea(place, area)) return false;
     if (food && !place.foods?.some(({ key }) => key === food)) return false;
     if (kind && prayerKind(place).key !== kind) return false;
     if (!matchesFilters(place, filters)) return false;
-    const text = [place.name, place.localName, place.area, place.address, place.station, place.description]
-      .join(" ")
-      .toLowerCase();
-    return words.every((word) => text.includes(word));
+    if (words.length > 0 && !words.every((word) => searchText(place).includes(word))) return false;
+    return !openNow || isOpenNow(place, now);
   });
 
   // While searching, a match in the name beats a match in the small print.
   const nameHit = (place) =>
-    words.length > 0 && words.every((word) => place.name.toLowerCase().includes(word)) ? 1 : 0;
+    words.length > 0 && words.every((word) => toSearchText(place.name).includes(word)) ? 1 : 0;
   const compare = {
     halal: (a, b) => halalScore(b) - halalScore(a),
     mosque: (a, b) => isMosque(b) - isMosque(a) || a.name.localeCompare(b.name),
@@ -236,6 +264,10 @@ export const filterPlaces = (places, { query = "", area = "", food = "", kind = 
   }[sort];
   return matches.sort((a, b) => nameHit(b) - nameHit(a) || compare(a, b));
 };
+
+// "shinjoku" finds nothing, so this searches for "shinjuku".
+export const checkQuery = (places, query) =>
+  chooseQuery(query, searchTexts(places), (text) => filterPlaces(places, { query: text }).length);
 
 export const countAreas = (places) => {
   const counts = {};

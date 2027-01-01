@@ -4,10 +4,8 @@ import WebsiteIcon from "@mui/icons-material/Language";
 import PhoneIcon from "@mui/icons-material/PhoneOutlined";
 import { describeDistance } from "../../lib/geo";
 import { describeOpening } from "../../lib/hours";
+import { shopMapsUrl } from "../../lib/shops";
 import ShopArt from "./ShopArt";
-
-const mapsUrl = (shop) =>
-  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${shop.name} ${shop.lat},${shop.lng}`)}`;
 
 const ShopCard = ({ shop, km }) => {
   const opening = describeOpening(shop);
@@ -27,7 +25,7 @@ const ShopCard = ({ shop, km }) => {
         )}
       </div>
       <div className="shop-card__links">
-        <a href={mapsUrl(shop)} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${shop.name}`}>
+        <a href={shopMapsUrl(shop)} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${shop.name}`}>
           <DirectionsIcon aria-hidden="true" />
           Directions
         </a>

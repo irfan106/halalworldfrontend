@@ -37,7 +37,7 @@ const Home = () => {
 
   return (
     <>
-      <Hero country={city.country} onCountry={setCountry} city={city} day={day} />
+      <Hero country={city.country} city={city} day={day} />
       <RecentPlaces />
       <div ref={lists}>
         <EatSection country={city.country} onCountry={setCountry} ready={listsReady} />

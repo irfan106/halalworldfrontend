@@ -1,24 +1,29 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Drawer, useMediaQuery } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import MapIcon from "@mui/icons-material/MapOutlined";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import OpenIcon from "@mui/icons-material/Schedule";
 import { findArea, findTown, isInArea, listPath } from "../../lib/areas";
 import { COUNTRIES } from "../../lib/countries";
 import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
 import { countFoods, FOODS, showFoodFirst } from "../../lib/food";
+import { mapPath } from "../../lib/nearby";
 import { countPrayerKinds, PRAYER_KINDS } from "../../lib/prayerPlaces";
 import { listTitle } from "../../lib/pageMeta";
-import { countAreas, countTowns, FILTERS, filterPlaces, placePath } from "../../lib/places";
+import { checkQuery, countAreas, countTowns, FILTERS, filterPlaces, placePath } from "../../lib/places";
 import { describeRules, useRules } from "../../lib/preferences";
 import { addRecent } from "../../lib/recentPlaces";
 import { writeJson } from "../../lib/storage";
 import { describeSearch, suggestChanges } from "../../lib/suggestions";
+import useNow from "../../lib/useNow";
 import usePageTitle from "../../lib/usePageTitle";
 import { usualFoods, usualPrayerPlaces } from "../../lib/usualKinds";
 import { usePlaces } from "../../lib/usePlaces";
 import { FactIcon } from "../icons";
+import SpellingNote from "../find/SpellingNote";
 import NotFound from "../layout/NotFound";
 import Dropdown from "../controls/Dropdown";
 import AreaLinks from "./AreaLinks";
@@ -71,6 +76,7 @@ const Explore = ({ type, country, pathArea }) => {
   const area = pathArea || params.get("area") || "";
   const only = params.get("only") || "";
   const food = params.get("food") || "";
+  const openNow = type === "restaurants" && params.get("open") === "now";
   const kind =
     type === "mosques" && PRAYER_KINDS.some(({ key }) => key === params.get("kind")) ? params.get("kind") : "";
   const position = usePosition();
@@ -103,6 +109,12 @@ const Explore = ({ type, country, pathArea }) => {
 
   const { places, loading, error, refetch } = usePlaces(type, country.code);
   const areas = useMemo(() => countAreas(places), [places]);
+  const { search, corrected, suggestion } = useMemo(() => checkQuery(places, query), [places, query]);
+  const withHours = useMemo(() => places.filter(({ hours }) => hours).length, [places]);
+  // Without "open now" the time doesn't matter, so the list keeps still.
+  const clock = useNow();
+  const minute = openNow ? Math.floor(clock.getTime() / 60000) : 0;
+  const now = useMemo(() => new Date(minute * 60000), [minute]);
   // On the page of an area or town, only the towns in the same area.
   const towns = useMemo(() => {
     const around = findTown(country.code, area)?.area || area;
@@ -129,18 +141,18 @@ const Explore = ({ type, country, pathArea }) => {
     );
   }, [isNear, places, position.coords]);
   const results = useMemo(() => {
-    const found = filterPlaces(places, { query, area, food, kind, filters, sort: sort === "near" ? defaultSort : sort });
+    const found = filterPlaces(places, { query: search, area, food, kind, filters, openNow, sort: sort === "near" ? defaultSort : sort }, now);
     // Places without a known location go last.
     return distances
       ? found.sort((a, b) => (distances.get(a.id) ?? Infinity) - (distances.get(b.id) ?? Infinity))
       : found;
-  }, [places, query, area, food, kind, filters, sort, defaultSort, distances]);
+  }, [places, search, area, food, kind, filters, openNow, now, sort, defaultSort, distances]);
   const hiddenByRules = useMemo(
     () =>
       rules.length > 0
-        ? filterPlaces(places, { query, area, food, kind, filters: only.split(",").filter(Boolean) }).length - results.length
+        ? filterPlaces(places, { query: search, area, food, kind, openNow, filters: only.split(",").filter(Boolean) }, now).length - results.length
         : 0,
-    [rules, places, query, area, food, kind, only, results.length]
+    [rules, places, search, area, food, kind, openNow, now, only, results.length]
   );
 
   // Changing any filter starts the list again and drops the open place.
@@ -181,8 +193,8 @@ const Explore = ({ type, country, pathArea }) => {
     setParams(next, { replace: true });
   };
 
-  const hasFilters = Boolean(query || area || food || kind || only);
-  const clearFilters = () => update({ q: "", area: "", food: "", kind: "", only: "" });
+  const hasFilters = Boolean(query || area || food || kind || only || openNow);
+  const clearFilters = () => update({ q: "", area: "", food: "", kind: "", only: "", open: "" });
   const toggleFilter = (key) =>
     update({
       only: (filters.includes(key) ? filters.filter((f) => f !== key) : [...filters, key])
@@ -202,8 +214,8 @@ const Explore = ({ type, country, pathArea }) => {
       ? [chosenKind.one, chosenKind.many]
       : ["place to pray", "places to pray"];
   const suggestions = useMemo(
-    () => (results.length === 0 && !loading ? suggestChanges(places, { query, area, food, kind, filters }) : []),
-    [results.length, loading, places, query, area, food, kind, filters]
+    () => (results.length === 0 && !loading ? suggestChanges(places, { query: search, area, food, kind, filters, openNow }, now) : []),
+    [results.length, loading, places, search, area, food, kind, filters, openNow, now]
   );
   const countText = loading
     ? `Loading ${noun[1]}…`
@@ -273,9 +285,24 @@ const Explore = ({ type, country, pathArea }) => {
                   </button>
                 );
               })}
+              <button
+                type="button"
+                className="filter-chip"
+                aria-pressed={openNow}
+                onClick={() => update({ open: openNow ? "" : "now" })}
+              >
+                <OpenIcon aria-hidden="true" />
+                Open now
+              </button>
             </div>
           )}
 
+          <SpellingNote query={query} corrected={corrected} suggestion={suggestion} onPick={(value) => update({ q: value })} />
+          {openNow && !loading && (
+            <p className="explore__message">
+              {`We know the hours of ${withHours.toLocaleString("en")} of ${places.length.toLocaleString("en")} restaurants in ${country.name}. The others are left out.`}
+            </p>
+          )}
           {sort === "near" && POSITION_MESSAGES[position.status] && (
             <p className="explore__message" role="alert">{POSITION_MESSAGES[position.status]}</p>
           )}
@@ -309,6 +336,12 @@ const Explore = ({ type, country, pathArea }) => {
                     Clear search and filters
                   </button>
                 )}
+                {!loading && results.length > 0 && (
+                  <Link className="button" to={mapPath(type, country.code, area || search ? results : [], openNow)}>
+                    <MapIcon aria-hidden="true" />
+                    Map
+                  </Link>
+                )}
                 <Dropdown
                   label="Sort by"
                   hideLabel
@@ -326,7 +359,7 @@ const Explore = ({ type, country, pathArea }) => {
                 <LoadingCards count={6} withArt={type === "restaurants"} kind={type === "restaurants" ? "restaurant" : "mosque"} />
               ) : results.length === 0 ? (
                 <div className="notice">
-                  <h2>{describeSearch({ query, area, food, kind, filters }, noun[1])}</h2>
+                  <h2>{describeSearch({ query, area, food, kind, filters, openNow }, noun[1])}</h2>
                   {suggestions.length > 0 ? (
                     <>
                       <p>These come close:</p>

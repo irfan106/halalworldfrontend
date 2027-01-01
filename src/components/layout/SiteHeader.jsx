@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Drawer } from "@mui/material";
+import NearMeIcon from "@mui/icons-material/NearMeOutlined";
+import SearchIcon from "@mui/icons-material/Search";
 import MenuIcon from "@mui/icons-material/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
@@ -95,6 +97,13 @@ const MainNav = () => {
             </React.Fragment>
           );
         })}
+        <Link
+          to="/near"
+          className={!openId && location.pathname === "/near" ? "site-nav__group site-nav__link active" : "site-nav__group site-nav__link"}
+          aria-current={location.pathname === "/near" ? "page" : undefined}
+        >
+          Near me
+        </Link>
       </nav>
       {openId && <div className="nav-scrim" />}
     </>
@@ -117,7 +126,11 @@ const SiteHeader = () => {
         <MainNav />
 
         <div className="site-header__end">
-          <SettingsButton />
+          <NavLink to="/search" className="nav-link">
+            <SearchIcon aria-hidden="true" />
+            <span>Search</span>
+          </NavLink>
+          <SettingsButton className="nav-link nav-link--rules" />
           <NavLink to="/saved" className="nav-link">
             <BookmarkBorderIcon aria-hidden="true" />
             <span>Saved</span>
@@ -144,6 +157,13 @@ const SiteHeader = () => {
           <button type="button" className="menu-button" aria-label="Close menu" onClick={closeMenu}>
             <CloseIcon />
           </button>
+          <section className="mobile-menu__first">
+            <Link to="/near" aria-current={isCurrent("/near", location)} onClick={closeMenu}>
+              <NearMeIcon aria-hidden="true" />
+              Near me
+            </Link>
+            <SettingsButton className="mobile-menu__rules" />
+          </section>
           {NAV_GROUPS.map((group) => (
             <section key={group.id} aria-labelledby={`menu-${group.id}`}>
               <h2 id={`menu-${group.id}`}>{group.label}</h2>

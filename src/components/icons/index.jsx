@@ -147,6 +147,28 @@ export const RamadanIcon = (props) => (
   </Icon>
 );
 
+export const QiblaIcon = (props) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5Z" />
+  </Icon>
+);
+
+// A suitcase with a crescent.
+export const TravelPrayerIcon = (props) => (
+  <Icon {...props}>
+    <path d="M5 7.500h14a1.5 1.5 0 0 1 1.5 1.500v10a1.5 1.5 0 0 1-1.5 1.500H5A1.5 1.5 0 0 1 3.5 19V9A1.5 1.5 0 0 1 5 7.500ZM8.5 7.500V5A1.5 1.5 0 0 1 10 3.500h4A1.5 1.5 0 0 1 15.5 5v2.5" />
+    <path d="M13.6 11a3.2 3.2 0 1 0 1.4 4.6 2.7 2.7 0 1 1-1.4-4.600Z" />
+  </Icon>
+);
+
+export const CalendarIcon = (props) => (
+  <Icon {...props}>
+    <path d="M4 5.500h16v15H4ZM4 9.800h16M8 3.200v4M16 3.200v4" />
+    <path d="M12 12.600v3l2 1.2" />
+  </Icon>
+);
+
 export const AirportIcon = (props) => (
   <Icon {...props}>
     <path d="M20.4 3.6c-1.1-1.1-2.7-.7-3.6.2l-3.3 3.3-8.6-2-1.4 1.4 7 3.8-3.2 3.3-2.6-.4-1.2 1.2 3.9 2.1 2.1 3.9 1.2-1.2-.4-2.6 3.3-3.2 3.8 7 1.4-1.4-2-8.6 3.3-3.3c1-.8 1.4-2.4.3-3.5Z" />

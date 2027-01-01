@@ -1,12 +1,15 @@
 import { COUNTRY_LIST } from "../../lib/countries";
 import {
   AirportIcon,
+  CalendarIcon,
   IngredientsIcon,
   MosqueIcon,
+  QiblaIcon,
   RamadanIcon,
   RestaurantIcon,
   ShopIcon,
   StoreIcon,
+  TravelPrayerIcon,
   TripIcon,
   CityIcon,
 } from "../icons";
@@ -80,6 +83,38 @@ export const NAV_GROUPS = [
           ["Toronto", "/trip/ramadan?city=toronto"],
         ],
       },
+      {
+        title: "Qibla compass",
+        text: "Which way to face.",
+        to: "/qibla",
+        Icon: QiblaIcon,
+        links: [
+          ["Tokyo", "/qibla?city=tokyo"],
+          ["Seoul", "/qibla?city=seoul"],
+          ["Toronto", "/qibla?city=toronto"],
+        ],
+      },
+      {
+        title: "Praying while you travel",
+        text: "Shortening and combining, by school.",
+        to: "/travel-prayers",
+        Icon: TravelPrayerIcon,
+        links: [
+          ["Hanafi", "/travel-prayers?school=hanafi"],
+          ["Shafi'i", "/travel-prayers?school=shafii"],
+          ["Maliki", "/travel-prayers?school=maliki"],
+        ],
+      },
+      {
+        title: "Prayer times for your calendar",
+        text: "A file for your trip, no account.",
+        to: "/prayer-calendar",
+        Icon: CalendarIcon,
+        links: [
+          ["Five prayers", "/prayer-calendar?show=prayers"],
+          ["Ramadan", "/prayer-calendar?show=ramadan"],
+        ],
+      },
     ],
   },
   {
@@ -121,9 +156,9 @@ export const NAV_GROUPS = [
   },
 ];
 
-const GROUP_BY_SECTION = { restaurants: "eat", shops: "eat", numbers: "eat", mosques: "pray", trip: "travel" };
+const GROUP_BY_SECTION = { restaurants: "eat", shops: "eat", numbers: "eat", mosques: "pray", qibla: "pray", trip: "travel" };
 
 export const groupForPath = (pathname) => {
-  if (/^\/trip\/(airports|ramadan)/.test(pathname)) return "pray";
+  if (/^\/(trip\/(airports|ramadan)|travel-prayers|prayer-calendar)/.test(pathname)) return "pray";
   return GROUP_BY_SECTION[pathname.split("/")[1]];
 };

@@ -18,8 +18,10 @@ const {
 const { countAreas, countTowns, describeFact, FACTS, filterPlaces, placePath, shortAddress, toPlace } = require("../src/lib/places");
 const { PAGE_DATA_ID } = require("../src/lib/pageData");
 const { DAY_NAMES, describeDay } = require("../src/lib/hours");
+const { INDEX_FILE, toIndexRow } = require("../src/lib/placeIndex");
 const { addExtras, copyOf, fromOpenStreetMap, isFromMap, tidyPlaces } = require("../src/lib/placeExtras");
 const { countProvinces, provinceOf } = require("../src/lib/shops");
+const { describeBearing, qiblaBearing } = require("../src/lib/qibla");
 const { toStructuredData } = require("../src/lib/structuredData");
 const { airportPath, AIRPORTS } = require("../src/data/airports");
 const { CITIES } = require("../src/data/cities");
@@ -32,6 +34,7 @@ const morePlaces = {
 };
 const shops = require("../src/data/shops.json");
 const { STORE_WORDS } = require("../src/data/storeWords");
+const { RULE_TITLES, SCHOOLS } = require("../src/data/travelPrayers");
 
 const BUILD = path.join(__dirname, "..", "build");
 const SITE = (process.env.SITE_URL || MAIN_SITE).replace(/\/$/, "");
@@ -331,11 +334,19 @@ const writeFixedPages = (additives) => {
       const { area, country } = CITIES.find((city) => listPath("restaurants", city.country, city.area) === route);
       return a(route, listTitle("restaurants", country, area));
     });
+  const prayPages = ["/qibla", "/travel-prayers", "/prayer-calendar"];
   const tripPages = ["/trip/route", "/trip/ramadan", "/trip/airports", "/trip/convenience-stores"];
 
   const bodies = {
-    "/": p(PAGES["/"].description) + ul([...lists, ...cities]) + ul([...pages(["/numbers", "/trip", ...tripPages, "/about", "/contact"]), ...guides]),
+    "/": p(PAGES["/"].description) + ul([...lists, ...cities]) + ul([...pages(["/near", "/numbers", "/trip", ...tripPages, ...prayPages, "/about", "/contact"]), ...guides]),
     "/trip": p(PAGES["/trip"].description) + ul([...pages(tripPages), ...guides]),
+    "/qibla":
+      p(PAGES["/qibla"].description) +
+      ul(CITIES.map(({ name, coords }) => escape(`${name}: ${describeBearing(qiblaBearing(coords)).toLowerCase()}, ${Math.round(qiblaBearing(coords))}° from north`))),
+    "/travel-prayers":
+      p(PAGES["/travel-prayers"].description) +
+      SCHOOLS.map((school) => `<h2>${escape(school.name)}</h2>${ul(RULE_TITLES.map(([key, title]) => escape(`${title}: ${school[key].answer}. ${school[key].text}`)))}`).join(""),
+    "/prayer-calendar": p(PAGES["/prayer-calendar"].description) + ul([a("/trip/ramadan", PAGES["/trip/ramadan"].title)]),
     "/trip/ramadan": p(PAGES["/trip/ramadan"].description) + ul(CITIES.map(({ name, country }) => escape(`${name}, ${COUNTRIES[country].name}`))),
     "/trip/airports": p(PAGES["/trip/airports"].description) + AIRPORTS.map((airport) => `<h2>${a(airportPath(airport), `${airport.name} Airport (${airport.code})`)}</h2>${airportRooms(airport)}`).join(""),
     "/trip/convenience-stores": p(PAGES["/trip/convenience-stores"].description) + Object.values(STORE_WORDS).map(storeText).join(""),
@@ -390,11 +401,13 @@ const main = async () => {
   ]);
   const additives = listAdditives(additiveRows);
 
+  const indexRows = [];
   lists.forEach(({ type, country }, index) => {
     // Closed places get no page, so search engines drop them.
     const { places } = tidyPlaces(placeLists[index]);
     writeLists(type, country, places);
     places.forEach((place) => writePlace(place));
+    indexRows.push(...places.map(toIndexRow));
     // Links to a second copy still work, and point search engines to the first.
     placeLists[index].forEach(({ id }) => {
       const kept = places.find((place) => place.id === copyOf(id));
@@ -405,6 +418,7 @@ const main = async () => {
   additives.forEach((additive) => writeAdditive(additive, additives));
   Object.keys(COUNTRIES).forEach(writeShops);
   writeFixedPages(additives);
+  fs.writeFileSync(path.join(BUILD, INDEX_FILE), JSON.stringify(indexRows));
 
   fs.writeFileSync(
     path.join(BUILD, "sitemap.xml"),

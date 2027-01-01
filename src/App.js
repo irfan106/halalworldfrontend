@@ -34,6 +34,11 @@ const LastCountry = ({ section }) => {
 // Pages that most visits don't open are loaded when they're needed.
 const ComparePage = lazy(() => import("./components/saved/ComparePage"));
 const ShopsPage = lazy(() => import("./components/shops/ShopsPage"));
+const SearchPage = lazy(() => import("./components/find/SearchPage"));
+const NearPage = lazy(() => import("./components/find/NearPage"));
+const QiblaPage = lazy(() => import("./components/pray/QiblaPage"));
+const TravelPrayersPage = lazy(() => import("./components/pray/TravelPrayersPage"));
+const PrayerCalendarPage = lazy(() => import("./components/pray/PrayerCalendarPage"));
 const TripPage = lazy(() => import("./components/trip/TripPage"));
 const RoutePlanner = lazy(() => import("./components/trip/RoutePlanner"));
 const GuidePage = lazy(() => import("./components/trip/GuidePage"));
@@ -103,6 +108,11 @@ const App = () => (
           <Route path="/mosques/:countryId/:slug?" element={<ListOrPlace type="mosques" />} />
           <Route path="/shops" element={<LastCountry section="shops" />} />
           <Route path="/shops/:countryId" element={<ShopsPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/near" element={<NearPage />} />
+          <Route path="/qibla" element={<QiblaPage />} />
+          <Route path="/travel-prayers" element={<TravelPrayersPage />} />
+          <Route path="/prayer-calendar" element={<PrayerCalendarPage />} />
           <Route path="/trip" element={<TripPage />} />
           <Route path="/trip/route" element={<RoutePlanner />} />
           <Route path="/trip/guides/:cityId" element={<GuidePage />} />

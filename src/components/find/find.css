@@ -1,0 +1,369 @@
+.explore-search--all,
+.explore-search--near {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.explore-search--near {
+  max-width: 620px;
+}
+
+.explore-head__top > p {
+  max-width: 34em;
+}
+
+.find {
+  padding-bottom: 96px;
+}
+
+.find h2 {
+  font-size: 1.5rem;
+}
+
+.find-start {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  min-height: 240px;
+}
+
+.find-start p {
+  color: var(--muted);
+}
+
+.find-count:empty {
+  display: none;
+}
+
+.find-count {
+  font: 700 1.25rem/1.4 var(--display);
+}
+
+.find-group {
+  margin-top: 36px;
+}
+
+.find-group h2 span {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
+.find-group > .button {
+  margin-top: 16px;
+}
+
+.find-group > ul {
+  margin-top: 16px;
+}
+
+.find-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.find-row,
+.find-city {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+}
+
+.find-row__text,
+.find-city > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+:is(.find-row, .find-city, .map-card) h3 {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+:is(.find-row, .find-city, .map-card) h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:is(.find-row, .find-city, .map-card) h3 a:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+:is(.find-row, .find-city, .map-card) p {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.find-row--selected {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+
+.find-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--green-tint);
+  color: var(--green);
+  font-size: 1.375rem;
+}
+
+.find-icon--restaurants {
+  background: var(--turmeric);
+  color: var(--ink);
+}
+
+.find-icon--mosques {
+  background: var(--green);
+  color: #fff;
+}
+
+.find-icon--shops {
+  background: #25627d;
+  color: #fff;
+}
+
+.find-row__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--muted);
+}
+
+.find-row .place-card__now {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+/* The links line up along the bottom of a row of cards. */
+.find-row__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-weight: 600;
+}
+
+/* The list beside the map. */
+.near {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 32px;
+  margin-top: 24px;
+}
+
+.near__map {
+  position: sticky;
+  top: calc(var(--header-height) + 16px);
+  grid-column: 2;
+  grid-row: 1;
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+.near__list {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.near__list section + section {
+  margin-top: 32px;
+}
+
+.near__list .find-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.near__list .place-cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.near__list section > .button {
+  margin-top: 16px;
+}
+
+.near__list .notice {
+  padding-top: 8px;
+}
+
+.near__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.near__none {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.place-map {
+  position: relative;
+  height: min(680px, calc(100vh - var(--header-height) - 32px));
+  overflow: hidden;
+  border-radius: 28px;
+  background: #e4eee8;
+}
+
+/* The map library sets its own position, so this only gives it the height. */
+.place-map__canvas {
+  height: 100%;
+  font-family: var(--text);
+}
+
+.place-map:fullscreen,
+.place-map.maplibregl-pseudo-fullscreen {
+  height: 100%;
+  border-radius: 0;
+}
+
+.place-map__note {
+  position: absolute;
+  inset: 50% 24px auto;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Where distances are measured from. */
+.place-map__origin {
+  pointer-events: none;
+  width: 20px;
+  height: 20px;
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.place-map__origin--me {
+  border: 3px solid #fff;
+  background: #1f6fd1;
+  box-shadow: 0 0 0 7px rgb(31 111 209 / 25%);
+}
+
+.place-map .maplibregl-ctrl-group {
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+.place-map .maplibregl-ctrl-group:not(:empty) {
+  box-shadow: 0 1px 4px rgb(15 40 26 / 25%);
+}
+
+.place-map .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+}
+
+.place-map .maplibregl-cooperative-gesture-screen {
+  background: rgb(15 40 26 / 55%);
+  font: 600 1.125rem/1.4 var(--text);
+}
+
+.near__here {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* The map credit stays readable under it. */
+.map-card {
+  position: absolute;
+  inset: auto 14px 42px;
+  display: flex;
+  gap: 14px;
+  max-width: 460px;
+  padding: 16px 8px 16px 16px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 4px 20px rgb(15 40 26 / 25%);
+}
+
+.map-card > div {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.map-card .menu-button {
+  flex: none;
+  margin-top: -8px;
+}
+
+@media (max-width: 1060px) {
+  .find-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .near {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .near {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .near__map {
+    position: static;
+    grid-column: 1;
+  }
+
+  .near__list {
+    grid-row: 2;
+  }
+
+  .place-map {
+    height: min(460px, 62vh);
+  }
+}
+
+@media (max-width: 480px) {
+  .map-card {
+    padding: 12px 4px 12px 18px;
+  }
+
+  .map-card .find-icon {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .find-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .explore-search--all,
+  .explore-search--near {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

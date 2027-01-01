@@ -2,17 +2,20 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import MapIcon from "@mui/icons-material/MapOutlined";
 import ClockIcon from "@mui/icons-material/Schedule";
 import { listTitle } from "../../lib/pageMeta";
 import { COUNTRIES } from "../../lib/countries";
 import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
-import { countProvinces, countShopTypes, filterShops, SHOP_TYPES } from "../../lib/shops";
+import { mapPath } from "../../lib/nearby";
+import { checkShopQuery, countProvinces, countShopTypes, filterShops, SHOP_TYPES } from "../../lib/shops";
 import usePageTitle from "../../lib/usePageTitle";
 import { usualShops } from "../../lib/usualKinds";
 import Dropdown from "../controls/Dropdown";
 import ExploreHead from "../explore/ExploreHead";
 import PicturePicker from "../explore/PicturePicker";
 import { LoadingCards } from "../explore/PlaceCard";
+import SpellingNote from "../find/SpellingNote";
 import NotFound from "../layout/NotFound";
 import { GoodsArt, shopBackdrop } from "./ShopArt";
 import ShopCard from "./ShopCard";
@@ -66,13 +69,14 @@ const Shops = ({ country }) => {
     return listed.length >= MIN_TYPES ? listed : [];
   }, [shops, loading, country.code]);
   const hasHours = shops.filter(({ hours }) => hours).length >= MIN_SHOPS;
+  const { search, corrected, suggestion } = useMemo(() => checkShopQuery(shops, query), [shops, query]);
   const results = useMemo(() => {
-    const found = filterShops(shops, { query, area, type, openNow, sort }).map((shop) => ({
+    const found = filterShops(shops, { query: search, area, type, openNow, sort }).map((shop) => ({
       shop,
       km: isNear ? distanceKm(position.coords, shop) : undefined,
     }));
     return isNear ? found.sort((a, b) => a.km - b.km) : found;
-  }, [shops, query, area, type, openNow, sort, isNear, position.coords]);
+  }, [shops, search, area, type, openNow, sort, isNear, position.coords]);
 
   // Changing any filter starts the list again.
   const update = (changes) => {
@@ -125,6 +129,7 @@ const Shops = ({ country }) => {
         )}
 
         <section aria-label="Results">
+          <SpellingNote query={query} corrected={corrected} suggestion={suggestion} onPick={(value) => update({ q: value })} />
           {sort === "near" && POSITION_MESSAGES[position.status] && (
             <p className="explore__message" role="alert">{POSITION_MESSAGES[position.status]}</p>
           )}
@@ -154,6 +159,15 @@ const Shops = ({ country }) => {
                     <CloseIcon aria-hidden="true" />
                     Clear search and filters
                   </button>
+                )}
+                {results.length > 0 && (
+                  <Link
+                    className="button"
+                    to={mapPath("shops", country.code, area || search ? results.map(({ shop }) => shop) : [], openNow)}
+                  >
+                    <MapIcon aria-hidden="true" />
+                    Map
+                  </Link>
                 )}
                 <Dropdown
                   label="Sort by"

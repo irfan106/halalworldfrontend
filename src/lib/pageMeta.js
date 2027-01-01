@@ -35,6 +35,23 @@ export const PAGES = {
     title: "Halal food in convenience stores in Japan and South Korea",
     description: "The Japanese and Korean words to look for on food labels, and what to ask the shop.",
   },
+  "/qibla": {
+    title: "Qibla direction and compass",
+    description: "Which way to face for prayer in Japan, South Korea and Canada. Use your phone as a compass, or follow a plain direction on a laptop.",
+  },
+  "/travel-prayers": {
+    title: "Praying while you travel: shortening and combining",
+    description: "When prayers can be shortened or combined on a trip, by school: how far, how many days, and where each rule comes from.",
+  },
+  "/prayer-calendar": {
+    title: "Prayer times for your calendar",
+    description: "Download prayer times or Ramadan times for your trip as a calendar file, for cities in Japan, South Korea and Canada. No account needed.",
+  },
+  "/near": {
+    title: "Halal food, mosques and shops near me, on a map",
+    description: "See the closest halal restaurants, places to pray and halal shops on one map, in Japan, South Korea and Canada.",
+  },
+  "/search": { title: "Search", description: "Search restaurants, mosques, shops, cities and E-numbers.", isPrivate: true },
   "/numbers": {
     title: "Halal ingredient and E-number checker",
     description: "Scan a barcode, photograph or paste a food label to see which additives are halal, doubtful or haram, or look up an E-number such as E471.",
