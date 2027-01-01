@@ -85,3 +85,10 @@ test("says so when only the name says halal", () => {
   const row = { _id: "osm-n3", name: "Osaka Halal Restaurant", prefecture: "Osaka", location: "Osaka", coords: [34.7, 135.4], byName: true };
   expect(fromOpenStreetMap(row, "restaurants", "jp").description).toMatch(/^It has halal in its name/);
 });
+
+test("a description from another place is replaced", () => {
+  const [[id, text]] = Object.entries(fixes.descriptions);
+  const fixed = toPlace({ _id: id, name: "Sushiken Asakusa", description: "Doner kebab sandwich" }, "restaurants", "jp");
+  expect(fixed.description).toBe(text);
+  expect(fixed.foods.map(({ key }) => key)).toEqual(["sushi"]);
+});

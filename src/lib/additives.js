@@ -1,4 +1,4 @@
-import { HARMLESS_WORDS, isOtherLanguage, LOCAL_ADDITIVES, SHARED_FACTORY, UNNAMED_EMULSIFIER, WARNING_WORDS } from "./labelWords";
+import { HARMLESS_WORDS, isOtherLanguage, LOCAL_ADDITIVES, SHARED_FACTORY, UNNAMED_EMULSIFIER, UNNAMED_EMULSIFIER_MEANING, WARNING_WORDS } from "./labelWords";
 
 // Finds E-numbers, additive names and a few warning words in label text.
 
@@ -178,6 +178,26 @@ const LABEL_NAMES = {
   "sodium bicarbonate": "500",
   "gum arabic": "414",
   "xanthan gum": "415",
+  // Malay and Indonesian
+  lesitin: "322",
+  gliserin: "422",
+  gliserol: "422",
+  monogliserida: "471",
+  digliserida: "471",
+  "mono dan digliserida": "471",
+  "mono- dan digliserida": "471",
+  "mono dan digliserid": "471",
+  karmin: "120",
+  kokineal: "120",
+  sistein: "920",
+  "l-sistein": "920",
+  syelek: "904",
+  "magnesium stearat": "470b",
+  "dinatrium inosinat": "631",
+  "dinatrium 5'-inosinat": "631",
+  "dinatrium ribonukleotida": "635",
+  "dinatrium 5'-ribonukleotida": "635",
+  "propilen glikol": "1520",
 };
 
 // Gelatine is INS 428 outside Europe, and talc and magnesium silicate share 553.
@@ -268,10 +288,12 @@ export const findByNumber = (index, number) => {
 const CODE_PATTERN = /(^|[^\p{L}\d])((?:E|INS)[\s-]?(\d{3,4})([a-g])?(?![\p{L}\d])(?:\s?\([ivx]+\))?)/giu;
 // "colour 129", "Thickener: 1420"
 const JOB_NUMBER_PATTERN = new RegExp(
-  `((?:${JOB_NAMES.flatMap(([, names]) => names).join("|")}|preservatives|colou?rs|emulsifiers|stabili[sz]ers?|thickeners|humectants)[\\s:]+)(\\d{3,4}[a-g]?)(?![\\p{L}\\d%])`,
+  `((?:${JOB_NAMES.flatMap(([, names]) => names).join("|")}|preservatives|colou?rs|emulsifiers|stabili[sz]ers?|thickeners|humectants|pengemulsi|penstabil|pemekat|pengental|pewarna|pengawet)[\\s:]+)(\\d{3,4}[a-g]?)(?![\\p{L}\\d%])`,
   "giu"
 );
-const BARE_NUMBER_PATTERN = /(\()(\d{3,4}[a-g]?)(?=\))/gi;
+// "(471)", "(322, 476)", "（300、301）": brackets with only numbers in them.
+const BRACKETED_NUMBERS = /[(（]((?:\d{3,4}[a-g]?(?:\s?\([ivx]+\))?|[\s,，、;/&+]|and|dan|และ)+)[)）]/gi;
+const BARE_NUMBER = /()(\d{3,4}[a-g]?)/gi;
 
 const labelWords = [...WARNING_WORDS.map(([word]) => word), ...HARMLESS_WORDS].sort((a, b) => b.length - a.length);
 const LATIN_WARNING_PATTERN = new RegExp(
@@ -306,12 +328,14 @@ export const scanLabel = (text, index) => {
     add(match, additive ? { additive } : { unknownCode: `E${number}` });
   }
   // "emulsifier (471)": a bare number only counts if we recognise it.
-  [BARE_NUMBER_PATTERN, JOB_NUMBER_PATTERN].forEach((pattern) => {
-    for (const match of text.matchAll(pattern)) {
-      const additive = findByNumber(index, match[2]);
-      if (additive) add(match, { additive });
-    }
-  });
+  const addNumber = (match, offset = 0) => {
+    const additive = findByNumber(index, match[2]);
+    if (additive) add({ ...match, index: match.index + offset }, { additive });
+  };
+  for (const match of text.matchAll(JOB_NUMBER_PATTERN)) addNumber(match);
+  for (const group of text.matchAll(BRACKETED_NUMBERS)) {
+    for (const match of group[1].matchAll(BARE_NUMBER)) addNumber(match, group.index + 1);
+  }
   if (index.namePattern) {
     for (const match of text.matchAll(index.namePattern)) {
       add(match, { additive: index.byName.get(match[2].toLowerCase()) });
@@ -332,9 +356,9 @@ export const scanLabel = (text, index) => {
     }
   });
 
-  for (const match of text.matchAll(UNNAMED_EMULSIFIER[0])) {
-    add(match, { warning: UNNAMED_EMULSIFIER[1], status: "warning" });
-  }
+  UNNAMED_EMULSIFIER.forEach((pattern) => {
+    for (const match of text.matchAll(pattern)) add(match, { warning: UNNAMED_EMULSIFIER_MEANING, status: "warning" });
+  });
 
   // Keep the earliest, longest match where matches overlap.
   hits.sort((a, b) => a.start - b.start || b.end - a.end);

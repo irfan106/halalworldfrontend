@@ -1,0 +1,173 @@
+/* A product's picture, or an icon for what was scanned. */
+.product-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--green);
+}
+
+.product-picture svg {
+  font-size: 1.875rem;
+}
+
+.product-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-picture img[hidden] {
+  display: none;
+}
+
+.recent-checks {
+  margin-top: 40px;
+}
+
+.recent-checks__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-bottom: 16px;
+}
+
+.recent-checks__top h2 {
+  font-size: 1.5rem;
+}
+
+.recent-checks ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A small packet: the band along its edge has the colour of the answer. */
+.recent-checks li > button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  padding: 14px 16px 14px 22px;
+  border: 0;
+  border-radius: 24px;
+  background: linear-gradient(90deg, var(--packet) 8px, #fff 8px);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.recent-checks li > button:hover strong {
+  color: var(--green);
+}
+
+.recent-checks li > button[aria-current] {
+  outline: 2px solid var(--ink);
+}
+
+.recent-checks li > button:focus-visible {
+  outline: 3px solid var(--turmeric);
+  outline-offset: 2px;
+}
+
+.recent-checks li span:not(.product-picture) {
+  display: grid;
+  min-width: 0;
+}
+
+.recent-checks .product-picture {
+  width: 52px;
+  height: 52px;
+}
+
+.recent-checks .product-picture svg {
+  font-size: 1.5rem;
+}
+
+.recent-checks strong {
+  font: 700 1.0625rem/1.3 var(--display);
+}
+
+.recent-checks :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-checks small {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.recent-checks em {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  font-style: normal;
+}
+
+.recent-checks > .button {
+  margin-top: 16px;
+}
+
+/* On the coloured wrapper, under the answer. */
+.keep-product {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-bottom: 20px;
+}
+
+.keep-product label,
+.keep-product p {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.keep-product .field {
+  width: 260px;
+  border-color: transparent;
+}
+
+.keep-product .button {
+  border-color: transparent;
+}
+
+.keep-product :is(a, .text-button) {
+  color: inherit;
+  font-weight: 600;
+}
+
+@media (max-width: 1080px) {
+  .recent-checks ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .recent-checks {
+    margin-top: 28px;
+  }
+
+  .recent-checks ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .keep-product .field,
+  .keep-product .button {
+    width: 100%;
+  }
+}

@@ -91,6 +91,9 @@
   font: 400 1.0625rem/1.85 var(--text);
   letter-spacing: normal;
   white-space: pre-wrap;
+  /* Paragraphs break lines more prettily than text boxes do, and then the marks
+     slide away from their words. */
+  text-wrap: wrap;
   overflow-wrap: anywhere;
 }
 
@@ -477,4 +480,11 @@
     padding-inline: 14px;
     line-height: 1.3;
   }
+}
+
+.findings a {
+  grid-column: 1 / -1;
+  justify-self: start;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }

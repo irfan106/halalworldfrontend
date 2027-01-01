@@ -1,5 +1,6 @@
 import React from "react";
 import BookmarkIcon from "@mui/icons-material/BookmarkBorder";
+import ListIcon from "@mui/icons-material/PlaylistAddCheck";
 import HistoryIcon from "@mui/icons-material/History";
 import LocationIcon from "@mui/icons-material/MyLocation";
 import RulesIcon from "@mui/icons-material/Tune";
@@ -8,7 +9,7 @@ import { VERDICTS } from "../../lib/additives";
 import usePageTitle from "../../lib/usePageTitle";
 import { COUNTS_VISITS } from "../../lib/visits";
 import Contribute from "../home/Contribute";
-import { FactIcon, MuslimMenuIcon } from "../icons";
+import { BarcodeIcon, FactIcon, MuslimMenuIcon } from "../icons";
 import VerdictIcon from "../ingredients/VerdictIcon";
 import PassportScene from "./PassportScene";
 import SourceArt from "./SourceArt";
@@ -67,6 +68,8 @@ const KEPT = [
   [BookmarkIcon, "Saved places", "Kept in your browser until you clear its data."],
   [RulesIcon, "Your halal rules", "Kept in your browser, along with your text size."],
   [HistoryIcon, "Recently viewed", "Only the last six, kept in your browser."],
+  [BarcodeIcon, "Products you checked", "The text of the last twelve labels, kept in your browser. Your photos aren't kept."],
+  [ListIcon, "Shopping list", "Kept in your browser until you take things off."],
 ];
 
 // Each word wears the colour it has on the site.
@@ -162,8 +165,10 @@ const About = () => {
           <p className="about__note">
             When you scan a barcode, the product and its ingredients come from{" "}
             <Source href="https://world.openfoodfacts.org">Open Food Facts</Source>, which volunteers fill in, under the{" "}
-            <Source href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</Source>. Recipes change, so
-            compare it with your packet.
+            <Source href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</Source>. For Korean products it
+            lacks, we can look in the open data of{" "}
+            <Source href="https://www.foodsafetykorea.go.kr">Korea's Ministry of Food and Drug Safety</Source>. Recipes change,
+            so compare it with your packet.
           </p>
           <p className="about__note">
             E-number names follow the{" "}
@@ -205,7 +210,7 @@ const About = () => {
           </ul>
           <p className="about__note">
             Three things do leave your device, only when you use them. A barcode number goes to Open Food Facts to find the
-            product. A photo of ingredients goes to{" "}
+            product, and a Korean one can also go to our server to look in the Korean food ministry's data. A photo of ingredients goes to{" "}
             <Source href="https://cloud.google.com/vision/docs/data-usage">Google's text reader</Source>, which doesn't save
             it, and neither do we. The map loads the area you look at from{" "}
             <Source href="https://openfreemap.org/privacy/">OpenFreeMap</Source>, which uses no cookies.

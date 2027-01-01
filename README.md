@@ -35,10 +35,12 @@ This repository holds the website. It is a React app that reads its listings fro
   station, pick a type of food, or sort by distance from you. Filter by halal certified, no pork, no alcohol,
   prayer room and Muslim menu. "Open now" covers the restaurants whose hours are known, and says how many that is.
 - **Halal shops:** 189 supermarkets, groceries, butchers and spice shops, with an "Open now" filter.
-- **Ingredient checker:** scan a barcode, photograph the ingredients or paste them, in English, Japanese, Korean or
-  French, and see which are halal,
-  depend on their source, are doubtful or are haram. The 435 additives can be searched too,
+- **Ingredient checker:** scan a barcode, photograph the ingredients or paste them, in English, French, Japanese,
+  Korean, Chinese, Thai, Malay or Indonesian, and see which are halal,
+  depend on their source, are doubtful or are haram. Products you checked can be reopened, and go on a shopping list
+  with their answers, all kept in the browser. The 435 additives can be searched too,
   and each has its own page, such as `/numbers/e471`.
+- **Halal swaps:** what to cook with instead of mirin, wine, gelatin, lard and more, with a source for each.
 
 ### Pray
 
@@ -191,7 +193,8 @@ src/
     shops/           Halal shops
     ingredients/     Ingredient checker and additive list
     trip/            Routes, city guides, Ramadan, airports, store guide
-    saved/           Saved places and comparing them
+    saved/           Saved places, comparing them, and the shopping list
+    swaps/           What to cook with instead
     settings/        My rules and text size
     contact/         Suggest, report and write to us
     about/           About page

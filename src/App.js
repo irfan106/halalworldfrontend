@@ -32,6 +32,8 @@ const LastCountry = ({ section }) => {
 };
 
 // Pages that most visits don't open are loaded when they're needed.
+const ShoppingListPage = lazy(() => import("./components/saved/ShoppingListPage"));
+const SwapsPage = lazy(() => import("./components/swaps/SwapsPage"));
 const ComparePage = lazy(() => import("./components/saved/ComparePage"));
 const ShopsPage = lazy(() => import("./components/shops/ShopsPage"));
 const SearchPage = lazy(() => import("./components/find/SearchPage"));
@@ -123,6 +125,8 @@ const App = () => (
           <Route path="/numbers/:slug" element={<AdditivePage />} />
           <Route path="/saved" element={<SavedPage />} />
           <Route path="/saved/compare" element={<ComparePage />} />
+          <Route path="/saved/shopping-list" element={<ShoppingListPage />} />
+          <Route path="/swaps" element={<SwapsPage />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />

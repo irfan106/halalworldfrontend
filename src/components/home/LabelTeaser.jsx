@@ -25,7 +25,7 @@ const LabelTeaser = () => {
           <h2 id="label-title">Check the snack in your hand</h2>
           <p className="label-teaser__lead">
             Type or paste the ingredients. The packet changes colour when there's something to watch
-            for, in English, Japanese or Korean. The full checker can also scan a barcode or a photo.
+            for, in eight languages. The full checker can also scan a barcode or a photo.
           </p>
           <div className="pills" role="group" aria-label="Try an example">
             {EXAMPLE_LABELS.map(([name, ingredients]) => (

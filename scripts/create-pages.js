@@ -34,6 +34,7 @@ const morePlaces = {
 };
 const shops = require("../src/data/shops.json");
 const { STORE_WORDS } = require("../src/data/storeWords");
+const { SWAPS } = require("../src/data/swaps");
 const { RULE_TITLES, SCHOOLS } = require("../src/data/travelPrayers");
 
 const BUILD = path.join(__dirname, "..", "build");
@@ -338,7 +339,7 @@ const writeFixedPages = (additives) => {
   const tripPages = ["/trip/route", "/trip/ramadan", "/trip/airports", "/trip/convenience-stores"];
 
   const bodies = {
-    "/": p(PAGES["/"].description) + ul([...lists, ...cities]) + ul([...pages(["/near", "/numbers", "/trip", ...tripPages, ...prayPages, "/about", "/contact"]), ...guides]),
+    "/": p(PAGES["/"].description) + ul([...lists, ...cities]) + ul([...pages(["/near", "/numbers", "/swaps", "/trip", ...tripPages, ...prayPages, "/about", "/contact"]), ...guides]),
     "/trip": p(PAGES["/trip"].description) + ul([...pages(tripPages), ...guides]),
     "/qibla":
       p(PAGES["/qibla"].description) +
@@ -351,6 +352,9 @@ const writeFixedPages = (additives) => {
     "/trip/airports": p(PAGES["/trip/airports"].description) + AIRPORTS.map((airport) => `<h2>${a(airportPath(airport), `${airport.name} Airport (${airport.code})`)}</h2>${airportRooms(airport)}`).join(""),
     "/trip/convenience-stores": p(PAGES["/trip/convenience-stores"].description) + Object.values(STORE_WORDS).map(storeText).join(""),
     "/numbers": p(PAGES["/numbers"].description) + ul(additives.map(additiveText)),
+    "/swaps":
+      p(PAGES["/swaps"].description) +
+      SWAPS.map(({ name, why, uses, watch }) => `${h2(name)}${p(why)}${ul(uses.map(([use, how]) => escape(`${use}: ${how}`)))}${p(`Watch for: ${watch}`)}`).join(""),
     "/contact": p(PAGES["/contact"].description) + p(`Email: ${EMAIL}`),
   };
   Object.entries(PAGES).forEach(([route, { title, description, isPrivate }]) =>

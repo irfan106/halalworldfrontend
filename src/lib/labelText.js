@@ -1,9 +1,9 @@
 import { READ_LABEL_URL } from "./api";
 
-const ASIAN = "\\u3000-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af\\uff00-\\uffef";
+const ASIAN = "\\u0e00-\\u0e7f\\u3000-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af\\uff00-\\uffef";
 
-// Labels wrap in the middle of a word ("ゼラ" and "チン"). Japanese and Korean
-// lines join without a gap, others with a space.
+// Labels wrap in the middle of a word ("ゼラ" and "チン"). Japanese,
+// Chinese, Korean and Thai lines join without a gap, others with a space.
 export const joinLines = (text) =>
   text
     .replace(/\r/g, "")

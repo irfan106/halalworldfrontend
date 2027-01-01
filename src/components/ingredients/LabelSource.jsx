@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { lookUpProduct } from "../../lib/products";
+import { addCheck, checkDate, checkName, makeCheck } from "../../lib/checks";
+import { lookUpProduct, SOURCES } from "../../lib/products";
 import { readPhoto } from "../../lib/labelText";
 import { BarcodeIcon, CameraIcon } from "../icons";
 import BarcodeScanner from "./BarcodeScanner";
+import ProductPicture from "./ProductPicture";
 import "./scanner.css";
 
 const COPY_TIP = "You can still copy the text from the photo in your phone's gallery, then paste it here.";
@@ -15,26 +17,41 @@ const PHOTO_PROBLEMS = {
   reader: `The photo couldn't be read just now. ${COPY_TIP}`,
 };
 
-// The picture only shows once it has loaded: their picture server can be slow.
-const ProductCard = ({ product }) => (
+const ProductCard = ({ product, isReopened }) => (
   <>
-    {product.image && (
-      <img key={product.image} src={product.image} alt="" hidden onLoad={(event) => { event.target.hidden = false; }} />
-    )}
+    {product.image && <ProductPicture check={{ ...product, kind: "product" }} />}
     <div>
-      <h3>{product.name || `Barcode ${product.code}`}</h3>
+      <h3>{checkName(product)}</h3>
       {product.brand && <p>{product.brand}</p>}
       <p>
-        {product.ingredients
-          ? "Compare this with your packet: recipes change."
-          : "Nobody has added its ingredients yet. Take a photo of them instead."}
+        {!product.ingredients
+          ? "Nobody has added its ingredients yet. Take a photo of them instead."
+          : isReopened
+          ? `You checked this on ${checkDate(product)}. Compare it with your packet: recipes change.`
+          : "Compare this with your packet: recipes change."}
       </p>
       <p className="label-found__source">
         From{" "}
         <a href={product.link} target="_blank" rel="noopener noreferrer">
-          Open Food Facts
+          {SOURCES[product.source] || SOURCES.off}
         </a>
         {product.updated && `, last changed ${product.updated}`}
+      </p>
+    </div>
+  </>
+);
+
+const LabelCard = ({ source: { check, photo, isReopened } }) => (
+  <>
+    {photo ? <img src={photo} alt="Your label" /> : check.image && <ProductPicture check={check} />}
+    <div>
+      <h3>{check.kind === "photo" && !check.name ? "Text read from your photo" : checkName(check)}</h3>
+      <p>
+        {isReopened
+          ? `You checked this on ${checkDate(check)}. Compare the text with your packet: recipes change.`
+          : check.kind === "photo"
+          ? "Compare it with the packet, and correct anything that's missing or wrong."
+          : "Kept with the text you typed in."}
       </p>
     </div>
   </>
@@ -57,6 +74,7 @@ const LabelSource = ({ source, onSource, onText }) => {
     onSource(waiting);
     const [next, text] = await work();
     if (current.current !== waiting) return;
+    if (next.check?.ingredients) addCheck(next.check);
     onSource(next);
     onText(text);
   };
@@ -67,7 +85,7 @@ const LabelSource = ({ source, onSource, onText }) => {
       try {
         const product = await lookUpProduct(code);
         return product
-          ? [{ kind: "product", product }, product.ingredients]
+          ? [{ kind: "product", check: makeCheck("product", product) }, product.ingredients]
           : [{ kind: "problem", text: `Nobody has added barcode ${code} yet. Take a photo of the ingredients instead.` }, ""];
       } catch {
         return [{ kind: "problem", text: "The product list didn't answer. Try again, or take a photo of the ingredients." }, ""];
@@ -79,11 +97,14 @@ const LabelSource = ({ source, onSource, onText }) => {
     const [file] = event.target.files;
     event.target.value = "";
     if (!file) return;
+    // The product was found without ingredients: this is a photo of them.
+    const { check } = source || {};
+    const product = check?.kind === "product" && !check.ingredients ? check : {};
     run("Reading the photo…", async () => {
       try {
         const { photo, text } = await readPhoto(file);
         return text
-          ? [{ kind: "photo", photo }, text]
+          ? [{ kind: "photo", photo, check: makeCheck("photo", { ...product, ingredients: text }) }, text]
           : [{ kind: "problem", text: "No text found in this photo. Move closer, in good light, and hold the packet flat." }, ""];
       } catch ({ message }) {
         return [{ kind: "problem", text: PHOTO_PROBLEMS[message] || PHOTO_PROBLEMS.reader }, ""];
@@ -114,15 +135,9 @@ const LabelSource = ({ source, onSource, onText }) => {
         {source && (
           <div className={`label-found label-found--${source.kind}`}>
             {source.kind === "product" ? (
-              <ProductCard product={source.product} />
-            ) : source.kind === "photo" ? (
-              <>
-                <img src={source.photo} alt="Your label" />
-                <div>
-                  <h3>Text read from your photo</h3>
-                  <p>Compare it with the packet, and correct anything that's missing or wrong.</p>
-                </div>
-              </>
+              <ProductCard product={source.check} isReopened={source.isReopened} />
+            ) : source.check ? (
+              <LabelCard source={source} />
             ) : (
               <p>{source.text}</p>
             )}

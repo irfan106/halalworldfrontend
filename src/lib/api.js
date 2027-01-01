@@ -5,3 +5,4 @@ export const API_URL =
   "https://us-central1-halal-world-dc9dd.cloudfunctions.net/api/api-graph";
 
 export const READ_LABEL_URL = API_URL.replace(/\/api-graph$/, "/read-label");
+export const KOREA_PRODUCT_URL = API_URL.replace(/\/api-graph$/, "/korea-product");

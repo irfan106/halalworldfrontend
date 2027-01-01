@@ -190,7 +190,9 @@ test("a language we can't read never looks like a pass", () => {
   };
   expect(headline("Zucker, Weizenmehl, E330")).toBe("check");
   expect(headline("сахар, мука пшеничная, E330")).toBe("check");
-  expect(headline("白砂糖、小麦粉、食用植物油、食用盐、食品添加剂")).toBe("check");
+  expect(headline("đường, muối, bột mì, E330")).toBe("check");
+  // Chinese is read, and finding nothing in it is still no pass.
+  expect(headline("白砂糖、小麦粉、食用植物油、食用盐、食品添加剂")).toBe("empty");
   expect(headline("Sugar, water, E330")).toBe("fine");
   expect(headline("砂糖、小麦粉、しょうゆ、E330")).toBe("fine");
 });
@@ -218,4 +220,63 @@ test("gelatin from fish is not called unknown", () => {
   const { warnings } = scanLabel("피쉬젤라틴, フィッシュゼラチン, fish gelatin", index);
   expect(warnings).toEqual([]);
   expect(scanLabel("fish gelatin", index).additives).toEqual([]);
+});
+
+describe("Chinese, Thai, Malay and Indonesian labels", () => {
+  const meanings = (text) => scanLabel(text, index).warnings.map(({ meaning }) => meaning);
+  const tone = (text) => {
+    const result = scanLabel(text, index);
+    return summarise(listFindings(result), result)[0];
+  };
+
+  test("pork is haram in each one", () => {
+    ["小麦粉、猪肉、食盐", "麵粉、豬油、鹽", "แป้งสาลี, เนื้อหมู, เกลือ", "น้ำมันหมู", "tepung, daging babi, garam", "Mengandungi lemak babi"].forEach((text) =>
+      expect(tone(text)).toBe("haram")
+    );
+  });
+
+  test("gelatin, alcohol and meat are to check", () => {
+    expect(meanings("白砂糖、明胶、料酒、鸡肉")).toEqual(["Gelatin, source not given", "Cooking alcohol", "Chicken, not marked halal"]);
+    expect(meanings("砂糖、動物膠、米酒")).toEqual(["Gelatin, source not given", "Rice wine"]);
+    expect(meanings("น้ำตาล, เจลาตินชนิดรับประทานได้, แอลกอฮอล์, เนื้อวัว")).toHaveLength(3);
+    expect(meanings("gula, arak masak, ekstrak ayam, lemak sapi")).toHaveLength(3);
+    expect(meanings("しょうゆ、酒、砂糖")).toEqual(["Alcohol"]);
+  });
+
+  test("words that only look like them are left alone", () => {
+    expect(meanings("肉桂、鸡蛋、椰肉、肉豆蔻、酒石酸、甘油三酯、魚明膠、鸡全蛋粉、啤酒花、人造牛油")).toEqual([]);
+    expect(meanings("12/3 หมู่ 4 ไข่ไก่, น้ำตาล 5 กรัม, น้ำนมโค")).toEqual([]);
+    expect(meanings("susu lembu, telur ayam, daging ikan, lelemak sayuran, garam, gula")).toEqual([]);
+    expect(codes("甘油三酯")).toEqual([]);
+  });
+
+  test("additives by name, by INS number and in brackets", () => {
+    expect(codes("乳化剂(单，双甘油脂肪酸酯)、胭脂虫红、卵磷脂")).toEqual(expect.arrayContaining(["E120", "E471"]));
+    // 胭脂红 is E124, a made colour.
+    expect(codes("胭脂红")).toEqual([]);
+    expect(codes("อิมัลซิไฟเออร์ (INS 471), สี (INS 120)")).toEqual(["E120", "E471"]);
+    expect(codes("Pengemulsi (471, 476), pewarna 120")).toEqual(expect.arrayContaining(["E120", "E471", "E476"]));
+    expect(codes("酸度調節劑（330、331）")).toContain("E330");
+    expect(codes("mono dan digliserida, karmin")).toEqual(["E120", "E471"]);
+  });
+
+  test("an emulsifier is only unknown when nothing names it", () => {
+    expect(meanings("乳化剂、食用盐")).toEqual(["Emulsifier, source not given"]);
+    expect(meanings("gula, pengemulsi, garam, อิมัลซิไฟเออร์)")).toHaveLength(2);
+    expect(meanings("乳化剂(大豆磷脂), pengemulsi nabati (lesitin), อิมัลซิไฟเออร์ เลซิทินจากถั่วเหลือง")).toEqual([]);
+  });
+
+  test("pork handled in the same factory isn't called an ingredient", () => {
+    [
+      "白砂糖。本产品生产线也加工含有猪肉的产品。",
+      "น้ำตาล. ผลิตในโรงงานที่มีการใช้เนื้อหมู",
+      "Gula. Pada proses pembuatannya bersinggungan dan/atau menggunakan fasilitas bersama dengan bahan bersumber babi.",
+    ].forEach((text) => expect(listFindings(scanLabel(text, index)).map(({ verdict }) => verdict)).toEqual(["Not an ingredient"]));
+    expect(tone("猪肉、食盐。本产品生产线也加工含有猪肉的产品。")).toBe("haram");
+  });
+
+  test("bacon that names another animal isn't called pork", () => {
+    expect(tone("turkey bacon, salt")).toBe("check");
+    expect(tone("bacon, salt")).toBe("haram");
+  });
 });

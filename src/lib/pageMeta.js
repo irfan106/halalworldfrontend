@@ -56,6 +56,10 @@ export const PAGES = {
     title: "Halal ingredient and E-number checker",
     description: "Scan a barcode, photograph or paste a food label to see which additives are halal, doubtful or haram, or look up an E-number such as E471.",
   },
+  "/swaps": {
+    title: "Halal substitutes for mirin, wine, gelatin and pork",
+    description: "What to cook with instead of mirin, sake, wine, rum, vanilla extract, gelatin, lard, bacon and ham, with amounts and where each swap comes from.",
+  },
   "/about": {
     title: "About",
     description: "What Halal World lists, where the details come from, and what each label means.",
@@ -65,6 +69,7 @@ export const PAGES = {
     description: "Suggest a place, report a mistake or ask a question about Halal World.",
   },
   "/saved": { title: "Saved places", description: "The places you saved on this device.", isPrivate: true },
+  "/saved/shopping-list": { title: "Shopping list", description: "Products you checked, with their answers.", isPrivate: true },
   "/saved/compare": { title: "Compare places", description: "Your saved places side by side.", isPrivate: true },
 };
 

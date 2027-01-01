@@ -23,6 +23,8 @@ const PAGE_WORDS = {
   "/travel-prayers": "traveller traveler travelling qasr qasar jama jam shorten shortened combine combined airplane plane flight musafir",
   "/prayer-calendar": "prayer times calendar ics download reminder salah ramadan",
   "/numbers": "ingredient ingredients label barcode scan photo e-number e-numbers additive additives",
+  "/swaps": "swap swaps substitute substitutes substitution replacement alternative alternatives instead mirin sake wine rum vanilla gelatin gelatine agar lard bacon ham soy sauce cooking recipe",
+  "/saved/shopping-list": "shopping list groceries products basket",
   "/saved": "saved favourites favorites bookmarks",
   "/contact": "contact email suggest report mistake",
   "/about": "about",

@@ -14,23 +14,9 @@ import { useWithExtras } from "../../lib/usePlaces";
 import DishArt from "../explore/DishArt";
 import PlaceCard from "../explore/PlaceCard";
 import { MosqueIcon, RestaurantIcon } from "../icons";
-import SuitcaseScene from "./SuitcaseScene";
-import "../explore/explore.css";
-import "./saved.css";
+import SavedHead from "./SavedHead";
 
 const MAX_COMPARE = 3;
-
-const SavedHead = ({ title, children }) => (
-  <header className="explore-head explore-head--page">
-    <div className="wrap">
-      <div className="explore-head__top">
-        <h1>{title}</h1>
-        {children}
-      </div>
-      <SuitcaseScene />
-    </div>
-  </header>
-);
 
 const NothingSaved = () => {
   const recent = useWithExtras(useRecentPlaces()).slice(0, 3);

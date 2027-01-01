@@ -5,6 +5,7 @@
 import links from "../data/blocked-links.json";
 import prefectures from "../data/prefectures.json";
 import { findTowns, isInArea } from "./areas";
+import fixes from "../data/listing-fixes.json";
 import { findFoods } from "./food";
 import { describeOpening } from "./hours";
 import { prayerKind } from "./prayerPlaces";
@@ -134,7 +135,8 @@ export const toPlace = (raw, type, country) => {
   const name = type === "mosques" ? tidyMosqueName(listedName) : listedName;
   const link = type === "mosques" ? raw.officialPageLink : raw.officialPage;
   const website = toWebsite(link);
-  const description = cleanDescription(raw.description);
+  // A few records carry the description of another restaurant.
+  const description = cleanDescription(fixes.descriptions[raw._id] ?? raw.description);
   const area = toArea(raw, country);
   const address = clean(raw.location);
   return {

@@ -1,8 +1,13 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef } from "react";
 import ClearIcon from "@mui/icons-material/Close";
+import { Link } from "react-router-dom";
 import PasteIcon from "@mui/icons-material/ContentPaste";
 import { EXAMPLE_LABELS } from "../../data/exampleLabels";
 import { listFindings, scanLabel, summarise, VERDICTS } from "../../lib/additives";
+import { addCheck, changeCheck, isCorrection, makeCheck } from "../../lib/checks";
+import { LANGUAGES_READ } from "../../lib/labelWords";
+import { findSwap } from "../../data/swaps";
+import KeepProduct from "./KeepProduct";
 import LabelSource from "./LabelSource";
 import VerdictIcon from "./VerdictIcon";
 import "./packet.css";
@@ -30,9 +35,8 @@ const countWords = (findings) => {
 
 // One big wrapper: the label on the left, what we found on the right. The
 // whole wrapper takes the colour of the answer.
-const LabelChecker = ({ text, onChange, index, loading }) => {
+const LabelChecker = ({ text, onChange, source, onSource, index, loading }) => {
   const box = useRef(null);
-  const [source, setSource] = useState(null);
   const hasText = text.trim().length > 0;
   const result = useMemo(
     () => (hasText && !loading ? scanLabel(text, index) : null),
@@ -45,9 +49,26 @@ const LabelChecker = ({ text, onChange, index, loading }) => {
 
   // New text that isn't from the scanned product or photo.
   const replace = (value) => {
-    setSource(null);
+    onSource(null);
     onChange(value);
   };
+  // Typing corrects the label that is open, and its kept copy with it. Another
+  // label in its place starts afresh.
+  const edit = (value) => {
+    onChange(value);
+    if (!source?.check?.ingredients) return;
+    if (isCorrection(text, value)) changeCheck(source.check.id, { ingredients: value });
+    else onSource(null);
+  };
+  // Gives the label on screen a name, and keeps it with the checked products.
+  const keep = (name) => {
+    const check = { ...(source?.check || makeCheck("typed", {})), ingredients: text };
+    const named = { ...check, name: name || check.name };
+    addCheck(named);
+    onSource({ kind: named.kind, ...source, check: named });
+    return named;
+  };
+  const isExample = EXAMPLE_LABELS.some(([, ingredients]) => ingredients === text);
   const change = (value) => {
     replace(value);
     box.current?.focus();
@@ -67,7 +88,7 @@ const LabelChecker = ({ text, onChange, index, loading }) => {
           {findings.length > 0 && <p>{countWords(findings)}</p>}
         </div>
 
-        <LabelSource source={source} onSource={setSource} onText={onChange} />
+        <LabelSource source={source} onSource={onSource} onText={onChange} />
 
         <div className="wrapper__panels">
           <div className="wrapper__panel">
@@ -103,7 +124,7 @@ const LabelChecker = ({ text, onChange, index, loading }) => {
                 id="label-text"
                 spellCheck="false"
                 value={text}
-                onChange={(event) => onChange(event.target.value)}
+                onChange={(event) => edit(event.target.value)}
                 placeholder="For example: sugar, gelatin, E471, 豚肉, 젤라틴"
               />
             </div>
@@ -116,22 +137,26 @@ const LabelChecker = ({ text, onChange, index, loading }) => {
                   <li>
                     <strong>Another language</strong>
                     <em className="mark mark--warning">Not all read</em>
-                    <span>We read English, Japanese, Korean and French. Translate the rest to be sure.</span>
+                    <span>We read {LANGUAGES_READ}. Translate the rest to be sure.</span>
                   </li>
                 )}
-                {findings.map(({ code, name, note, status, verdict }) => (
-                  <li key={code}>
-                    <strong>{code}</strong>
-                    <em className={`mark mark--${status}`}>{verdict}</em>
-                    {name && <span>{name}</span>}
-                    {note && <small>{note}</small>}
-                  </li>
-                ))}
+                {findings.map(({ code, name, note, status, verdict }) => {
+                  const swap = status !== "halal" && findSwap(code, name);
+                  return (
+                    <li key={code}>
+                      <strong>{code}</strong>
+                      <em className={`mark mark--${status}`}>{verdict}</em>
+                      {name && <span>{name}</span>}
+                      {note && <small>{note}</small>}
+                      {swap && <Link to={`/swaps#${swap.id}`}>What to cook with instead</Link>}
+                    </li>
+                  );
+                })}
               </ul>
             ) : result ? (
               <p className="wrapper__nothing">
                 {result.isOtherLanguage
-                  ? "We read English, Japanese, Korean and French, and this looks like another language. Translate it first, then paste it here."
+                  ? `We read ${LANGUAGES_READ}, and this looks like another language. Translate it first, then paste it here.`
                   : "Nothing on this label matches our list. That doesn't mean the product is halal."}
               </p>
             ) : (
@@ -152,6 +177,10 @@ const LabelChecker = ({ text, onChange, index, loading }) => {
             )}
           </div>
         </div>
+
+        {result && !isExample && (
+          <KeepProduct key={source?.check?.id} check={source?.check} answer={[tone, headline]} onKeep={keep} />
+        )}
 
         <div className="wrapper__bottom">
           <div className="pills" role="group" aria-label="Try an example">

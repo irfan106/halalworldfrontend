@@ -44,8 +44,9 @@ export const NAV_GROUPS = [
         to: "/numbers",
         Icon: IngredientsIcon,
         links: [
-          ["Check a label", "/numbers#label"],
+          ["Labels", "/numbers#label"],
           ["E-numbers", "/numbers#additives"],
+          ["Halal swaps", "/swaps"],
         ],
       },
     ],
@@ -156,7 +157,7 @@ export const NAV_GROUPS = [
   },
 ];
 
-const GROUP_BY_SECTION = { restaurants: "eat", shops: "eat", numbers: "eat", mosques: "pray", qibla: "pray", trip: "travel" };
+const GROUP_BY_SECTION = { restaurants: "eat", shops: "eat", numbers: "eat", swaps: "eat", mosques: "pray", qibla: "pray", trip: "travel" };
 
 export const groupForPath = (pathname) => {
   if (/^\/(trip\/(airports|ramadan)|travel-prayers|prayer-calendar)/.test(pathname)) return "pray";

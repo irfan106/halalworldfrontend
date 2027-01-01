@@ -473,3 +473,124 @@
     display: none;
   }
 }
+
+.explore-head__top > .pills {
+  margin-top: 18px;
+}
+
+/* Shopping list: one row a product, its edge in the colour of the answer. */
+.shopping {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shopping > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 16px 24px 16px 28px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: linear-gradient(90deg, var(--packet) 10px, #fff 10px);
+}
+
+.shopping__text h2 {
+  font-size: 1.1875rem;
+  overflow-wrap: anywhere;
+}
+
+.shopping__text :is(small, p:not(.shopping__answer)) {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.shopping__answer {
+  font-weight: 600;
+}
+
+.shopping .is-bought :is(h2, .shopping__answer) {
+  color: var(--muted);
+}
+
+.shopping .is-bought h2 {
+  text-decoration: line-through;
+}
+
+.shopping__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px 24px;
+}
+
+.basket-tick {
+  position: relative;
+  cursor: pointer;
+}
+
+.basket-tick input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.basket-tick span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 164px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--pill);
+  font-weight: 600;
+}
+
+.basket-tick svg {
+  font-size: 1.25rem;
+}
+
+.basket-tick:hover span {
+  border-color: var(--ink);
+}
+
+.basket-tick input:checked + span {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.basket-tick input:focus-visible + span {
+  outline: 3px solid var(--turmeric);
+  outline-offset: 2px;
+}
+
+.shopping-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 24px;
+}
+
+.shopping-end p {
+  color: var(--muted);
+}
+
+@media (max-width: 1000px) {
+  .shopping > li {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 16px 18px 16px 26px;
+  }
+
+  .shopping__actions {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+}
