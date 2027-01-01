@@ -7,6 +7,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import { airportPath } from "../../data/airports";
 import { COUNTRIES, COUNTRY_LIST } from "../../lib/countries";
 import { requestPosition } from "../../lib/geo";
+import { PAGES } from "../../lib/pageMeta";
 import { describeRules, useRules } from "../../lib/preferences";
 import { buildCorpus, searchAll } from "../../lib/searchAll";
 import { useAdditives } from "../../lib/useAdditives";
@@ -121,7 +122,8 @@ const SearchPage = () => {
   const { index, failed, retry } = usePlaceIndex();
   const { additives: loadedAdditives, loading: additivesLoading } = useAdditives();
   const additives = additivesLoading ? NO_ADDITIVES : loadedAdditives;
-  usePageTitle(query ? `“${query}”` : "Search");
+  // Visits are counted with the page's title, so what someone typed stays out of it.
+  usePageTitle(PAGES["/search"].title);
 
   const update = (changes) => {
     const next = new URLSearchParams(params);
