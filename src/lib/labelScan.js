@@ -15,7 +15,9 @@ const JOB_NUMBER_PATTERN = new RegExp(
   "giu"
 );
 // "(471)", "(322, 476)", "（300、301）": brackets with only numbers in them.
-const BRACKETED_NUMBERS = /[(（]((?:\d{3,4}[a-g]?(?:\s?\([ivx]+\))?|[\s,，、;/&+]|and|dan|และ)+)[)）]/gi;
+// (?!\d) matters: a long row of digits could otherwise be split in so many ways
+// that the page freezes.
+const BRACKETED_NUMBERS = /[(（]((?:\d{3,4}(?!\d)[a-g]?(?:\s?\([ivx]+\))?|[\s,，、;/&+]|and|dan|และ)+)[)）]/gi;
 const BARE_NUMBER = /()(\d{3,4}[a-g]?)/gi;
 
 const labelWords = [...WARNING_WORDS.map(([word]) => word), ...HARMLESS_WORDS].sort((a, b) => b.length - a.length);
