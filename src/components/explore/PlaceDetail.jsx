@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
-import ReportIcon from "@mui/icons-material/FlagOutlined";
 import LanguageIcon from "@mui/icons-material/Language";
 import PhoneIcon from "@mui/icons-material/PhoneOutlined";
 import SeatsIcon from "@mui/icons-material/EventSeatOutlined";
@@ -14,9 +13,12 @@ import { AskIcon, FactIcon } from "../icons";
 import AddressCard from "../place/AddressCard";
 import FridayPrayer from "../place/FridayPrayer";
 import NearbyPlaces from "../place/NearbyPlaces";
+import StillCorrect from "../place/StillCorrect";
+import VisitorPhotos from "../place/VisitorPhotos";
 import PlaceArt from "./PlaceArt";
 import { describeKind } from "./PlaceCard";
 import SaveButton from "./SaveButton";
+import { LANGUAGE, t, tx } from "../../lib/i18n";
 
 const OpeningHours = ({ place }) => {
   const opening = describeOpening(place);
@@ -27,26 +29,36 @@ const OpeningHours = ({ place }) => {
     <details className="hours">
       <summary>
         <span className={opening.open ? "opening opening--open" : "opening"}>{opening.text}</span>
-        <span className="hours__more">All hours</span>
+        <span className="hours__more">{t("All hours")}</span>
       </summary>
       <dl>
         {days.map((day) => (
           <div key={day}>
-            <dt>{DAY_NAMES[day]}</dt>
+            <dt>{t(DAY_NAMES[day])}</dt>
             <dd>{describeDay(place.hours[day])}</dd>
           </div>
         ))}
       </dl>
       <p>
-        From{" "}
-        {place.hoursUrl ? (
-          <a href={place.hoursUrl} target="_blank" rel="noopener noreferrer">the restaurant's website</a>
-        ) : (
-          place.hoursSource || "OpenStreetMap"
-        )}
-        . Holidays can differ.
+        {place.hoursUrl
+          ? tx("From <a>the restaurant's website</a>. Holidays can differ.", {
+              a: (words) => (
+                <a key="a" href={place.hoursUrl} target="_blank" rel="noopener noreferrer">{words}</a>
+              ),
+            })
+          : t("From {source}. Holidays can differ.", { source: place.hoursSource ? t(place.hoursSource) : "OpenStreetMap" })}
       </p>
     </details>
+  );
+};
+
+// Written in English by the person who listed it, except for our own notes.
+const DescriptionText = ({ text }) => {
+  const isOurs = t(text) !== text;
+  return (
+    <p className="place-detail__description" lang={isOurs ? undefined : "en"} dir={isOurs || LANGUAGE.code === "en" ? undefined : "ltr"}>
+      {t(text)}
+    </p>
   );
 };
 
@@ -55,24 +67,21 @@ const Certificate = ({ place }) => {
   if (!certificate) return null;
   return (
     <section className="certificate">
-      <h3>Who certified it?</h3>
+      <h3>{t("Who certified it?")}</h3>
       <p>
         <strong>{certificate.by}</strong>
         {certificate.date && `, ${certificate.date}`}
       </p>
       <p className="certificate__source">
         {certificate.url ? (
-          <>
-            From{" "}
-            <a href={certificate.url} target="_blank" rel="noopener noreferrer">
-              {certificate.source}
-            </a>
-            .
-          </>
+          tx("From <a>{source}</a>.", {
+            a: (words) => (
+              <a key="a" href={certificate.url} target="_blank" rel="noopener noreferrer">{words}</a>
+            ),
+          }, { source: certificate.source })
         ) : (
-          `According to ${certificate.source}.`
-        )}{" "}
-        Ask to see the current certificate.
+          t("According to {source}.", { source: certificate.source })
+        )}{" "}{t("Ask to see the current certificate.")}
       </p>
     </section>
   );
@@ -88,14 +97,14 @@ const FactTiles = ({ place }) => (
         <div key={fact.key} className={`is-${tone}`}>
           <FactIcon fact={fact.key} value={place.facts[fact.key]} />
           <dt>{fact.label}</dt>
-          <dd>{isPlain ? text : place.facts[fact.key] === "yes" ? "Yes" : "No"}</dd>
+          <dd>{isPlain ? text : place.facts[fact.key] === "yes" ? t("Yes") : t("No")}</dd>
         </div>
       );
     })}
     {place.seats && (
       <div>
         <SeatsIcon aria-hidden="true" />
-        <dt>Seats</dt>
+        <dt>{t("Seats")}</dt>
         <dd>{place.seats}</dd>
       </div>
     )}
@@ -115,7 +124,7 @@ const Contact = ({ place }) =>
         <li>
           <LanguageIcon aria-hidden="true" />
           <a href={place.website} target="_blank" rel="noopener noreferrer">
-            Visit website
+            {t("Visit website")}
           </a>
         </li>
       )}
@@ -128,7 +137,7 @@ const PlaceDetail = ({ place, isPage }) => {
   const Subheading = isPage ? "h2" : "h3";
   const reportParams = new URLSearchParams({
     type: "correction",
-    kind: isRestaurant ? "Restaurant" : "Mosque",
+    kind: isRestaurant ? t("Restaurant") : t("Mosque"),
     name: [place.name, place.area].filter(Boolean).join(", "),
     url: window.location.origin + placePath(place),
   });
@@ -146,7 +155,7 @@ const PlaceDetail = ({ place, isPage }) => {
         <div className="place-detail__actions">
           <a className="button button--primary" href={directionsUrl(place)} target="_blank" rel="noopener noreferrer">
             <DirectionsIcon aria-hidden="true" />
-            Directions
+            {t("Directions")}
           </a>
           <SaveButton place={place} />
           <ShareButton title={place.name} path={placePath(place)} />
@@ -154,42 +163,44 @@ const PlaceDetail = ({ place, isPage }) => {
 
         {isRestaurant && (
           <section>
-            <Subheading>Halal details</Subheading>
+            <Subheading>{t("Halal details")}</Subheading>
             <FactTiles place={place} />
             {QUESTIONS[place.country] && (
               <Link className="icon-link place-detail__ask" to={`/trip/questions?country=${place.country}`}>
                 <AskIcon />
-                Ask the staff in {QUESTIONS[place.country].language}
+                {t("Ask the staff in {language}", { language: t(QUESTIONS[place.country].language) })}
               </Link>
             )}
           </section>
         )}
         {isRestaurant && <Certificate place={place} />}
-        {!isRestaurant && <FridayPrayer place={place} />}
+        {!isRestaurant && <FridayPrayer place={place} Heading={Subheading} />}
 
         {(place.description || needsBranchText(place)) && (
           <section>
-            <Subheading>About</Subheading>
+            <Subheading>{t("About this place")}</Subheading>
             {needsBranchText(place) && <p className="place-detail__description">{describeBranch(place)}</p>}
-            {place.description && <p className="place-detail__description">{place.description}</p>}
+            {place.description && <DescriptionText text={place.description} />}
           </section>
         )}
+        <VisitorPhotos place={place} Heading={Subheading} />
+        <StillCorrect place={place} reportUrl={reportUrl} Heading={Subheading} />
       </div>
 
       <div className="place-detail__side">
         <section>
-          <Subheading>Getting there</Subheading>
-          <p>{place.address || place.area}</p>
+          <Subheading>{t("Getting there")}</Subheading>
+          <p><bdi>{place.address || place.area}</bdi></p>
           {place.localAddress && (
             <p className="place-detail__local" lang={place.country === "jp" ? "ja" : "ko"}>{place.localAddress}</p>
           )}
-          {place.station && <p className="place-detail__station">{place.station}</p>}
+          {place.station && <p className="place-detail__station"><bdi>{place.station}</bdi></p>}
           <AddressCard key={place.id} place={place} />
           <Contact place={place} />
         </section>
         <iframe
           className="place-detail__map"
-          title={`Map showing ${place.name}`}
+          title={t("Map showing {name}", { name: place.name })}
           src={mapEmbedUrl(place)}
           loading="lazy"
           referrerPolicy="no-referrer"
@@ -199,13 +210,9 @@ const PlaceDetail = ({ place, isPage }) => {
 
         <p className="place-detail__caution">
           {isRestaurant
-            ? "Menus and certificates change. Check with the restaurant before you order."
-            : "Opening times and access can change. Call ahead if you can."}
+            ? t("Menus and certificates change. Check with the restaurant before you order.")
+            : t("Opening times and access can change. Call ahead if you can.")}
         </p>
-        <Link className="icon-link" to={reportUrl}>
-          <ReportIcon aria-hidden="true" />
-          Report a mistake
-        </Link>
       </div>
     </article>
   );

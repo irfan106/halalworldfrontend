@@ -10,6 +10,7 @@ import { PAGES } from "./pageMeta";
 import { filterPlaces, searchTexts } from "./places";
 import { chooseQuery, normalize, toSearchText, toWords } from "./search";
 import { filterShops, shopTexts } from "./shops";
+import { t } from "./i18n";
 
 // Words people use for a page that aren't in its title.
 const PAGE_WORDS = {
@@ -37,8 +38,8 @@ const PAGE_LINKS = [
   ...Object.entries(PAGE_WORDS).map(([to, words]) => ({ to, ...PAGES[to], words })),
   {
     to: "/mosques",
-    title: "Prayer times today",
-    description: "Above every list of mosques, for the city you choose.",
+    title: t("Prayer times today"),
+    description: t("Above every list of mosques, for the city you choose."),
     words: "prayer times salah salat namaz azan adhan fajr dhuhr asr maghrib isha",
   },
 ].map((page) => ({ ...page, text: toSearchText(`${page.title} ${page.words}`) }));
@@ -101,7 +102,7 @@ const findCities = (cities, words) => {
   return cities
     .filter(({ name, country }) => {
       const title = toSearchText(name);
-      const all = `${title} ${normalize(COUNTRIES[country].name)}`;
+      const all = `${title} ${normalize(COUNTRIES[country].englishName)}`;
       return hasAll(all, words) && words.some((word) => title.includes(word));
     })
     .sort((a, b) => rank(a) - rank(b) || b.restaurants + b.mosques - (a.restaurants + a.mosques));

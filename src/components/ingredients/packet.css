@@ -10,9 +10,9 @@
 
 .packet--check {
   --packet: var(--turmeric);
-  --packet-ink: var(--ink);
+  --packet-ink: var(--on-sun);
 }
 
 .packet--fine {
-  --packet: var(--green);
+  --packet: var(--green-fill);
 }

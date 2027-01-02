@@ -14,6 +14,36 @@
   --red: #a8201a;
   --red-tint: #fbe3e0;
 
+  /* Surfaces: the page, what lies on it, and fills that carry white text. */
+  --page: #fff;
+  --card: #fff;
+  --green-fill: #17633a;
+  --green-deep: #0f4728;
+  --on-sun: #1c2b23;
+
+  /* Coloured panels */
+  --sky-a: #c5e2e6;
+  --sky-b: #e6f3ef;
+  --sky: #cfe6ea;
+  --sand: #f8dcb4;
+  --sand-line: #e6bf87;
+  --mint: #dcebe2;
+  --rose: #fbe3d6;
+  --morning-a: #bfe0e6;
+  --morning-b: #e2f0ee;
+  --noon-a: #f7cf9b;
+  --noon-b: #fbe9cd;
+  --dusk-a: #f2a983;
+  --dusk-b: #fbdcb8;
+  --shelf-red: #fbe4dd;
+  --shelf-red-strip: #fdf3f0;
+  --shelf-gold: #fdf0cd;
+  --shelf-gold-strip: #fff9e9;
+  --mark-good: #cfe8d8;
+  --mark-warn: #ffdf85;
+  --mark-bad: #f6b9b3;
+  --mark-none: #e1e6e3;
+
   --display: "Wix Madefor Display", "Wix Madefor Text", "Apple SD Gothic Neo",
     "Malgun Gothic", "Hiragino Sans", "Yu Gothic", sans-serif;
   --text: "Wix Madefor Text", "Apple SD Gothic Neo", "Malgun Gothic",
@@ -24,6 +54,54 @@
   color-scheme: light;
 }
 
+:root[data-theme="dark"] {
+  --green: #86d3a4;
+  --green-dark: #a5e2bd;
+  --green-tint: #1c3528;
+  --ink: #e9f0ec;
+  --muted: #a9b8b0;
+  --line: #2f3f36;
+  --line-strong: #6d7f75;
+  --surface: #1b2721;
+  --amber: #f3c46b;
+  --amber-tint: #3c3018;
+  --red: #ffa59b;
+  --red-tint: #46231f;
+
+  --page: #121a16;
+  --card: #1e2b25;
+  --green-fill: #1f7a49;
+  --green-deep: #0f4728;
+
+  --sky-a: #17313a;
+  --sky-b: #14221c;
+  --sky: #1c3a42;
+  --sand: #4a3820;
+  --sand-line: #6f5733;
+  --mint: #1f362a;
+  --rose: #4a2f27;
+  --morning-a: #1b3f48;
+  --morning-b: #1b302b;
+  --noon-a: #5a4224;
+  --noon-b: #43341f;
+  --dusk-a: #6b3a2a;
+  --dusk-b: #4d3326;
+  --shelf-red: #43292a;
+  --shelf-red-strip: #332021;
+  --shelf-gold: #43371c;
+  --shelf-gold-strip: #332b18;
+  --mark-good: #2c5a40;
+  --mark-warn: #6a5313;
+  --mark-bad: #7b322c;
+  --mark-none: #3b4640;
+  color-scheme: dark;
+}
+
+/* Bright all over, and not ours to recolour. */
+:root[data-theme="dark"] :is(iframe, .maplibregl-canvas) {
+  filter: brightness(0.82);
+}
+
 *,
 *::before,
 *::after {
@@ -31,14 +109,14 @@
 }
 
 html {
-  background: #fff;
+  background: var(--page);
   scroll-padding-top: calc(var(--header-height) + 16px);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: #fff;
+  background: var(--page);
   color: var(--ink);
   font: 400 1rem/1.6 var(--text);
   -webkit-font-smoothing: antialiased;
@@ -66,11 +144,11 @@ body {
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--green);
+    background-color: var(--green-fill);
   }
 
   ::-webkit-scrollbar-thumb:active {
-    background-color: var(--green-dark);
+    background-color: var(--green-deep);
   }
 
   ::-webkit-scrollbar-corner {
@@ -148,6 +226,21 @@ textarea {
   color: inherit;
 }
 
+/* Whatever gets the focus stays clear of the sticky header. */
+html {
+  scroll-padding-top: calc(var(--header-height) + 16px);
+}
+
+/* Windows contrast themes drop fills, so what's chosen needs an outline. */
+@media (forced-colors: active) {
+  [aria-pressed="true"],
+  [aria-current],
+  input:checked + span {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--turmeric);
   outline-offset: 2px;
@@ -172,12 +265,12 @@ textarea {
 
 .skip-link {
   position: absolute;
-  left: 16px;
+  inset-inline-start: 16px;
   top: -60px;
   z-index: 20;
   padding: 10px 16px;
   background: var(--ink);
-  color: #fff;
+  color: var(--page);
 }
 
 .skip-link:focus {
@@ -194,7 +287,7 @@ textarea {
   padding: 0 22px;
   border: 1px solid var(--line-strong);
   border-radius: var(--pill);
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
@@ -210,24 +303,25 @@ textarea {
 }
 
 .button--primary {
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--green-fill);
+  border-color: var(--green-fill);
   color: #fff;
 }
 
 .button--primary:hover {
-  background: var(--green-dark);
-  border-color: var(--green-dark);
+  background: var(--green-deep);
+  border-color: var(--green-deep);
 }
 
 .button--search {
   background: var(--turmeric);
   border-color: var(--turmeric);
-  color: var(--ink);
+  color: var(--on-sun);
 }
 
 .button--search:hover {
   background: var(--turmeric-dark);
+  color: var(--on-sun);
   border-color: var(--turmeric-dark);
 }
 
@@ -267,11 +361,11 @@ textarea {
   padding: 10px 14px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
 }
 
 .field::placeholder {
-  color: #64746b;
+  color: var(--muted);
   opacity: 1;
 }
 
@@ -287,7 +381,7 @@ textarea.field {
 
 /* Search box and filter buttons */
 .search-field .field {
-  padding-left: 20px;
+  padding-inline-start: 20px;
   border-radius: var(--pill);
 }
 
@@ -298,13 +392,13 @@ textarea.field {
 .search-field svg {
   position: absolute;
   top: 12px;
-  left: 18px;
+  inset-inline-start: 18px;
   color: var(--muted);
   pointer-events: none;
 }
 
 .search-field input.field {
-  padding-left: 50px;
+  padding-inline-start: 50px;
 }
 
 .filter-chip {
@@ -315,7 +409,7 @@ textarea.field {
   padding: 0 16px 0 13px;
   border: 1px solid var(--line-strong);
   border-radius: var(--pill);
-  background: #fff;
+  background: var(--card);
   font-weight: 600;
   font-size: 0.9375rem;
   white-space: nowrap;
@@ -335,9 +429,9 @@ textarea.field {
 }
 
 .filter-chip[aria-pressed="true"] {
-  --icon-gap: var(--green);
-  border-color: var(--green);
-  background: var(--green);
+  --icon-gap: var(--green-fill);
+  border-color: var(--green-fill);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -356,7 +450,7 @@ textarea.field {
   padding: 0 18px;
   border: 1px solid var(--line-strong);
   border-radius: var(--pill);
-  background: #fff;
+  background: var(--card);
   font-weight: 600;
   font-size: 0.9375rem;
   color: var(--ink);
@@ -371,8 +465,8 @@ textarea.field {
 
 .pills button[aria-pressed="true"],
 .pills a[aria-current] {
-  border-color: var(--green);
-  background: var(--green);
+  border-color: var(--green-fill);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -467,21 +561,21 @@ textarea.field {
 }
 
 .mark--halal {
-  background: #cfe8d8;
+  background: var(--mark-good);
 }
 
 .mark--depends,
 .mark--doubtful,
 .mark--differ,
 .mark--warning {
-  background: #ffdf85;
+  background: var(--mark-warn);
 }
 
 .mark--haram {
-  background: #f6b9b3;
+  background: var(--mark-bad);
 }
 
 .mark--unknown,
 .mark--unrated {
-  background: #e1e6e3;
+  background: var(--mark-none);
 }

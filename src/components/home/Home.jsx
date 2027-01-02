@@ -9,6 +9,7 @@ import usePageTitle from "../../lib/usePageTitle";
 import Contribute from "./Contribute";
 import EatSection from "./EatSection";
 import Hero from "./Hero";
+import InstallApp from "./InstallApp";
 import LabelTeaser from "./LabelTeaser";
 import PraySection from "./PraySection";
 import RecentPlaces from "./RecentPlaces";
@@ -49,6 +50,7 @@ const Home = () => {
         />
       </div>
       <TravelSection />
+      <InstallApp />
       <LabelTeaser />
       <Contribute />
     </>

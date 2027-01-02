@@ -1,15 +1,16 @@
 import { timeZoneOf } from "./hours";
 import { dateAt, defaultMethod, formatTime, prayerTimes } from "./prayer";
+import { t } from "./i18n";
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 
 export const PRAYERS = [
-  ["fajr", "Fajr"],
-  ["dhuhr", "Dhuhr"],
-  ["asr", "Asr"],
-  ["maghrib", "Maghrib"],
-  ["isha", "Isha"],
+  ["fajr", t("Fajr")],
+  ["dhuhr", t("Dhuhr")],
+  ["asr", t("Asr")],
+  ["maghrib", t("Maghrib")],
+  ["isha", t("Isha")],
 ];
 
 const between = (now, start, end) => Math.min(1, Math.max(0, (now - start) / (end - start)));
@@ -23,7 +24,7 @@ export const localDay = (city, now = new Date()) => {
   const upcoming = PRAYERS.find(([key]) => today[key] > now);
   const next = upcoming
     ? { name: upcoming[1], at: today[upcoming[0]] }
-    : { name: "Fajr", at: timesFor(1).fajr, isTomorrow: true };
+    : { name: t("Fajr"), at: timesFor(1).fajr, isTomorrow: true };
 
   let phase = "day";
   if (now < today.fajr || now >= today.isha) phase = "night";
@@ -48,5 +49,5 @@ export const localDay = (city, now = new Date()) => {
 export const describeWait = (minutes) => {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return [hours && `${hours} h`, rest && `${rest} min`].filter(Boolean).join(" ");
+  return [hours && t("{hours} h", { hours }), rest && t("{rest} min", { rest })].filter(Boolean).join(" ");
 };

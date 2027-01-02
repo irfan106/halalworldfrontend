@@ -4,12 +4,14 @@ import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import { COUNTRIES } from "../../lib/countries";
 import { FILTERS, matchesFilters } from "../../lib/places";
-import { clearRules, setTextSize, TEXT_SIZES, toggleRule, useRules, useTextSize } from "../../lib/preferences";
+import { clearRules, setTextSize, setTheme, TEXT_SIZES, THEMES, toggleRule, useRules, useTextSize, useTheme } from "../../lib/preferences";
 import { readJson } from "../../lib/storage";
 import { usePlaces } from "../../lib/usePlaces";
 import DishArt from "../explore/DishArt";
 import RuleArt from "./RuleArt";
+import LanguageChoice from "./LanguageChoice";
 import "./settings.css";
+import { t } from "../../lib/i18n";
 
 const PLATES = ["ramen", "turkish", "sushi", "indian", "vegan", "japanese", "arab", "asian", "cafe", "western"];
 
@@ -26,11 +28,11 @@ const useCountry = () => {
 };
 
 const describeMatches = (matches, total, hasRules, name) => {
-  if (!hasRules) return [total.toLocaleString("en"), `restaurants in ${name}. No rules yet, so you see them all.`];
-  if (matches === 0) return ["0", `restaurants in ${name} say they meet all of this. Try turning one off.`];
+  if (!hasRules) return [total.toLocaleString("en"), t("restaurants in {name}. No rules yet, so you see them all.", { name })];
+  if (matches === 0) return ["0", t("restaurants in {name} say they meet all of this. Try turning one off.", { name })];
   return [
     matches.toLocaleString("en"),
-    `of ${total.toLocaleString("en")} restaurants in ${name} say they meet ${matches === total ? "this" : "your rules"}.`,
+    t("of {total} restaurants in {name} say they meet your rules.", { total: total.toLocaleString("en"), name }),
   ];
 };
 
@@ -53,7 +55,7 @@ const Table = ({ matches, total, ready, hasRules, name }) => {
             <strong>{count}</strong> <span>{text}</span>
           </>
         ) : (
-          <span>Choose what matters to you.</span>
+          <span>{t("Choose what matters to you.")}</span>
         )}
       </p>
     </div>
@@ -63,6 +65,7 @@ const Table = ({ matches, total, ready, hasRules, name }) => {
 const RulesPanel = ({ onClose }) => {
   const rules = useRules();
   const textSize = useTextSize();
+  const theme = useTheme();
   const country = useCountry();
   const { places, loading } = usePlaces("restaurants", country.code);
   const ready = !loading && places.length > 0;
@@ -76,8 +79,8 @@ const RulesPanel = ({ onClose }) => {
   return (
     <>
       <div className="settings__head">
-        <h2 id="settings-title">My halal rules</h2>
-        <button type="button" className="menu-button" aria-label="Close" onClick={onClose}>
+        <h2 id="settings-title">{t("My halal rules")}</h2>
+        <button type="button" className="menu-button" aria-label={t("Close")} onClick={onClose}>
           <CloseIcon />
         </button>
       </div>
@@ -86,10 +89,10 @@ const RulesPanel = ({ onClose }) => {
 
       <section className="rule-tiles" role="group" aria-labelledby="rules-title">
         <div className="rule-tiles__head">
-          <h3 id="rules-title">Only show me places with</h3>
+          <h3 id="rules-title">{t("Only show me places with")}</h3>
           {rules.length > 0 && (
             <button type="button" className="text-button" onClick={clearRules}>
-              Turn all off
+              {t("Turn all off")}
             </button>
           )}
         </div>
@@ -100,7 +103,7 @@ const RulesPanel = ({ onClose }) => {
               <RuleArt rule={key} />
               <span>
                 <strong>{label}</strong>
-                {ready && <small>{`${counts.get(key).toLocaleString("en")} places`}</small>}
+                {ready && <small>{t("{count} places", { count: counts.get(key).toLocaleString("en") })}</small>}
               </span>
               <CheckIcon className="rule-tiles__tick" aria-hidden="true" />
             </label>
@@ -108,11 +111,13 @@ const RulesPanel = ({ onClose }) => {
         </div>
       </section>
       <p className="settings__note">
-        Your rules apply to every list, route and city guide. Places that haven't stated a detail are left out.
+        {t("Your rules apply to every list, route and city guide. Places that haven't stated a detail are left out.")}
       </p>
 
+      <LanguageChoice onLeave={onClose} />
+
       <fieldset className="text-sizes">
-        <legend>Text size</legend>
+        <legend>{t("Text size")}</legend>
         <div>
           {TEXT_SIZES.map(([size, label]) => (
             <label key={size}>
@@ -125,17 +130,31 @@ const RulesPanel = ({ onClose }) => {
           ))}
         </div>
       </fieldset>
-      <p className="settings__note">These choices stay on this device.</p>
+      <fieldset className="text-sizes">
+        <legend>{t("Colours")}</legend>
+        <div>
+          {THEMES.map(([key, label]) => (
+            <label key={key}>
+              <input type="radio" name="theme" checked={theme === key} onChange={() => setTheme(key)} />
+              <span>
+                <i className={`theme-dot theme-dot--${key}`} aria-hidden="true" />
+                {label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p className="settings__note">{t("These choices stay on this device.")}</p>
 
       <div className="settings__foot">
         {ready && matches > 0 ? (
           <Link className="button button--primary" to={`/restaurants/${country.code}`} onClick={onClose}>
-            {matches === 1 ? "Show 1 restaurant" : `Show ${matches.toLocaleString("en")} restaurants`}
+            {matches === 1 ? t("Show 1 restaurant") : t("Show {matches} restaurants", { matches: matches.toLocaleString("en") })}
           </Link>
         ) : (
           <button type="button" className="button button--primary" onClick={onClose}>
             <CheckIcon aria-hidden="true" />
-            Done
+            {t("Done")}
           </button>
         )}
       </div>

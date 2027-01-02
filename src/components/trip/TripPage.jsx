@@ -62,7 +62,7 @@ const toolsFor = (country) => {
           id: "store",
           to: `/trip/convenience-stores?country=${country}`,
           title: "Convenience store guide",
-          text: `The words to look for on a label in ${COUNTRIES[country].name}.`,
+          text: `The words to look for on a label in ${COUNTRIES[country].englishName}.`,
           art: <StoreScene />,
         },
     ...(QUESTIONS[country]
@@ -106,7 +106,7 @@ const TripPage = () => {
       </header>
 
       <div className="wrap trip">
-        <h2 className="visually-hidden">Plan for {COUNTRIES[country].name}</h2>
+        <h2 className="visually-hidden">Plan for {COUNTRIES[country].englishName}</h2>
         <ul className="trip-tiles">
           {toolsFor(country).map(({ id, to, title, text, art }) => (
             <li key={id} className={`trip-tile trip-tile--${id}`}>
@@ -120,7 +120,7 @@ const TripPage = () => {
         </ul>
 
         <section aria-labelledby="guides-title">
-          <h2 id="guides-title">One day in a city in {COUNTRIES[country].name}</h2>
+          <h2 id="guides-title">One day in a city in {COUNTRIES[country].englishName}</h2>
           <p>Three sights in a day, with halal food and a place to pray near each one.</p>
           <ul className="day-cards">
             {GUIDES.filter(isIn(country)).map(({ id, title, sights }) => (

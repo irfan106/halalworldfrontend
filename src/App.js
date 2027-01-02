@@ -26,6 +26,8 @@ import { COUNTRIES } from "./lib/countries";
 import { SITE } from "./lib/pageMeta";
 import { readJson } from "./lib/storage";
 import { useVisitCount } from "./lib/visits";
+import { LanguageOffer } from "./components/settings/LanguageChoice";
+import { LANGUAGE, t } from "./lib/i18n";
 
 // Reopens the country viewed last, or Japan the first time.
 const LastCountry = ({ section }) => {
@@ -51,12 +53,17 @@ const RamadanPage = lazy(() => import("./components/trip/RamadanPage"));
 const AirportsPage = lazy(() => import("./components/trip/AirportsPage"));
 const StoreGuidePage = lazy(() => import("./components/trip/StoreGuidePage"));
 const QuestionsPage = lazy(() => import("./components/trip/QuestionsPage"));
+const AdminPage = lazy(() => import(/* webpackChunkName: "admin" */ "./components/admin/AdminPage"));
 const PhoneAppPage = lazy(() => import("./components/app/PhoneAppPage"));
+
+// Long texts about religious rules and labels, which wait for a native speaker.
+const ENGLISH_ONLY = /^\/(trip|travel-prayers|prayer-calendar|numbers|swaps|about|contact|app|admin|saved\/.+)(\/|$)/;
 
 // Start each new page at the top, or at the part named in the link, with focus
 // moved there for screen readers.
 const Main = ({ children }) => {
   const { pathname, hash, state } = useLocation();
+  const isInEnglish = LANGUAGE.code !== "en" && ENGLISH_ONLY.test(pathname);
   const keepScroll = Boolean(state?.keepScroll);
   const main = useRef(null);
   const firstRender = useRef(true);
@@ -92,7 +99,12 @@ const Main = ({ children }) => {
   }, [pathname, hash, keepScroll]);
 
   return (
-    <main id="main" ref={main} tabIndex={-1}>
+    <main id="main" ref={main} tabIndex={-1} lang={isInEnglish ? "en" : undefined} dir={isInEnglish ? "ltr" : undefined}>
+      {isInEnglish && (
+        <p className="wrap english-note" lang={LANGUAGE.code} dir={LANGUAGE.isRightToLeft ? "rtl" : "ltr"}>
+          {t("This page is only in English for now.")}
+        </p>
+      )}
       <PageBoundary path={pathname}>{children}</PageBoundary>
     </main>
   );
@@ -102,12 +114,13 @@ const App = () => (
   <ThemeProvider theme={theme}>
     <Router>
       <a className="skip-link" href="#main">
-        Skip to content
+        {t("Skip to content")}
       </a>
       <SiteHeader />
       <OfflineNote />
+      <LanguageOffer />
       <Main>
-        <Suspense fallback={<div className="wrap place-page page-loading"><LoadingRows count={3} label="Loading page" /></div>}>
+        <Suspense fallback={<div className="wrap place-page page-loading"><LoadingRows count={3} label={t("Loading page")} /></div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/restaurants" element={<LastCountry section="restaurants" />} />
@@ -128,6 +141,7 @@ const App = () => (
           <Route path="/trip/airports/:slug?" element={<AirportsPage />} />
           <Route path="/trip/convenience-stores" element={<StoreGuidePage />} />
           <Route path="/trip/questions" element={<QuestionsPage />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="/app" element={<PhoneAppPage />} />
           <Route path="/numbers" element={<IngredientsPage />} />
           <Route path="/numbers/:slug" element={<AdditivePage />} />

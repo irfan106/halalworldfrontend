@@ -4,7 +4,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import MapIcon from "@mui/icons-material/MapOutlined";
 import ClockIcon from "@mui/icons-material/Schedule";
-import { listTitle } from "../../lib/pageMeta";
+import { listHeading, listTitle } from "../../lib/pageMeta";
 import { COUNTRIES } from "../../lib/countries";
 import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
 import { mapPath } from "../../lib/nearby";
@@ -21,6 +21,7 @@ import { GoodsArt, shopBackdrop } from "./ShopArt";
 import ShopCard from "./ShopCard";
 import "../explore/explore.css";
 import "./shops.css";
+import { t, tx } from "../../lib/i18n";
 
 const PAGE_SIZE = 24;
 // Fewer shops of a kind, or fewer kinds, isn't worth a picker.
@@ -28,9 +29,9 @@ const MIN_SHOPS = 3;
 const MIN_TYPES = 2;
 
 const SORTS = [
-  { value: "city", label: "City, A to Z" },
-  { value: "name", label: "Name, A to Z" },
-  { value: "near", label: "Nearest to me" },
+  { value: "city", label: t("City, A to Z") },
+  { value: "name", label: t("Name, A to Z") },
+  { value: "near", label: t("Nearest to me") },
 ];
 
 const Shops = ({ country }) => {
@@ -100,11 +101,11 @@ const Shops = ({ country }) => {
   return (
     <>
       <ExploreHead
-        title={title}
+        title={listHeading("shops", country.code)}
         country={country}
         countryLink={(code) => `/shops/${code}`}
-        searchLabel="Search shops by name or city"
-        placeholder="Shop name or city"
+        searchLabel={t("Search shops by name or city")}
+        placeholder={t("Shop name or city")}
         query={query}
         onQuery={(value) => update({ q: value })}
         areas={areas}
@@ -117,7 +118,7 @@ const Shops = ({ country }) => {
       <div className="wrap explore">
         {types.length > 0 && (
           <PicturePicker
-            title="What do you need?"
+            title={t("What do you need?")}
             options={types.map((item) => ({
               ...item,
               backdrop: shopBackdrop(item.key),
@@ -128,7 +129,7 @@ const Shops = ({ country }) => {
           />
         )}
 
-        <section aria-label="Results">
+        <section aria-label={t("Results")}>
           <SpellingNote query={query} corrected={corrected} suggestion={suggestion} onPick={(value) => update({ q: value })} />
           {sort === "near" && POSITION_MESSAGES[position.status] && (
             <p className="explore__message" role="alert">{POSITION_MESSAGES[position.status]}</p>
@@ -136,13 +137,13 @@ const Shops = ({ country }) => {
 
           {failed ? (
             <div className="notice">
-              <h2>The list didn't load</h2>
-              <p>Check your internet connection, then reload the page.</p>
+              <h2>{t("The list didn't load")}</h2>
+              <p>{t("Check your internet connection, then reload the page.")}</p>
             </div>
           ) : (
             <>
               <div className="explore__count shops__count">
-                <p role="status">{loading ? "Loading shops…" : results.length === 1 ? "1 shop" : `${results.length} shops`}</p>
+                <p role="status">{loading ? t("Loading shops…") : results.length === 1 ? t("1 shop") : t("{count} shops", { count: results.length })}</p>
                 {hasHours && (
                   <button
                     type="button"
@@ -151,13 +152,13 @@ const Shops = ({ country }) => {
                     onClick={() => update({ open: openNow ? "" : "now" })}
                   >
                     <ClockIcon aria-hidden="true" />
-                    Open now
+                    {t("Open now")}
                   </button>
                 )}
                 {hasFilters && (
                   <button type="button" className="text-button" onClick={clearFilters}>
                     <CloseIcon aria-hidden="true" />
-                    Clear search and filters
+                    {t("Clear search and filters")}
                   </button>
                 )}
                 {results.length > 0 && (
@@ -166,11 +167,11 @@ const Shops = ({ country }) => {
                     to={mapPath("shops", country.code, area || search ? results.map(({ shop }) => shop) : [], openNow)}
                   >
                     <MapIcon aria-hidden="true" />
-                    Map
+                    {t("Map")}
                   </Link>
                 )}
                 <Dropdown
-                  label="Sort by"
+                  label={t("Sort by")}
                   hideLabel
                   options={SORTS}
                   value={sort}
@@ -178,22 +179,24 @@ const Shops = ({ country }) => {
                 />
               </div>
               <p className="shops__label-note">
-                Not everything on the shelf will be halal. Read each label, or <Link to="/numbers">check the ingredients</Link>.
-                {openNow && " Shops that don't list their hours are left out."}
+                {tx("Not everything on the shelf will be halal. Read each label, or <a>check the ingredients</a>.", {
+                  a: (words) => <Link key="a" to="/numbers">{words}</Link>,
+                })}
+                {openNow && " " + t("Shops that don't list their hours are left out.")}
               </p>
 
               {loading ? (
                 <LoadingCards count={6} kind="shop" withArt />
               ) : results.length === 0 ? (
                 <div className="notice">
-                  <h2>{query ? `No shops for “${query}”` : openNow ? "No shops we know to be open now" : "No shops found"}</h2>
+                  <h2>{query ? t("No shops for “{query}”", { query }) : openNow ? t("No shops we know to be open now") : t("No shops found")}</h2>
                   <p>
-                    Know one? <Link to="/contact?type=addition">Suggest it</Link> and we'll add it.
+                    {tx("Know one? <a>Suggest it</a> and we'll add it.", { a: (words) => <Link key="a" to="/contact?type=addition">{words}</Link> })}
                   </p>
                   {hasFilters && (
                     <button type="button" className="button button--primary" onClick={clearFilters}>
                       <CloseIcon aria-hidden="true" />
-                      {`Show all ${shops.length} shops`}
+                      {t("Show all {count} shops", { count: shops.length })}
                     </button>
                   )}
                 </div>
@@ -206,17 +209,19 @@ const Shops = ({ country }) => {
               )}
               {results.length > shown && (
                 <div className="explore__more">
-                  <p>{`${shown} of ${results.length} shown`}</p>
+                  <p>{t("{shown} of {count} shown", { shown, count: results.length })}</p>
                   <button type="button" className="button" onClick={() => setShown((count) => count + PAGE_SIZE)}>
                     <ExpandMoreIcon aria-hidden="true" />
-                    {`Show ${Math.min(PAGE_SIZE, results.length - shown)} more`}
+                    {t("Show {min} more", { min: Math.min(PAGE_SIZE, results.length - shown) })}
                   </button>
                 </div>
               )}
               <p className="shops__source">
-                Shops come from{" "}
-                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>,
-                where volunteers mark them as selling halal food.
+                {tx("Shops come from <a>OpenStreetMap</a>, where volunteers mark them as selling halal food.", {
+                  a: (words) => (
+                    <a key="a" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{words}</a>
+                  ),
+                })}
               </p>
             </>
           )}

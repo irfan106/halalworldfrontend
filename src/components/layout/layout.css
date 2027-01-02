@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: #fff;
+  background: var(--page);
   border-bottom: 1px solid var(--line);
 }
 
@@ -85,7 +85,7 @@
   max-height: calc(100vh - var(--header-height));
   padding: 20px 0;
   overflow-y: auto;
-  background: #fff;
+  background: var(--page);
   animation: nav-panel-open 160ms ease-out;
 }
 
@@ -143,7 +143,7 @@
 }
 
 .nav-panel__items > li:hover .nav-panel__icon {
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -172,7 +172,7 @@
 }
 
 .nav-panel__title:focus-visible::after {
-  outline: 3px solid var(--turmeric);
+  outline: 3px solid var(--green);
   outline-offset: -3px;
 }
 
@@ -202,7 +202,7 @@
   padding: 0 14px;
   border: 1px solid var(--line-strong);
   border-radius: var(--pill);
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-weight: 600;
   font-size: 0.9375rem;
@@ -256,7 +256,7 @@
   min-width: 22px;
   padding: 0 6px;
   border-radius: 11px;
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
   font-size: 0.8125rem;
   line-height: 22px;
@@ -267,7 +267,7 @@
   display: flex;
   align-items: center;
   gap: 26px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .site-header__suggest {
@@ -301,7 +301,7 @@
 .mobile-menu .menu-button {
   position: absolute;
   top: 10px;
-  right: 10px;
+  inset-inline-end: 10px;
 }
 
 .mobile-menu section + section {
@@ -311,7 +311,7 @@
 }
 
 .mobile-menu__first {
-  padding-right: 44px;
+  padding-inline-end: 44px;
 }
 
 .mobile-menu h2 {
@@ -321,6 +321,7 @@
 }
 
 .mobile-menu section a,
+.mobile-menu__install,
 .mobile-menu__rules {
   display: flex;
   align-items: center;
@@ -333,17 +334,22 @@
 
 .mobile-menu__rules {
   display: none;
+}
+
+.mobile-menu__rules,
+button.mobile-menu__install {
   width: 100%;
   padding: 0;
   border: 0;
   background: none;
   font-family: inherit;
   font-size: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
 .mobile-menu__rules:hover,
+.mobile-menu__install:hover,
 .mobile-menu section a:hover,
 .mobile-menu section a[aria-current] {
   color: var(--green);
@@ -370,8 +376,8 @@
 .footer-lands {
   --ground: 60px;
   background:
-    linear-gradient(var(--green-dark) 0 0) bottom / 100% calc(var(--ground) + 1px) no-repeat,
-    linear-gradient(#fff, #c5e2e6);
+    linear-gradient(var(--green-deep) 0 0) bottom / 100% calc(var(--ground) + 1px) no-repeat,
+    linear-gradient(var(--card), var(--sky-a));
 }
 
 .footer-lands .wrap {
@@ -411,7 +417,7 @@
 }
 
 .footer-lands a:hover .footer-lands__name {
-  background: #fff;
+  background: var(--card);
   color: var(--green-dark);
 }
 
@@ -419,7 +425,7 @@
 .site-footer__main {
   margin-top: -1px;
   padding: 44px 0 28px;
-  background: var(--green-dark);
+  background: var(--green-deep);
 }
 
 .site-footer__top {
@@ -509,7 +515,7 @@
 
 .site-footer__contact a:hover {
   border-color: #fff;
-  background: #fff;
+  background: var(--card);
   color: var(--green-dark);
 }
 

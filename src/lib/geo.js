@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { t } from "./i18n";
 
 const toRadians = (degrees) => (degrees * Math.PI) / 180;
 
@@ -17,10 +18,10 @@ const walkMinutes = (km) => Math.max(1, Math.round((km * 1.3 * 1000) / 80));
 // Some addresses are only known to the neighbourhood, so those never claim a
 // walking time.
 export const describeDistance = (km, isApproximate) => {
-  if (isApproximate) return km < 1 ? "Within about 1 km" : `About ${Math.round(km)} km`;
+  if (isApproximate) return km < 1 ? t("Within about 1 km") : t("About {round} km", { round: Math.round(km) });
   const minutes = walkMinutes(km);
-  if (minutes <= 40) return `About ${minutes} min walk`;
-  return `About ${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
+  if (minutes <= 40) return t("About {minutes} min walk", { minutes });
+  return t("About {value} km", { value: km < 10 ? km.toFixed(1) : Math.round(km) });
 };
 
 export const nearest = (places, from, { limit = 3, maxKm = 10 } = {}) =>
@@ -61,6 +62,6 @@ export const requestPosition = () => {
 };
 
 export const POSITION_MESSAGES = {
-  denied: "Location is blocked for this site. Allow it in your browser settings, then try again.",
-  unavailable: "We couldn't find your location. Check that location is on, then try again.",
+  denied: t("Location is blocked for this site. Allow it in your browser settings, then try again."),
+  unavailable: t("We couldn't find your location. Check that location is on, then try again."),
 };

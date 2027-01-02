@@ -23,6 +23,7 @@ import SpellingNote from "./SpellingNote";
 import "../explore/explore.css";
 import "../ingredients/ingredients.css";
 import "./find.css";
+import { t } from "../../lib/i18n";
 
 const FIRST = 6;
 const MORE = 24;
@@ -32,16 +33,16 @@ const NOTHING = { corrected: "", suggestion: "", groups: [], parts: [], total: 0
 const EXAMPLES = ["Ramen Tokyo", "Mosque Seoul", "Halal meat Toronto", "Narita", "E471", "Gelatin"];
 
 const TITLES = {
-  cities: "Cities and areas",
-  restaurants: "Restaurants",
-  mosques: "Mosques and prayer rooms",
-  shops: "Halal shops",
-  airports: "Airports",
+  cities: t("Cities and areas"),
+  restaurants: t("Restaurants"),
+  mosques: t("Mosques and prayer rooms"),
+  shops: t("Halal shops"),
+  airports: t("Airports"),
   additives: "E-numbers",
-  pages: "Pages",
+  pages: t("Pages"),
 };
 
-const count = (number, one, many) => `${number.toLocaleString("en")} ${number === 1 ? one : many}`;
+const count = (number, one, many) => t(number === 1 ? `1 ${one}` : `{count} ${many}`, { count: number.toLocaleString("en") });
 
 const CityCard = ({ city }) => (
   <li className="find-city">
@@ -54,7 +55,7 @@ const CityCard = ({ city }) => (
       <p className="find-row__links">
         {city.restaurants > 0 && <Link to={city.links.restaurants}>{count(city.restaurants, "restaurant", "restaurants")}</Link>}
         {city.mosques > 0 && <Link to={city.links.mosques}>{count(city.mosques, "place to pray", "places to pray")}</Link>}
-        {city.guide && <Link to={`/trip/guides/${city.guide}`}>City guide</Link>}
+        {city.guide && <Link to={`/trip/guides/${city.guide}`}>{t("City guide")}</Link>}
       </p>
     </div>
   </li>
@@ -83,8 +84,8 @@ const renderItem = {
     <LinkCard
       key={airport.code}
       to={airportPath(airport)}
-      title={`${airport.name} Airport`}
-      text="Prayer rooms and halal food"
+      title={t("{name} Airport", { name: airport.name })}
+      text={t("Prayer rooms and halal food")}
       Icon={AirportIcon}
     />
   ),
@@ -106,7 +107,7 @@ const Group = ({ kind, items }) => {
       {left > 0 && (
         <button type="button" className="button" onClick={() => setShown((current) => current + MORE)}>
           <ExpandMoreIcon aria-hidden="true" />
-          {`Show ${Math.min(MORE, left)} more`}
+          {t("Show {min} more", { min: Math.min(MORE, left) })}
         </button>
       )}
     </section>
@@ -154,9 +155,9 @@ const SearchPage = () => {
       <header className="explore-head">
         <div className="wrap">
           <div className="explore-head__top">
-            <h1 className="explore-head__title">Search everything</h1>
-            <nav className="pills" aria-label="Country">
-              {[{ code: "", name: "All" }, ...COUNTRY_LIST].map(({ code, name }) => {
+            <h1 className="explore-head__title">{t("Search everything")}</h1>
+            <nav className="pills" aria-label={t("Country")}>
+              {[{ code: "", name: t("All") }, ...COUNTRY_LIST].map(({ code, name }) => {
                 const next = new URLSearchParams(params);
                 if (code) next.set("in", code);
                 else next.delete("in");
@@ -183,15 +184,15 @@ const SearchPage = () => {
                 id="search-all"
                 className="field"
                 type="search"
-                aria-label="Search restaurants, mosques, shops, cities and E-numbers"
-                placeholder="Place, dish, city or E-number"
+                aria-label={t("Search restaurants, mosques, shops, cities and E-numbers")}
+                placeholder={t("Place, dish, city or E-number")}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
               />
             </div>
             <Link to="/near" className="button button--search" onClick={requestPosition}>
               <NearMeIcon aria-hidden="true" />
-              Near me
+              {t("Near me")}
             </Link>
           </form>
         </div>
@@ -200,7 +201,7 @@ const SearchPage = () => {
       <div className="wrap explore find">
         {!query ? (
           <section className="find-start" aria-labelledby="find-start">
-            <h2 id="find-start">Try one of these</h2>
+            <h2 id="find-start">{t("Try one of these")}</h2>
             <div className="pills">
               {EXAMPLES.map((example) => (
                 <button key={example} type="button" onClick={() => update({ q: example })}>
@@ -208,32 +209,32 @@ const SearchPage = () => {
                 </button>
               ))}
             </div>
-            <p>It's fine if you aren't sure how to spell it.</p>
+            <p>{t("It's fine if you aren't sure how to spell it.")}</p>
           </section>
         ) : failed ? (
           <div className="notice">
-            <h2>The search didn't load</h2>
-            <p>Check your internet connection, then try again.</p>
+            <h2>{t("The search didn't load")}</h2>
+            <p>{t("Check your internet connection, then try again.")}</p>
             <button type="button" className="button button--primary" onClick={retry}>
               <RefreshIcon aria-hidden="true" />
-              Try again
+              {t("Try again")}
             </button>
           </div>
         ) : isLoading ? (
-          <LoadingCards count={6} label="Searching" kind="shop" />
+          <LoadingCards count={6} label={t("Searching")} kind="shop" />
         ) : (
           <>
             <p className="find-count" role="status">
-              {total > 0 && `${count(total, "result", "results")} for “${corrected || query}”`}
+              {total > 0 && t(total === 1 ? "1 result for “{query}”" : "{count} results for “{query}”", { count: total.toLocaleString("en"), query: corrected || query })}
             </p>
             <SpellingNote query={query} corrected={corrected} suggestion={suggestion} onPick={(value) => update({ q: value })} />
             {rules.length > 0 && (
               <p className="explore__message">
                 {rulesOff
-                  ? "Your halal rules are off for this search. "
-                  : `Your halal rules are on for restaurants: ${describeRules(rules)}. `}
+                  ? t("Your halal rules are off for this search.") + " "
+                  : t("Your halal rules are on for restaurants: {rules}.", { rules: describeRules(rules) }) + " "}
                 <button type="button" className="text-button" onClick={() => update({ rules: rulesOff ? "" : "off" })}>
-                  {rulesOff ? "Turn them back on" : "Show everything this time"}
+                  {rulesOff ? t("Turn them back on") : t("Show everything this time")}
                 </button>
               </p>
             )}
@@ -242,10 +243,12 @@ const SearchPage = () => {
             ))}
             {total === 0 && (
               <div className="notice">
-                <h2>{`Nothing found for “${query}”${country ? ` in ${COUNTRIES[country].name}` : ""}`}</h2>
+                <h2>{country
+                    ? t("Nothing found for “{query}” in {name}", { query, name: COUNTRIES[country].name })
+                    : t("Nothing found for “{query}”", { query })}</h2>
                 {parts.length > 0 && (
                   <>
-                    <p>No single place has all of those words. These find something:</p>
+                    <p>{t("No single place has all of those words. These find something:")}</p>
                     <div className="notice__options">
                       {parts.map(({ word, count: found }) => (
                         <button key={word} type="button" className="button" onClick={() => update({ q: word })}>
@@ -256,13 +259,13 @@ const SearchPage = () => {
                   </>
                 )}
                 <p>
-                  {parts.length === 0 && "Try fewer words, or only the city. "}
-                  Know a place we're missing?{" "}
-                  <Link to="/contact?type=addition">Suggest it</Link>.
+                  {parts.length === 0 && t("Try fewer words, or only the city.") + " "}
+                  {t("Know a place we're missing?")}{" "}
+                  <Link to="/contact?type=addition">{t("Suggest it")}</Link>.
                 </p>
                 {country && (
                   <button type="button" className="button button--primary" onClick={() => update({ in: "" })}>
-                    Search all three countries
+                    {t("Search all three countries")}
                   </button>
                 )}
               </div>

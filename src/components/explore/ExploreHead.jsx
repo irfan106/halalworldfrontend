@@ -6,6 +6,7 @@ import { COUNTRY_LIST } from "../../lib/countries";
 import { usePosition } from "../../lib/geo";
 import Dropdown from "../controls/Dropdown";
 import { CountryScene } from "../home/HeroScene";
+import { t } from "../../lib/i18n";
 
 // Typing updates the list after a short pause, so the address bar and the
 // list don't change on every key.
@@ -66,7 +67,7 @@ const ExploreHead = ({
       <div className="wrap">
         <div className="explore-head__top">
           <h1 className="explore-head__title">{title}</h1>
-          <nav className="pills" aria-label="Country">
+          <nav className="pills" aria-label={t("Country")}>
             {COUNTRY_LIST.map(({ code, name }) => (
               <Link key={code} to={countryLink(code)} aria-current={code === country.code ? "page" : undefined}>
                 {name}
@@ -93,7 +94,7 @@ const ExploreHead = ({
             label={country.areaLabel}
             hideLabel
             options={[
-              { value: "", label: `${country.areaLabel}: all` },
+              { value: "", label: t("{area}: all", { area: country.areaLabel }) },
               ...areas.map(([name, count]) => ({ value: name, label: name, note: count })),
               ...(area && !areas.some(([name]) => name === area) ? [{ value: area, label: area }] : []),
             ]}
@@ -102,7 +103,7 @@ const ExploreHead = ({
           />
           <button type="button" className="button button--search" onClick={onNear}>
             <NearMeIcon aria-hidden="true" />
-            {position.status === "asking" ? "Finding you…" : isNear ? "Stop using location" : "Near me"}
+            {position.status === "asking" ? t("Finding you…") : isNear ? t("Stop using location") : t("Near me")}
           </button>
         </div>
       </div>

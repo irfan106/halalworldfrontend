@@ -122,17 +122,17 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #f8dcb4;
+  background: var(--sand);
   font-style: normal;
 }
 
 .kinds__mosque i {
-  background: #cfe6ea;
+  background: var(--sky);
 }
 
 .kinds__enumber i {
   background: var(--turmeric);
-  color: var(--ink);
+  color: var(--on-sun);
 }
 
 .kinds svg {
@@ -149,14 +149,15 @@
 }
 
 .kinds input:checked + span {
-  border-color: var(--green);
-  background: var(--green);
+  border-color: var(--green-fill);
+  background: var(--green-fill);
   color: #fff;
 }
 
 .kinds input:focus-visible + span {
   outline: 3px solid var(--turmeric);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ink);
 }
 
 .entry {
@@ -208,6 +209,11 @@
   padding: 26px 28px 40px;
   border-radius: 28px 28px 0 0;
   background: #fff6e0;
+  /* Paper stays paper in dark colours. */
+  --ink: #1c2b23;
+  --green: #17633a;
+  --red: #a8201a;
+  color: var(--ink);
   overflow-wrap: anywhere;
   -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
@@ -264,7 +270,7 @@
 }
 
 .slip__blank {
-  color: #8b7848;
+  color: #7a6838;
   font-weight: 400;
 }
 

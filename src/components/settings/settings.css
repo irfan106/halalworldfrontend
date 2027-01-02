@@ -9,7 +9,8 @@
   width: min(500px, 100vw);
   height: 100%;
   padding: 20px 28px 0;
-  border-radius: 28px 0 0 28px;
+  border-start-start-radius: 28px;
+  border-end-start-radius: 28px;
 }
 
 .settings > * {
@@ -30,7 +31,7 @@
 .rules-table {
   padding: 18px 18px 20px;
   border-radius: 28px;
-  background: #f8dcb4;
+  background: var(--sand);
 }
 
 .rules-table__plates {
@@ -42,8 +43,8 @@
 .rules-table__plates span {
   display: block;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: inset 0 0 0 2px #e6bf87;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--sand-line);
 }
 
 .rules-table__plates svg {
@@ -162,8 +163,8 @@
 }
 
 .rule-tiles label:has(:checked) {
-  border-color: var(--green);
-  background: var(--green);
+  border-color: var(--green-fill);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -175,20 +176,21 @@
 .rule-tiles label:has(:checked) .rule-tiles__tick {
   position: absolute;
   top: 6px;
-  left: 48px;
+  inset-inline-start: 48px;
   display: block;
   width: 24px;
   height: 24px;
   padding: 3px;
   border-radius: 50%;
   background: var(--turmeric);
-  color: var(--ink);
+  color: var(--on-sun);
 }
 
 .rule-tiles label:has(:focus-visible),
 .text-sizes input:focus-visible + span {
   outline: 3px solid var(--turmeric);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ink);
 }
 
 .settings__note {
@@ -236,9 +238,29 @@
   font-size: 31px;
 }
 
+.theme-dot {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.theme-dot--dark {
+  background: #121a16;
+}
+
+.theme-dot--device {
+  background: linear-gradient(90deg, #fff 50%, #121a16 50%);
+}
+
+.text-sizes + .text-sizes {
+  margin-top: 20px;
+}
+
 .text-sizes input:checked + span {
-  border-color: var(--green);
-  background: var(--green);
+  border-color: var(--green-fill);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -252,7 +274,7 @@
   margin: auto -20px 0;
   padding: 14px 20px;
   border-top: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
 }
 
 .settings--side .settings__foot {

@@ -20,7 +20,7 @@ const Icon = ({ children, slash, className = "", ...props }) => (
     {children}
     {slash && (
       <>
-        <path d="M4 4 20 20" stroke="var(--icon-gap, #fff)" strokeWidth="5" />
+        <path d="M4 4 20 20" stroke="var(--icon-gap, var(--card))" strokeWidth="5" />
         <path d="M4 4 20 20" />
       </>
     )}

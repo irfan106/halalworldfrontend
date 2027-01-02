@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { distanceKm } from "../../lib/geo";
 import { addPins, addPlaceLayers, loadMap, markSelected, toGeoJson } from "./mapStyle";
+import { t } from "../../lib/i18n";
+import { MAP_WORDS } from "../../lib/mapWords";
 
 const START_ZOOM = 14;
 // How many of the closest places fit in the first view.
@@ -37,6 +39,7 @@ const PlaceMap = ({ items, origin, selected, onSelect, onMove, children }) => {
         minZoom: 3,
         // The page scrolls past the map, and two fingers or Ctrl move it.
         cooperativeGestures: true,
+        locale: MAP_WORDS,
         dragRotate: false,
         pitchWithRotate: false,
         attributionControl: { compact: true },
@@ -123,11 +126,11 @@ const PlaceMap = ({ items, origin, selected, onSelect, onMove, children }) => {
 
   return (
     <div className="place-map">
-      <div ref={box} className="place-map__canvas" role="region" aria-label="Map" />
-      {status === "loading" && <p className="place-map__note" role="status">Loading the map…</p>}
+      <div ref={box} className="place-map__canvas" />
+      {status === "loading" && <p className="place-map__note" role="status">{t("Loading the map…")}</p>}
       {status === "failed" && (
         <p className="place-map__note" role="alert">
-          The map didn't load. The list still has every place.
+          {t("The map didn't load. The list still has every place.")}
         </p>
       )}
       {children}

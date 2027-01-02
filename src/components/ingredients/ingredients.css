@@ -1,7 +1,7 @@
 /* The checker: a long wrapper on the same sky as the other pages. */
 .checker {
   padding: 44px 0 56px;
-  background: linear-gradient(#c5e2e6, #e6f3ef);
+  background: linear-gradient(var(--sky-a), var(--sky-b));
 }
 
 .checker__lead {
@@ -59,7 +59,7 @@
   min-height: 324px;
   padding: 18px 22px;
   border-radius: 20px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
 }
 
@@ -227,7 +227,7 @@
 }
 
 .verdict--unrated {
-  background: #e9eeeb;
+  background: var(--line);
   color: var(--muted);
 }
 
@@ -244,6 +244,7 @@
 }
 
 .wrapper__bottom .pills button[aria-pressed="true"] {
+  color: var(--page);
   background: var(--ink);
 }
 

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import SuggestIcon from "@mui/icons-material/AddLocationAltOutlined";
 import ReportIcon from "@mui/icons-material/FlagOutlined";
 import "./contribute.css";
+import { t } from "../../lib/i18n";
 
 const PINS = [[640, 236], [936, 88], [1040, 236]];
 const pinShape = "M0 0C-18-22-26-32-26-46a26 26 0 0 1 52 0C26-32 18-22 0 0Z";
@@ -36,16 +37,16 @@ const Contribute = ({ className = "wrap home-section" }) => (
     <div className="contribute">
       <StreetMap />
       <div className="contribute__text">
-        <h2 id="contribute-title">Know a place we're missing?</h2>
-        <p>Put it on the map for the next traveller, or tell us what's out of date.</p>
+        <h2 id="contribute-title">{t("Know a place we're missing?")}</h2>
+        <p>{t("Put it on the map for the next traveller, or tell us what's out of date.")}</p>
         <div className="contribute__actions">
           <Link className="button button--primary" to="/contact?type=addition">
             <SuggestIcon aria-hidden="true" />
-            Suggest a place
+            {t("Suggest a place")}
           </Link>
           <Link className="button" to="/contact?type=correction">
             <ReportIcon aria-hidden="true" />
-            Report a mistake
+            {t("Report a mistake")}
           </Link>
         </div>
       </div>

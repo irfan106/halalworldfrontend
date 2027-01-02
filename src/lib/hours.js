@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 // Hours are stored as seven lists, Sunday first, of [open, close] minutes.
 // A close time after 1440 means the place shuts after midnight.
 const DAY = 1440;
@@ -51,17 +53,17 @@ export const describeOpening = (place, now = new Date()) => {
       .find(([, close]) => minutes < close);
   if (current) {
     const allDay = current[1] - current[0] >= DAY;
-    return { open: true, text: allDay ? "Open 24 hours" : `Open until ${formatMinutes(current[1])}` };
+    return { open: true, text: allDay ? t("Open 24 hours") : t("Open until {time}", { time: formatMinutes(current[1]) }) };
   }
   const later = today.find(([open]) => open > minutes);
-  return { open: false, text: later ? `Closed, opens ${formatMinutes(later[0])}` : "Closed now" };
+  return { open: false, text: later ? t("Closed, opens {time}", { time: formatMinutes(later[0]) }) : t("Closed now") };
 };
 
 export const describeDay = (ranges) =>
   ranges.length === 0
-    ? "Closed"
+    ? t("Closed")
     : ranges
         .map(([open, close]) =>
-          close - open >= DAY ? "24 hours" : `${formatMinutes(open)} to ${formatMinutes(close)}`
+          close - open >= DAY ? t("24 hours") : t("{open} to {close}", { open: formatMinutes(open), close: formatMinutes(close) })
         )
         .join(", ");

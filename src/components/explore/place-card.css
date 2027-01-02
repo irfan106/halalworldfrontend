@@ -124,7 +124,7 @@
 }
 
 .place-card h3 a:focus-visible::after {
-  outline: 3px solid var(--turmeric);
+  outline: 3px solid var(--green);
   outline-offset: -4px;
 }
 

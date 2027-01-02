@@ -16,6 +16,7 @@ import {
   TripIcon,
   CityIcon,
 } from "../icons";
+import { t } from "../../lib/i18n";
 
 const inEachCountry = (section) =>
   COUNTRY_LIST.map(({ code, name }) => [name, `/${section}/${code}`]);
@@ -25,49 +26,49 @@ const inEachCountry = (section) =>
 export const NAV_GROUPS = [
   {
     id: "eat",
-    label: "Eat",
+    label: t("Eat"),
     items: [
       {
-        title: "Restaurants",
-        text: "What's certified and what's served.",
+        title: t("Restaurants"),
+        text: t("What's certified and what's served."),
         to: "/restaurants",
         Icon: RestaurantIcon,
         links: inEachCountry("restaurants"),
       },
       {
-        title: "Halal shops",
-        text: "Groceries, butchers, supermarkets.",
+        title: t("Halal shops"),
+        text: t("Groceries, butchers, supermarkets."),
         to: "/shops",
         Icon: ShopIcon,
         links: inEachCountry("shops"),
       },
       {
-        title: "Ingredient checker",
-        text: "Is it halal? Check the packet.",
+        title: t("Ingredient checker"),
+        text: t("Is it halal? Check the packet."),
         to: "/numbers",
         Icon: IngredientsIcon,
         links: [
-          ["Labels", "/numbers#label"],
+          [t("Labels"), "/numbers#label"],
           ["E-numbers", "/numbers#additives"],
-          ["Halal swaps", "/swaps"],
+          [t("Halal swaps"), "/swaps"],
         ],
       },
     ],
   },
   {
     id: "pray",
-    label: "Pray",
+    label: t("Pray"),
     items: [
       {
-        title: "Mosques and prayer rooms",
-        text: "Addresses and Friday prayer.",
+        title: t("Mosques and prayer rooms"),
+        text: t("Addresses and Friday prayer."),
         to: "/mosques",
         Icon: MosqueIcon,
         links: inEachCountry("mosques"),
       },
       {
-        title: "Airport prayer rooms",
-        text: "Which terminal, which floor.",
+        title: t("Airport prayer rooms"),
+        text: t("Which terminal, which floor."),
         to: "/trip/airports",
         Icon: AirportIcon,
         links: [
@@ -77,8 +78,8 @@ export const NAV_GROUPS = [
         ],
       },
       {
-        title: "Ramadan times",
-        text: "Suhoor and iftar, city by city.",
+        title: t("Ramadan times"),
+        text: t("Suhoor and iftar, city by city."),
         to: "/trip/ramadan",
         Icon: RamadanIcon,
         links: [
@@ -88,8 +89,8 @@ export const NAV_GROUPS = [
         ],
       },
       {
-        title: "Qibla compass",
-        text: "Which way to face.",
+        title: t("Qibla compass"),
+        text: t("Which way to face."),
         to: "/qibla",
         Icon: QiblaIcon,
         links: [
@@ -99,45 +100,45 @@ export const NAV_GROUPS = [
         ],
       },
       {
-        title: "Praying while you travel",
-        text: "Shortening and combining, by school.",
+        title: t("Praying while you travel"),
+        text: t("Shortening and combining, by school."),
         to: "/travel-prayers",
         Icon: TravelPrayerIcon,
         links: [
-          ["Hanafi", "/travel-prayers?school=hanafi"],
-          ["Shafi'i", "/travel-prayers?school=shafii"],
-          ["Maliki", "/travel-prayers?school=maliki"],
+          [t("Hanafi"), "/travel-prayers?school=hanafi"],
+          [t("Shafi'i"), "/travel-prayers?school=shafii"],
+          [t("Maliki"), "/travel-prayers?school=maliki"],
         ],
       },
       {
-        title: "Prayer times for your calendar",
-        text: "A file for your trip, no account.",
+        title: t("Prayer times for your calendar"),
+        text: t("A file for your trip, no account."),
         to: "/prayer-calendar",
         Icon: CalendarIcon,
         links: [
-          ["Five prayers", "/prayer-calendar?show=prayers"],
-          ["Ramadan", "/prayer-calendar?show=ramadan"],
+          [t("Five prayers"), "/prayer-calendar?show=prayers"],
+          [t("Ramadan"), "/prayer-calendar?show=ramadan"],
         ],
       },
     ],
   },
   {
     id: "travel",
-    label: "Travel",
+    label: t("Travel"),
     items: [
       {
-        title: "Food along your route",
-        text: "Eat and pray at each stop.",
+        title: t("Food along your route"),
+        text: t("Eat and pray at each stop."),
         to: "/trip/route",
         Icon: TripIcon,
         links: [
-          ["Tokyo to Kyoto", "/trip/route?country=jp"],
-          ["Seoul to Busan", "/trip/route?country=sk"],
+          [t("Tokyo to Kyoto"), "/trip/route?country=jp"],
+          [t("Seoul to Busan"), "/trip/route?country=sk"],
         ],
       },
       {
-        title: "City guides",
-        text: "One day, meals and prayers planned.",
+        title: t("City guides"),
+        text: t("One day, meals and prayers planned."),
         to: "/trip",
         Icon: CityIcon,
         links: [
@@ -147,44 +148,44 @@ export const NAV_GROUPS = [
         ],
       },
       {
-        title: "Convenience store guide",
-        text: "What to look for on the label.",
+        title: t("Convenience store guide"),
+        text: t("What to look for on the label."),
         to: "/trip/convenience-stores",
         Icon: StoreIcon,
         links: [
-          ["Japan", "/trip/convenience-stores?country=jp"],
-          ["South Korea", "/trip/convenience-stores?country=sk"],
+          [t("Japan"), "/trip/convenience-stores?country=jp"],
+          [t("South Korea"), "/trip/convenience-stores?country=sk"],
         ],
       },
       {
-        title: "Questions for a restaurant",
-        text: "Ask about pork, alcohol and broth.",
+        title: t("Questions for a restaurant"),
+        text: t("Ask about pork, alcohol and broth."),
         to: "/trip/questions",
         Icon: AskIcon,
         links: [
-          ["Japanese", "/trip/questions?country=jp"],
-          ["Korean", "/trip/questions?country=sk"],
+          [t("Japanese"), "/trip/questions?country=jp"],
+          [t("Korean"), "/trip/questions?country=sk"],
         ],
       },
       {
-        title: "My trip plan",
-        text: "Saved places in days, to share.",
+        title: t("My trip plan"),
+        text: t("Saved places in days, to share."),
         to: "/saved/trip-plan",
         Icon: PlanIcon,
         links: [
-          ["Saved places", "/saved"],
-          ["Shopping list", "/saved/shopping-list"],
+          [t("Saved places"), "/saved"],
+          [t("Shopping list"), "/saved/shopping-list"],
         ],
       },
       {
-        title: "On your phone",
-        text: "From your home screen, without internet.",
+        title: t("On your phone"),
+        text: t("From your home screen, without internet."),
         to: "/app",
         Icon: PhoneAppIcon,
         links: [
           ["iPhone", "/app#iphone"],
           ["Android", "/app#android"],
-          ["Without internet", "/app#offline"],
+          [t("Without internet"), "/app#offline"],
         ],
       },
     ],

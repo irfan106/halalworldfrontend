@@ -35,13 +35,13 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
   cursor: pointer;
 }
 
 .route-form > button:hover {
-  background: var(--green-dark);
+  background: var(--green-deep);
 }
 
 .route-form > button svg {
@@ -94,7 +94,7 @@
   right: -1px;
   left: 0;
   height: 8px;
-  background: var(--green);
+  background: var(--green-fill);
 }
 
 .line-map li:first-child::before {
@@ -133,7 +133,7 @@
   height: 26px;
   border: 6px solid var(--green);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
 }
 
 .line-map span {
@@ -145,7 +145,7 @@
 }
 
 .line-map .is-empty i {
-  border-color: #8da398;
+  border-color: var(--line-strong);
 }
 
 .line-map .is-empty span {
@@ -153,18 +153,19 @@
 }
 
 .line-map button:hover span {
-  background: #fff;
+  background: var(--card);
 }
 
 .line-map [aria-current] i {
   background: var(--turmeric);
+  color: var(--on-sun);
   box-shadow: 0 0 0 5px var(--turmeric);
 }
 
 .line-map [aria-current] span,
 .line-map .is-empty [aria-current] span {
   background: var(--turmeric);
-  color: var(--ink);
+  color: var(--on-sun);
   font-weight: 600;
 }
 

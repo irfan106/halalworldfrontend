@@ -43,12 +43,14 @@
 }
 
 .shop-card__links a:hover {
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
 }
 
 .shop-card__links a:focus-visible {
+  outline-color: var(--green);
   outline-offset: -4px;
+  box-shadow: none;
 }
 
 .shop-card__links svg {

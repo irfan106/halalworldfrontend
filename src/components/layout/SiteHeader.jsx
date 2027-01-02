@@ -8,10 +8,12 @@ import CloseIcon from "@mui/icons-material/Close";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import ChevronIcon from "@mui/icons-material/ExpandMore";
 import SuggestIcon from "@mui/icons-material/AddLocationAltOutlined";
+import { InstallButton } from "../home/InstallApp";
 import SettingsButton from "../settings/SettingsButton";
 import { useSavedPlaces } from "../../lib/savedPlaces";
 import { groupForPath, NAV_GROUPS } from "./navigation";
 import "./layout.css";
+import { LANGUAGE, t } from "../../lib/i18n";
 
 const isCurrent = (to, { pathname, search, hash }) =>
   to === (/[?#]/.test(to) ? pathname + search + hash : pathname) ? "page" : undefined;
@@ -74,7 +76,7 @@ const MainNav = () => {
       <nav
         ref={nav}
         className="site-nav"
-        aria-label="Main"
+        aria-label={t("Main")}
         onBlur={({ relatedTarget }) => relatedTarget && !nav.current.contains(relatedTarget) && close()}
       >
         {NAV_GROUPS.map((group) => {
@@ -102,7 +104,7 @@ const MainNav = () => {
           className={!openId && location.pathname === "/near" ? "site-nav__group site-nav__link active" : "site-nav__group site-nav__link"}
           aria-current={location.pathname === "/near" ? "page" : undefined}
         >
-          Near me
+          {t("Near me")}
         </Link>
       </nav>
       {openId && <div className="nav-scrim" />}
@@ -120,7 +122,7 @@ const SiteHeader = () => {
     <header className="site-header">
       <div className="wrap site-header__bar">
         <Link to="/" className="site-logo">
-          <img src="/logo-full.svg" alt="Halal World home" />
+          <img src="/logo-full.svg" alt={t("Halal World home")} />
         </Link>
 
         <MainNav />
@@ -128,12 +130,12 @@ const SiteHeader = () => {
         <div className="site-header__end">
           <NavLink to="/search" className="nav-link">
             <SearchIcon aria-hidden="true" />
-            <span>Search</span>
+            <span>{t("Search")}</span>
           </NavLink>
           <SettingsButton className="nav-link nav-link--rules" />
           <NavLink to="/saved" className="nav-link">
             <BookmarkBorderIcon aria-hidden="true" />
-            <span>Saved</span>
+            <span>{t("Saved")}</span>
             {saved.length > 0 && <span className="nav-count">{saved.length}</span>}
           </NavLink>
           <button
@@ -143,26 +145,27 @@ const SiteHeader = () => {
             onClick={() => setMenuOpen(true)}
           >
             <MenuIcon aria-hidden="true" />
-            <span>Menu</span>
+            <span>{t("Menu")}</span>
           </button>
           <Link to="/contact?type=addition" className="button site-header__suggest">
             <SuggestIcon aria-hidden="true" />
-            Suggest a place
+            {t("Suggest a place")}
           </Link>
         </div>
       </div>
 
-      <Drawer anchor="right" open={menuOpen} onClose={closeMenu}>
-        <nav className="mobile-menu" aria-label="Mobile">
-          <button type="button" className="menu-button" aria-label="Close menu" onClick={closeMenu}>
+      <Drawer anchor={LANGUAGE.isRightToLeft ? "left" : "right"} open={menuOpen} onClose={closeMenu}>
+        <nav className="mobile-menu" aria-label={t("Mobile")}>
+          <button type="button" className="menu-button" aria-label={t("Close menu")} onClick={closeMenu}>
             <CloseIcon />
           </button>
           <section className="mobile-menu__first">
             <Link to="/near" aria-current={isCurrent("/near", location)} onClick={closeMenu}>
               <NearMeIcon aria-hidden="true" />
-              Near me
+              {t("Near me")}
             </Link>
             <SettingsButton className="mobile-menu__rules" />
+            <InstallButton className="mobile-menu__install" onChoose={closeMenu} />
           </section>
           {NAV_GROUPS.map((group) => (
             <section key={group.id} aria-labelledby={`menu-${group.id}`}>
@@ -177,7 +180,7 @@ const SiteHeader = () => {
           ))}
           <Link to="/contact?type=addition" className="button button--primary" onClick={closeMenu}>
             <SuggestIcon aria-hidden="true" />
-            Suggest a place
+            {t("Suggest a place")}
           </Link>
         </nav>
       </Drawer>

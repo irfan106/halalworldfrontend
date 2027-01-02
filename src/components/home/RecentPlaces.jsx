@@ -7,13 +7,14 @@ import { clearRecent, useRecentPlaces } from "../../lib/recentPlaces";
 import { useWithExtras } from "../../lib/usePlaces";
 import SaveButton from "../explore/SaveButton";
 import { FactIcon, MosqueIcon, PrayerRoomIcon, RestaurantIcon } from "../icons";
+import { t } from "../../lib/i18n";
 
 const COUNT = 3;
 const CERTIFIED = FACTS.find(({ key }) => key === "certified");
 
 const kindOf = (place) => {
-  if (place.type === "restaurants") return [RestaurantIcon, "Restaurant"];
-  return isMosque(place) ? [MosqueIcon, "Mosque"] : [PrayerRoomIcon, "Prayer room"];
+  if (place.type === "restaurants") return [RestaurantIcon, t("Restaurant")];
+  return isMosque(place) ? [MosqueIcon, t("Mosque")] : [PrayerRoomIcon, t("Prayer room")];
 };
 
 // A way back, so each place says only what it is and where.
@@ -53,10 +54,10 @@ const RecentPlaces = () => {
   return (
     <section className="wrap recent" aria-labelledby="recent-title">
       <div className="recent__head">
-        <h2 id="recent-title">Recently viewed</h2>
+        <h2 id="recent-title">{t("Recently viewed")}</h2>
         <button type="button" className="text-button" onClick={clearRecent}>
           <ClearIcon aria-hidden="true" />
-          Clear list
+          {t("Clear list")}
         </button>
       </div>
       <ul className="recent__list">

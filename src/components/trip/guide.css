@@ -57,7 +57,7 @@
 }
 
 .city-switch a[aria-current] {
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -97,16 +97,16 @@
   min-height: 320px;
   padding-left: 40px;
   border-radius: 32px;
-  background: linear-gradient(#bfe0e6, #e2f0ee);
+  background: linear-gradient(var(--morning-a), var(--morning-b));
   overflow: hidden;
 }
 
 .day-stop__sight--afternoon {
-  background: linear-gradient(#f7cf9b, #fbe9cd);
+  background: linear-gradient(var(--noon-a), var(--noon-b));
 }
 
 .day-stop__sight--sunset {
-  background: linear-gradient(#f2a983, #fbdcb8);
+  background: linear-gradient(var(--dusk-a), var(--dusk-b));
 }
 
 .day-stop__sight--evening {
@@ -135,7 +135,7 @@
 
 .day-stop__sight .button {
   border-color: transparent;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
 }
 

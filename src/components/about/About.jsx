@@ -66,7 +66,7 @@ const ADDITIVES = [
 const KEPT = [
   [LocationIcon, "Your location", "Used only while the page is open, and never stored. On the map, the area around it loads from OpenFreeMap."],
   [BookmarkIcon, "Saved places", "Kept in your browser until you clear its data."],
-  [RulesIcon, "Your halal rules", "Kept in your browser, along with your text size."],
+  [RulesIcon, "Your halal rules", "Kept in your browser, along with your language, colours and text size."],
   [HistoryIcon, "Recently viewed", "Only the last six, kept in your browser."],
   [BarcodeIcon, "Products you checked", "The text of the last twelve labels, kept in your browser. Your photos aren't kept."],
   [ListIcon, "Shopping list", "Kept in your browser until you take things off."],
@@ -211,11 +211,16 @@ const About = () => {
             ))}
           </ul>
           <p className="about__note">
-            Three things do leave your device, only when you use them. A barcode number goes to Open Food Facts to find the
+            Some things do leave your device, only when you use them. A barcode number goes to Open Food Facts to find the
             product, and a Korean one can also go to our server to look in the Korean food ministry's data. A photo of ingredients goes to{" "}
             <Source href="https://cloud.google.com/vision/docs/data-usage">Google's text reader</Source>, which doesn't save
             it, and neither do we. The map loads the area you look at from{" "}
             <Source href="https://openfreemap.org/privacy/">OpenFreeMap</Source>, which uses no cookies.
+          </p>
+          <p className="about__note">
+            When you tell us a listing is right or wrong, we get your answer and the day, and nothing about you. A photo of a
+            menu, certificate or entrance goes to our server, without the place and time your phone may have stored in it.
+            We look at each photo before it appears on the site.
           </p>
           {COUNTS_VISITS && (
             <p className="about__note">

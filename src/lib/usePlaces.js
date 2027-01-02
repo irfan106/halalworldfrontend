@@ -3,6 +3,8 @@ import { useQuery } from "@apollo/client";
 import { GET_MOSQUES, GET_RESTAURANTS } from "../components/explore/placeQueries";
 import { addExtras, fromOpenStreetMap, tidyPlaces } from "./placeExtras";
 import { toPlace } from "./places";
+import { applyUpdates, updatePlace } from "./updates";
+import { useUpdates } from "./useUpdates";
 
 // Coordinates, local-language addresses and most hours come from OpenStreetMap,
 // the other hours (hoursFrom) and most phones from the restaurants' own websites. They
@@ -63,13 +65,14 @@ const usePlaceExtras = () => {
 export const usePlaces = (type, country, { skip = false } = {}) => {
   const extra = usePlaceExtras();
   const others = useMorePlaces(country);
+  const updates = useUpdates();
   const isWaiting = !skip && others === undefined;
   const { loading, error, data, refetch } = useQuery(
     type === "restaurants" ? GET_RESTAURANTS : GET_MOSQUES,
     // Show the places that did load even if a few records are invalid.
     { variables: { country }, skip, errorPolicy: "all", notifyOnNetworkStatusChange: true }
   );
-  const { places, closed } = useMemo(
+  const listed = useMemo(
     () =>
       tidyPlaces([
         ...(data?.places || []).filter(Boolean).map((raw) => addExtras(toPlace(raw, type, country), extra)),
@@ -79,11 +82,21 @@ export const usePlaces = (type, country, { skip = false } = {}) => {
       ]),
     [data, type, country, extra, others, skip]
   );
+  // Places added by hand wait for the list too, for the same reason.
+  const { places, closed } = useMemo(
+    () => (listed.places.length > 0 ? applyUpdates(listed, updates, type, country) : listed),
+    [listed, updates, type, country]
+  );
   return { places, closed, loading: loading || isWaiting, error: places.length === 0 ? error : undefined, refetch };
 };
 
 // Saved and recent places are stored without extras, so add them again.
 export const useWithExtras = (places) => {
   const extra = usePlaceExtras();
-  return useMemo(() => places.map((place) => addExtras(place, extra)), [places, extra]);
+  const updates = useUpdates();
+  // One that was taken off the list stays, because the visitor chose to keep it.
+  return useMemo(
+    () => places.map((place) => addExtras(place, extra)).map((place) => updatePlace(place, updates) || place),
+    [places, extra, updates]
+  );
 };

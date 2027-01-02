@@ -2,8 +2,10 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { areaName, listPath } from "../../lib/areas";
 import { describeWait } from "../../lib/localDay";
+import { useIsDark } from "../../lib/preferences";
 import HeroScene from "./HeroScene";
 import HomeSearch from "./HomeSearch";
+import { t } from "../../lib/i18n";
 
 const POPULAR = {
   jp: ["Tokyo", "Osaka", "Kyoto"],
@@ -18,7 +20,11 @@ const STARS = [
 
 // The sky shows the real time of day in the chosen country.
 const Hero = ({ country, city, day }) => {
-  const { phase, isDark, progress, clock, next } = day;
+  const { progress, clock, next } = day;
+  // In dark colours it is always night here, so the sky doesn't glare.
+  const isNightMode = useIsDark();
+  const phase = isNightMode ? "night" : day.phase;
+  const isDark = isNightMode || day.isDark;
   const orbit = {
     left: `${77 + progress * 17}%`,
     top: `${56 - Math.sin(Math.PI * progress) * 42}%`,
@@ -35,10 +41,9 @@ const Hero = ({ country, city, day }) => {
       <HeroScene />
 
       <div className="wrap hero__content">
-        <h1>Halal food and a place to pray, wherever you land</h1>
+        <h1>{t("Halal food and a place to pray, wherever you land")}</h1>
         <p className="hero__lead">
-          Restaurants, mosques and prayer rooms in Japan, South Korea and Canada, with what's
-          certified and what's served.
+          {t("Restaurants, mosques and prayer rooms in Japan, South Korea and Canada, with what's certified and what's served.")}
         </p>
         <HomeSearch />
       </div>
@@ -46,7 +51,7 @@ const Hero = ({ country, city, day }) => {
       <div className="hero__ground">
         <div className="wrap">
           <p className="hero__popular">
-            <span>Popular:</span>
+            <span>{t("Popular:")}</span>
             {POPULAR[country].map((area) => (
               <Link key={area} to={listPath("restaurants", country, area)}>
                 {areaName(area)}
@@ -55,9 +60,9 @@ const Hero = ({ country, city, day }) => {
           </p>
           <p>
             <strong>
-              {clock} in {city.name}
+              {t("{clock} in {name}", { clock, name: city.name })}
             </strong>{" "}
-            {next.name} is in {describeWait(next.minutes)}
+            {t("{name} is in {wait}", { name: next.name, wait: describeWait(next.minutes) })}
           </p>
         </div>
       </div>

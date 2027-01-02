@@ -1,0 +1,178 @@
+/* Asked at the end of every place */
+.place-detail .still-correct {
+  margin-top: 36px;
+  padding: 26px 28px;
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+.still-correct__date {
+  color: var(--muted);
+}
+
+.still-correct__date--recent {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.still-correct__answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.still-correct__answers .button {
+  justify-content: flex-start;
+  padding-inline: 18px;
+}
+
+.still-correct__reply:not(:empty) {
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+.still-correct .icon-link {
+  margin-top: 16px;
+}
+
+.visitor-photos > p {
+  max-width: 34rem;
+  margin-bottom: 14px;
+  color: var(--muted);
+}
+
+.visitor-photos__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.visitor-photos__list > li > button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.visitor-photos__list > li > button img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  background: var(--surface);
+  object-fit: cover;
+}
+
+.visitor-photos__list > li > button span {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.9063rem;
+}
+
+.photo-form {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+.photo-form > img {
+  width: 100%;
+  max-height: 260px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.photo-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.photo-form legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.photo-form fieldset + p {
+  margin: 14px 0;
+  color: var(--muted);
+}
+
+.photo-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.visitor-photos .photo-form__problem {
+  margin: 12px 0 0;
+  color: inherit;
+  font-weight: 600;
+}
+
+.visitor-photos .photo-form__problem:empty {
+  display: none;
+}
+
+.photo-view {
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 16px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.photo-view::backdrop {
+  background: rgb(15 35 24 / 70%);
+}
+
+.photo-view > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 14px;
+  padding-inline-start: 8px;
+  font-weight: 600;
+}
+
+.photo-view > img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 130px);
+  margin: auto;
+  border-radius: 16px;
+}
+
+@media (max-width: 760px) {
+  .place-detail .still-correct {
+    padding: 22px 20px;
+  }
+
+  .photo-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .still-correct__answers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

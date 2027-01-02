@@ -1,0 +1,245 @@
+.admin {
+  padding-block: 44px 88px;
+}
+
+.admin__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin__head p,
+.admin__part > p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.admin__tabs {
+  margin-top: 24px;
+}
+
+.admin__part {
+  margin-top: 40px;
+}
+
+.admin__part > h2 {
+  font-size: 1.625rem;
+}
+
+.admin-cards {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+  padding: 22px 26px;
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+.admin-card__said {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.admin-card__said + p {
+  color: var(--muted);
+}
+
+.admin-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-card__problem:empty {
+  display: none;
+}
+
+.admin-card__problem {
+  flex-basis: 100%;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.admin-card--photo {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+}
+
+.admin-card--photo > img,
+.admin-card__wait {
+  width: 100%;
+  max-height: 420px;
+  border-radius: 20px;
+  object-fit: contain;
+}
+
+.admin-card--photo .admin-card__actions {
+  margin-top: 18px;
+}
+
+.admin__find {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.admin label,
+.admin legend {
+  display: block;
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.admin input.field {
+  border-radius: var(--pill);
+  padding-inline: 20px;
+}
+
+.admin .search-field input.field {
+  padding-inline-start: 50px;
+}
+
+.admin textarea.field {
+  border-radius: 24px;
+  padding: 14px 20px;
+}
+
+.admin .field[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.admin .admin__message {
+  min-height: 1.6em;
+  margin: 16px 0;
+  color: inherit;
+  font-weight: 600;
+}
+
+.admin-results {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-results button {
+  display: grid;
+  width: 100%;
+  padding: 12px 22px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.admin-results button:hover {
+  border-color: var(--green);
+}
+
+.admin-results span,
+.admin-form__hint {
+  color: var(--muted);
+}
+
+.admin-form {
+  display: grid;
+  gap: 28px;
+  max-width: 900px;
+}
+
+.admin-form > .text-button {
+  justify-self: start;
+}
+
+.admin-form__fields,
+.admin-form__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.admin-form__fields + .admin-form__hint {
+  margin-top: -14px;
+}
+
+.admin-choices {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-form h3 {
+  margin-bottom: 8px;
+}
+
+.admin-form__hours {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-form__hours > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+}
+
+.admin .admin-form__hours label {
+  margin: 0;
+}
+
+.admin .admin-form__check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-form__check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--green);
+}
+
+.admin-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-photos img {
+  height: 140px;
+  margin-bottom: 6px;
+  border-radius: 16px;
+}
+
+@media (max-width: 760px) {
+  .admin__find,
+  .admin-form__fields,
+  .admin-form__facts,
+  .admin-card--photo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-card {
+    padding: 20px;
+  }
+}

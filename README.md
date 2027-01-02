@@ -68,9 +68,14 @@ This repository holds the website. It is a React app that reads its listings fro
 ### On every page
 
 - **My rules:** set your own halal rules once and they apply everywhere. Text size is here too.
+- **Still correct?** One tap on a restaurant or mosque says it's right, closed, moved or no longer halal. Each listing says
+  when it was last checked, and visitors can send photos of a menu, certificate or entrance, which appear once approved.
+- **Six languages:** English, Malay, Indonesian, Arabic, Urdu and Hindi. The pages with long texts about religious rules
+  and labels are in English only. A native speaker hasn't checked the translations yet, and the site says so.
+- **Dark colours:** follow the device, or choose them in My rules.
 - **Saved places:** keep restaurants and mosques in the browser and compare them side by side. No account needed.
 - **Works without internet:** saved places, the trip plan, prayer times, E-numbers, store words and lists opened before.
-- **On a phone's home screen:** it installs like an app. `/app` has the steps for iPhone, Android and computers.
+- **On a phone's home screen:** it installs like an app, from a button where the browser allows one. `/app` has the steps for iPhone, Android and computers.
 - **Suggest a place, report a mistake, or write to us:** messages arrive in a Google Form.
 
 The site never guesses. When a listing doesn't say whether a place serves pork or alcohol, it shows "Not stated".
@@ -185,6 +190,28 @@ The live site counts page views with [GoatCounter](https://www.goatcounter.com),
 [`src/lib/visits.js`](src/lib/visits.js) sends the page, its title, the site the visitor came from and the screen width,
 and never what they typed. If you run your own copy, change `ACCOUNT` there, or empty it to turn counting off.
 
+### Admin page
+
+`/admin` is for the people who run the site. It shows what visitors reported and the photos waiting for approval, and
+can correct, close or add a restaurant or mosque without touching code. Changes show on the site within about five minutes. Search
+results on the site and in Google follow after the next build and deploy.
+
+Signing in uses a Google account. To set it up once:
+
+1. In the [Firebase console](https://console.firebase.google.com/project/halal-world-dc9dd/settings/general), add a web app
+   and copy its `apiKey` and `appId` into [`src/lib/firebaseConfig.js`](src/lib/firebaseConfig.js). They aren't secrets.
+2. Under Authentication, turn on Google sign-in and add `halal-world.co.in` to the authorised domains.
+3. In the backend, put the email addresses that may sign in to `functions/.env.halal-world-dc9dd` as `ADMIN_EMAILS=...`, separated by commas,
+   then deploy the functions.
+
+With a local backend, choose any account named `admin@example.com` in the emulator's sign-in window.
+
+### Languages
+
+English is written where it's used, as `t("Near me")`. Each file in [`src/locales`](src/locales) has the same sentences in
+one language, and a test fails when one is missing or loses a name or link. To correct a translation, edit the right-hand
+side in that file.
+
 ## Deploy
 
 You need the [Firebase CLI](https://firebase.google.com/docs/cli) and access to the `halal-world-dc9dd` project.
@@ -208,9 +235,10 @@ src/
     ingredients/     Ingredient checker and additive list
     trip/            Routes, city guides, Ramadan, airports, store guide, questions to ask
     saved/           Saved places, comparing them, the trip plan and the shopping list
+    admin/           Reports, photos and corrections, for the people who run the site
     app/             How to put the site on a phone, and what works without internet
     swaps/           What to cook with instead
-    settings/        My rules and text size
+    settings/        My rules, language, colours and text size
     contact/         Suggest, report and write to us
     about/           About page
     layout/          Header, footer and "page not found"
@@ -218,6 +246,7 @@ src/
     icons/           Icons drawn for this site
   data/              Shops, airports, cities, guides, routes and map positions
   lib/               Halal rules, prayer times, opening hours, saved places
+  locales/           The site's words in five other languages
 ```
 
 ### Contact form

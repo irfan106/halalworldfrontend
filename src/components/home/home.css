@@ -66,7 +66,7 @@
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   opacity: 0;
   transition: opacity 900ms ease;
 }
@@ -127,7 +127,7 @@
 
 .hero__ground {
   position: relative;
-  background: var(--green-dark);
+  background: var(--green-deep);
   color: #d3e4d9;
 }
 
@@ -147,7 +147,7 @@
 }
 
 .hero__ground strong {
-  margin-right: 10px;
+  margin-inline-end: 10px;
 }
 
 .hero__popular {
@@ -164,13 +164,13 @@
   max-width: 820px;
   padding: 8px;
   border-radius: 36px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
 }
 
 .home-search .field {
   min-height: 56px;
-  padding-left: 22px;
+  padding-inline-start: 22px;
   border-radius: var(--pill);
   border-color: transparent;
 }
@@ -278,6 +278,7 @@
 .recent__list h3 a:focus-visible::after {
   outline: 3px solid var(--turmeric);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ink);
 }
 
 .recent__list p {
@@ -327,7 +328,7 @@
 .eat__photo .button {
   position: absolute;
   bottom: 20px;
-  left: 20px;
+  inset-inline-start: 20px;
   border-color: transparent;
 }
 
@@ -375,7 +376,7 @@
   min-height: 148px;
   padding: 18px 22px;
   border-radius: 24px;
-  background: #fff;
+  background: var(--card);
 }
 
 .pray__times span {
@@ -399,7 +400,7 @@
 }
 
 .pray__times .is-next {
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -577,7 +578,7 @@
   margin: 20px 0 24px;
   padding: 20px 22px 12px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
 }
 
@@ -751,7 +752,7 @@
 
   .pray__times strong {
     order: 1;
-    margin-left: auto;
+    margin-inline-start: auto;
     font-size: 1.375rem;
   }
 

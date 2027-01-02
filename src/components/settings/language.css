@@ -1,0 +1,93 @@
+.language-choice {
+  margin-bottom: 20px;
+}
+
+.language-choice > p:not(:empty) {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.language-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 28px -14px 22px;
+}
+
+.language-links button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--pill);
+  background: none;
+  color: #d3e4d9;
+  font: inherit;
+  cursor: pointer;
+}
+
+.language-links button:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.language-links button[aria-pressed="true"] {
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font-weight: 600;
+}
+
+.language-offer {
+  background: var(--sand);
+}
+
+.language-offer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-block: 12px;
+}
+
+.language-offer p {
+  margin-inline-end: auto;
+  font-weight: 600;
+}
+
+.english-note {
+  padding-block: 12px;
+  color: var(--muted);
+}
+
+/* Right to left: Arabic and Urdu */
+[dir="rtl"] :is(
+  [data-testid="ArrowBackIcon"],
+  [data-testid="ArrowForwardIcon"],
+  [data-testid="ChevronRightIcon"],
+  [data-testid="SendOutlinedIcon"]
+) {
+  transform: scaleX(-1);
+}
+
+/* Addresses, prices and phone numbers keep their own direction. */
+[dir="rtl"] :is(.place-card__head p, .find-row__text > p, .shop-card__text p, address, a[href^="tel:"]) {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+
+/* The moon and sun belong on the side without the heading. */
+[dir="rtl"] .hero__sky {
+  transform: scaleX(-1);
+}
+
+/* These scripts join their letters, and reach higher and lower. */
+:lang(ar),
+:lang(ur),
+:lang(hi) {
+  letter-spacing: 0;
+}
+
+:root :is(h1, h2, h3):is(:lang(ar), :lang(ur), :lang(hi)) {
+  letter-spacing: 0;
+  line-height: 1.45;
+}

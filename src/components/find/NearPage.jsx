@@ -26,6 +26,7 @@ import PlaceMap from "./PlaceMap";
 import PlaceRow, { describeItem, directionsTo, FoodFacts } from "./PlaceRow";
 import "../explore/explore.css";
 import "./find.css";
+import { t } from "../../lib/i18n";
 
 // Of each kind when all three are shown, and of one kind on its own.
 const FEW = 3;
@@ -67,18 +68,18 @@ const MapCard = ({ entry, onClose }) => {
         <p>{describeItem(kind, item)}</p>
         <p>
           <strong>{describeDistance(km, item.isApproximate)}</strong>
-          {item.isApproximate && ". The pin is only roughly right."}
+          {item.isApproximate && `. ${t("The pin is only roughly right.")}`}
         </p>
         {kind === "restaurants" && <FoodFacts place={item} />}
         <p className="find-row__links">
-          {kind !== "shops" && <Link to={placePath(item)}>See details</Link>}
+          {kind !== "shops" && <Link to={placePath(item)}>{t("See details")}</Link>}
           <a className="icon-link" href={directionsTo(kind, item)} target="_blank" rel="noopener noreferrer">
             <DirectionsIcon aria-hidden="true" />
-            Directions
+            {t("Directions")}
           </a>
         </p>
       </div>
-      <button type="button" className="menu-button" aria-label="Close" onClick={onClose}>
+      <button type="button" className="menu-button" aria-label={t("Close")} onClick={onClose}>
         <CloseIcon />
       </button>
     </section>
@@ -175,29 +176,29 @@ const NearPage = () => {
       <header className="explore-head">
         <div className="wrap">
           <div className="explore-head__top">
-            <h1 className="explore-head__title">Near me</h1>
-            <p>The closest halal food, place to pray and halal shop, on one map.</p>
+            <h1 className="explore-head__title">{t("Near me")}</h1>
+            <p>{t("The closest halal food, place to pray and halal shop, on one map.")}</p>
           </div>
           <CountryScene country={country} />
           <div className="explore-search explore-search--near">
             <Dropdown
-              label="City"
+              label={t("City")}
               hideLabel
               options={CITY_OPTIONS}
               value={origin.cityId || ""}
-              placeholder={origin.isMe ? "Your location" : "A spot on the map"}
+              placeholder={origin.isMe ? t("Your location") : t("A spot on the map")}
               onChange={(id) => moveTo({ city: id })}
             />
             <button type="button" className="button button--search" onClick={goToMyPlace}>
               <NearMeIcon aria-hidden="true" />
-              {position.status === "asking" ? "Finding you…" : "Use my location"}
+              {position.status === "asking" ? t("Finding you…") : t("Use my location")}
             </button>
           </div>
         </div>
       </header>
 
       <div className="wrap explore find">
-        <div className="filter-row" role="group" aria-label="What to show">
+        <div className="filter-row" role="group" aria-label={t("What to show")}>
           {KINDS.map(({ key, label, Icon }) => (
             <button
               key={key}
@@ -207,7 +208,7 @@ const NearPage = () => {
               onClick={() => update({ show: show === key ? "" : key })}
             >
               <Icon />
-              {label}
+              {t(label)}
             </button>
           ))}
           <button
@@ -217,29 +218,29 @@ const NearPage = () => {
             onClick={() => update({ open: openNow ? "" : "now" })}
           >
             <OpenIcon aria-hidden="true" />
-            Open now
+            {t("Open now")}
           </button>
         </div>
 
         {!at && !city && POSITION_MESSAGES[position.status] && (
           <p className="explore__message" role="alert">
-            {POSITION_MESSAGES[position.status]} Or pick a city above.
+            {`${POSITION_MESSAGES[position.status]} ${t("Or pick a city above.")}`}
           </p>
         )}
         {openNow && (
           <p className="explore__message">
             {show === "mosques"
-              ? "Few places to pray list their hours, so check before you go."
-              : "Restaurants and shops that don't list their hours are left out."}
+              ? t("Few places to pray list their hours, so check before you go.")
+              : t("Restaurants and shops that don't list their hours are left out.")}
           </p>
         )}
         {rules.length > 0 && show !== "mosques" && show !== "shops" && (
           <p className="explore__message">
             {rulesOff
-              ? "Your halal rules are off for this page. "
-              : `Your halal rules are on for restaurants: ${describeRules(rules)}. `}
+              ? t("Your halal rules are off for this page.") + " "
+              : t("Your halal rules are on for restaurants: {rules}.", { rules: describeRules(rules) }) + " "}
             <button type="button" className="text-button" onClick={() => update({ rules: rulesOff ? "" : "off" })}>
-              {rulesOff ? "Turn them back on" : "Show everything this time"}
+              {rulesOff ? t("Turn them back on") : t("Show everything this time")}
             </button>
           </p>
         )}
@@ -256,7 +257,7 @@ const NearPage = () => {
               {moved && !selected && (
                 <button type="button" className="button button--primary near__here" onClick={() => moveTo({ at: writePoint(moved) })}>
                   <RefreshIcon aria-hidden="true" />
-                  List places here
+                  {t("List places here")}
                 </button>
               )}
               {selected && <MapCard entry={selected} onClose={() => setSelectedKey("")} />}
@@ -266,8 +267,8 @@ const NearPage = () => {
           <div className="near__list">
             {error ? (
               <div className="notice">
-                <h2>The list didn't load</h2>
-                <p>Check your internet connection, then try again.</p>
+                <h2>{t("The list didn't load")}</h2>
+                <p>{t("Check your internet connection, then try again.")}</p>
                 <button
                   type="button"
                   className="button button--primary"
@@ -277,42 +278,42 @@ const NearPage = () => {
                   }}
                 >
                   <RefreshIcon aria-hidden="true" />
-                  Try again
+                  {t("Try again")}
                 </button>
               </div>
             ) : isLoading ? (
-              <LoadingCards count={4} label="Looking for places nearby" kind="shop" />
+              <LoadingCards count={4} label={t("Looking for places nearby")} kind="shop" />
             ) : isFar ? (
               <div className="notice">
-                <h2>Nothing listed close to you</h2>
-                <p>Halal World covers Japan, South Korea and Canada. Pick a city above to see what's there.</p>
+                <h2>{t("Nothing listed close to you")}</h2>
+                <p>{t("Halal World covers Japan, South Korea and Canada. Pick a city above to see what's there.")}</p>
               </div>
             ) : show ? (
               <section aria-labelledby="near-title">
-                <h2 id="near-title">{`${kindOf(show).label} closest to ${origin.name}`}</h2>
+                <h2 id="near-title">{t(`${kindOf(show).label} closest to {name}`, { name: origin.name })}</h2>
                 {items.length === 0 && (
                   <p className="near__none">
-                    {openNow ? "None that we know to be open now." : "None listed around here."}
+                    {openNow ? t("None that we know to be open now.") : t("None listed around here.")}
                   </p>
                 )}
                 <ul className="find-list">{items.slice(0, shown).map(renderRow)}</ul>
                 {items.length > shown && (
                   <button type="button" className="button" onClick={() => setShown((current) => current + PAGE_SIZE)}>
                     <ExpandMoreIcon aria-hidden="true" />
-                    {`Show ${Math.min(PAGE_SIZE, items.length - shown)} more`}
+                    {t("Show {min} more", { min: Math.min(PAGE_SIZE, items.length - shown) })}
                   </button>
                 )}
               </section>
             ) : (
-              KINDS.map(({ key, title, label, one }) => {
+              KINDS.map(({ key, title, label }) => {
                 const closest = sorted.filter(({ kind }) => kind === key).slice(0, FEW);
                 return (
                   <section key={key} aria-labelledby={`near-${key}`}>
                     <div className="near__head">
-                      <h2 id={`near-${key}`}>{title}</h2>
+                      <h2 id={`near-${key}`}>{t(title)}</h2>
                       {closest.length > 0 && (
                         <button type="button" className="text-button" onClick={() => update({ show: key })}>
-                          {`More ${label.toLowerCase()}`}
+                          {t(`More ${label.toLowerCase()}`)}
                         </button>
                       )}
                     </div>
@@ -320,7 +321,7 @@ const NearPage = () => {
                       <ul className="find-list">{closest.map(renderRow)}</ul>
                     ) : (
                       <p className="near__none">
-                        {openNow ? `No ${one} that we know to be open now.` : `No ${one} listed in ${COUNTRIES[country].name}.`}
+                        {openNow ? t("None that we know to be open now.") : t("None listed in {name}.", { name: COUNTRIES[country].name })}
                       </p>
                     )}
                   </section>

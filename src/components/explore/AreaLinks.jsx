@@ -1,13 +1,18 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { areaName, listPath } from "../../lib/areas";
+import { t } from "../../lib/i18n";
 
 // Every area and town with places in it, so each one can be reached by a plain link.
 const AreaLinks = ({ type, country, areas, towns, area }) => {
-  const noun = type === "restaurants" ? "Restaurants" : "Places to pray";
+  const isFood = type === "restaurants";
+  const byCity = isFood ? t("Restaurants by city or district") : t("Places to pray by city or district");
+  const byArea = isFood
+    ? t("Restaurants by {area}", { area: country.areaLabel.toLowerCase() })
+    : t("Places to pray by {area}", { area: country.areaLabel.toLowerCase() });
   const groups = [
-    { key: "towns", title: `${noun} by city or district`, links: towns },
-    { key: "areas", title: `${noun} by ${country.areaLabel.toLowerCase()}`, links: areas.length > 1 ? areas : [] },
+    { key: "towns", title: byCity, links: towns },
+    { key: "areas", title: byArea, links: areas.length > 1 ? areas : [] },
   ].filter(({ links }) => links.length > 0);
   return groups.map(({ key, title, links }) => (
     <nav key={key} className="area-links" aria-labelledby={`area-links-${key}`}>

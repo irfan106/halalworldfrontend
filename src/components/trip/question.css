@@ -74,6 +74,15 @@
   word-break: keep-all;
 }
 
+/* On a phone a Japanese phrase can be wider than the screen. Normal rules then
+   keep a full stop from starting a line. */
+@media (max-width: 560px) {
+  .question__bubble :lang(ja),
+  .question-card :lang(ja) {
+    word-break: normal;
+  }
+}
+
 .question-card {
   width: min(860px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
@@ -162,7 +171,7 @@
   gap: 20px 40px;
   padding: 30px 34px;
   border-radius: 32px;
-  background: #cfe6ea;
+  background: var(--sky);
 }
 
 .ask__next h2 {

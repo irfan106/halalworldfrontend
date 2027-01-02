@@ -28,7 +28,7 @@
 .board {
   padding: 22px 14px 14px;
   border-radius: 32px;
-  background: var(--green-dark);
+  background: var(--green-deep);
   color: #fff;
 }
 
@@ -61,7 +61,7 @@
 }
 
 .board a:hover {
-  background: rgb(255 255 255 / 10%);
+  background: rgb(255 255 255 / 7%);
 }
 
 .board a strong {
@@ -77,7 +77,7 @@
 
 .board a[aria-current] {
   background: var(--turmeric);
-  color: var(--ink);
+  color: var(--on-sun);
   font-weight: 600;
 }
 
@@ -129,6 +129,7 @@
   margin: 0;
   padding: 8px 18px;
   background: var(--turmeric);
+  color: var(--on-sun);
   font: 700 1.125rem/1.25 var(--display);
 }
 
@@ -190,7 +191,7 @@
     display: flex;
     gap: 10px;
     padding: 0 18px;
-    background: rgb(255 255 255 / 10%);
+    background: rgb(255 255 255 / 7%);
     white-space: nowrap;
   }
 }

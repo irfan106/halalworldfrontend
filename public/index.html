@@ -2,6 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // Before anything is drawn, so a dark page never flashes white.
+      (function () {
+        try {
+          var choice = JSON.parse(localStorage.getItem("halalworld.theme"));
+        } catch (error) {}
+        var dark = choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+    <style>
+      :root[data-theme="dark"] { background: #121a16; }
+      :root[data-theme="dark"] .site-logo img { content: url(/logo-dark.svg); }
+    </style>
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

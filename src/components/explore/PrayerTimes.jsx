@@ -3,6 +3,7 @@ import { CITIES } from "../../data/cities";
 import { findTown, isInArea } from "../../lib/areas";
 import { describeWait, localDay } from "../../lib/localDay";
 import useNow from "../../lib/useNow";
+import { t } from "../../lib/i18n";
 
 // Where to work out the times for: the chosen area's city, else any mosque in
 // that area, else the country's main city.
@@ -28,15 +29,15 @@ const PrayerTimes = ({ country, area, places, loading }) => {
   return (
     <section
       className="times"
-      aria-label={`Prayer times in ${spot.name}`}
+      aria-label={t("Prayer times in {name}", { name: spot.name })}
       style={isWaiting ? { visibility: "hidden" } : undefined}
     >
       <div className="times__next">
         <h2>
-          {next.name} {next.isTomorrow ? "tomorrow at" : "at"} {next.time}
+          {t(next.isTomorrow ? "{name} tomorrow at {time}" : "{name} at {time}", next)}
         </h2>
-        <p>{`In ${describeWait(next.minutes)}. It's ${clock} in ${spot.name}.`}</p>
-        <p>Mosques can differ by a few minutes.</p>
+        <p>{t("In {wait}. It's {clock} in {name}.", { wait: describeWait(next.minutes), clock, name: spot.name })}</p>
+        <p>{t("Mosques can differ by a few minutes.")}</p>
       </div>
       <ol>
         {prayers.map(({ name, time, isPast }) => {

@@ -5,6 +5,7 @@ import { followsRules, useRules } from "../../lib/preferences";
 import { halalScore, isSuggestable, placePath } from "../../lib/places";
 import { usePlaces } from "../../lib/usePlaces";
 import { CertifiedIcon } from "../icons";
+import { t } from "../../lib/i18n";
 
 // Restaurants show where to pray, and mosques show where to eat.
 const NearbyPlaces = ({ place }) => {
@@ -25,11 +26,11 @@ const NearbyPlaces = ({ place }) => {
 
   return (
     <section className="nearby">
-      <h3>{wantsFood ? "Eat nearby" : "Pray nearby"}</h3>
+      <h3>{wantsFood ? t("Eat nearby") : t("Pray nearby")}</h3>
       {loading ? (
-        <p role="status">Looking nearby…</p>
+        <p role="status">{t("Looking nearby…")}</p>
       ) : found.length === 0 ? (
-        <p>{wantsFood ? "No matching restaurants listed within 2 km." : "No mosque listed within 15 km."}</p>
+        <p>{wantsFood ? t("No matching restaurants listed within 2 km.") : t("No mosque listed within 15 km.")}</p>
       ) : (
         <ul>
           {found.map(({ place: item, km }) => (
@@ -40,7 +41,7 @@ const NearbyPlaces = ({ place }) => {
                 {wantsFood && item.facts.certified === "yes" && (
                   <span className="fact fact--good">
                     <CertifiedIcon />
-                    Halal certified
+                    {t("Halal certified")}
                   </span>
                 )}
               </span>

@@ -1,7 +1,8 @@
 import React from "react";
+import { t } from "../../lib/i18n";
 
 // Same shape as a real row, so the page doesn't jump when places arrive.
-const LoadingRows = ({ count = 6, label = "Loading places" }) => (
+const LoadingRows = ({ count = 6, label = t("Loading places") }) => (
   <div role="status">
     <span className="visually-hidden">{label}</span>
     {Array.from({ length: count }, (_, index) => (

@@ -1,4 +1,5 @@
 import { HARMLESS_WORDS, isOtherLanguage, LOCAL_ADDITIVES, SHARED_FACTORY, UNNAMED_EMULSIFIER, UNNAMED_EMULSIFIER_MEANING, WARNING_WORDS } from "./labelWords";
+import { t } from "./i18n";
 
 // Finds E-numbers, additive names and a few warning words in label text.
 
@@ -434,10 +435,10 @@ export const listFindings = ({ additives, warnings, unknownCodes }) => {
 
 // The answer for the whole label: [tone, headline].
 export const summarise = (findings, result) => {
-  if (findings.some(({ status }) => status === "haram")) return ["haram", "Haram ingredient found"];
-  if (findings.some(({ status }) => status !== "halal")) return ["check", "Check before you eat"];
+  if (findings.some(({ status }) => status === "haram")) return ["haram", t("Haram ingredient found")];
+  if (findings.some(({ status }) => status !== "halal")) return ["check", t("Check before you eat")];
   // Finding nothing in a language we can't read must never look like a pass.
-  if (result?.isOtherLanguage) return ["check", "We can't read this language"];
-  if (findings.length > 0) return ["fine", "No warnings found"];
-  return ["empty", "We can't tell from this"];
+  if (result?.isOtherLanguage) return ["check", t("We can't read this language")];
+  if (findings.length > 0) return ["fine", t("No warnings found")];
+  return ["empty", t("We can't tell from this")];
 };

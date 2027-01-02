@@ -9,11 +9,13 @@ import { shopMapsUrl } from "../../lib/shops";
 import { describeKind } from "../explore/PlaceCard";
 import { FactIcon } from "../icons";
 import { kindOf } from "./kinds";
+import { describeShop } from "../shops/ShopCard";
+import { t } from "../../lib/i18n";
 
 const SHOWN_FACTS = FACTS.filter(({ key }) => ["certified", "pork", "alcohol"].includes(key));
 
 export const describeItem = (kind, item) =>
-  kind === "shops" ? [item.kind, item.area].filter(Boolean).join(" in ") : describeKind(item);
+  kind === "shops" ? describeShop(item) : describeKind(item);
 
 export const directionsTo = (kind, item) => (kind === "shops" ? shopMapsUrl(item) : directionsUrl(item));
 
@@ -30,7 +32,7 @@ export const FoodFacts = ({ place }) => {
           {label}
         </span>
       ))}
-      {facts.length === 0 && "Nothing said about pork or alcohol. Ask first."}
+      {facts.length === 0 && t("Nothing said about pork or alcohol. Ask first.")}
     </p>
   );
 };
@@ -56,9 +58,9 @@ const PlaceRow = ({ kind, item, km, now, isSelected, onShow }) => {
         {kind === "restaurants" && <FoodFacts place={item} />}
         <p className="find-row__links">
           {onShow && (
-            <button type="button" className="text-button" aria-label={`Show ${item.name} on the map`} onClick={onShow}>
+            <button type="button" className="text-button" aria-label={t("Show {name} on the map", { name: item.name })} onClick={onShow}>
               <MapPinIcon aria-hidden="true" />
-              On the map
+              {t("On the map")}
             </button>
           )}
           <a
@@ -66,10 +68,10 @@ const PlaceRow = ({ kind, item, km, now, isSelected, onShow }) => {
             href={directionsTo(kind, item)}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Directions to ${item.name}`}
+            aria-label={t("Directions to {name}", { name: item.name })}
           >
             <DirectionsIcon aria-hidden="true" />
-            Directions
+            {t("Directions")}
           </a>
         </p>
       </div>

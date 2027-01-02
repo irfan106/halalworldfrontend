@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { loadMap } from "../find/mapStyle";
+import { t } from "../../lib/i18n";
+import { MAP_WORDS } from "../../lib/mapWords";
 
 // How far the line is drawn. On a street map it is as good as straight.
 const REACH_KM = 40;
@@ -30,6 +32,7 @@ const QiblaMap = ({ origin, bearing }) => {
           zoom: 15.5,
           maxZoom: 18,
           cooperativeGestures: true,
+          locale: MAP_WORDS,
           dragRotate: false,
           pitchWithRotate: false,
           attributionControl: { compact: true },
@@ -63,9 +66,9 @@ const QiblaMap = ({ origin, bearing }) => {
 
   return (
     <div className="place-map qibla-map">
-      <div ref={box} className="place-map__canvas" role="region" aria-label={`Street map with a line towards Makkah from ${origin.name}`} />
-      {status === "loading" && <p className="place-map__note" role="status">Loading the map…</p>}
-      {status === "failed" && <p className="place-map__note" role="alert">The map didn't load. The direction above is still right.</p>}
+      <div ref={box} className="place-map__canvas" role="region" aria-label={t("Street map with a line towards Makkah from {name}", { name: origin.name })} />
+      {status === "loading" && <p className="place-map__note" role="status">{t("Loading the map…")}</p>}
+      {status === "failed" && <p className="place-map__note" role="alert">{t("The map didn't load. The direction above is still right.")}</p>}
     </div>
   );
 };

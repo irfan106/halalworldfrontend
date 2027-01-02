@@ -61,9 +61,9 @@
   padding: 14px 16px 14px 22px;
   border: 0;
   border-radius: 24px;
-  background: linear-gradient(90deg, var(--packet) 8px, #fff 8px);
+  background: linear-gradient(90deg, var(--packet) 8px, var(--card) 8px);
   color: var(--ink);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -78,6 +78,7 @@
 .recent-checks li > button:focus-visible {
   outline: 3px solid var(--turmeric);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ink);
 }
 
 .recent-checks li span:not(.product-picture) {

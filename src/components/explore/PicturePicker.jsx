@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import { t } from "../../lib/i18n";
 
 // A row of round pictures to choose one from. Choosing it again clears it.
 // Each option: { key, label, count, backdrop, art }.
@@ -13,7 +14,7 @@ const PicturePicker = ({ title, options, value, onChange }) => {
             <span className="picture-picker__art" style={{ background: backdrop }}>
               {art}
             </span>
-            <strong>{label}</strong>
+            <strong>{t(label)}</strong>
             <small>{count?.toLocaleString("en") ?? "\u00a0"}</small>
           </button>
         ))}

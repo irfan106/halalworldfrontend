@@ -6,8 +6,12 @@ import App from "./App";
 import reportWebVitals from "./reportWebVitals";
 import { API_URL } from "./lib/api";
 import { keepForOffline } from "./lib/offline";
+import { LANGUAGE, refreshWords } from "./lib/i18n";
 import { listenForInstall } from "./lib/install";
 import { ApolloClient, InMemoryCache, ApolloProvider } from "@apollo/client";
+
+document.documentElement.lang = LANGUAGE.code;
+document.documentElement.dir = LANGUAGE.isRightToLeft ? "rtl" : "ltr";
 
 const client = new ApolloClient({
   uri: API_URL,
@@ -23,6 +27,8 @@ root.render(
 
 listenForInstall();
 keepForOffline();
+// Without internet, the words from last time stay.
+refreshWords().catch(() => {});
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))

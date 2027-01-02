@@ -39,7 +39,7 @@
 .ramadan-controls .button {
   min-height: 48px;
   border-color: transparent;
-  background: #fff;
+  background: var(--card);
 }
 
 .ramadan {
@@ -65,7 +65,7 @@
   margin-bottom: 40px;
   padding: 12px 12px 12px 34px;
   border-radius: 48px;
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -98,7 +98,7 @@
 
 .fast .fast__iftar {
   background: var(--turmeric);
-  color: var(--ink);
+  color: var(--on-sun);
 }
 
 .moons {
@@ -119,10 +119,10 @@
   padding: 14px 14px 12px;
   border: 1px solid var(--line);
   border-radius: 24px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -169,6 +169,7 @@
   padding: 14px 18px;
   border-radius: 24px;
   background: var(--turmeric);
+  color: var(--on-sun);
   font-size: 0.9375rem;
 }
 

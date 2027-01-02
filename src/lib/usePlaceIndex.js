@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fromIndexRow, INDEX_FILE } from "./placeIndex";
+import { isMarkedClosed, updatePlace } from "./updates";
+import { useUpdates } from "./useUpdates";
 
 // Every place, and every shop, for the search box. Kept for the whole visit.
 let index = null;
@@ -40,5 +42,18 @@ export const usePlaceIndex = () => {
     setState({ index: null, failed: false });
     setAttempt((count) => count + 1);
   };
-  return { ...state, retry };
+  // Corrections made after the file was written.
+  const updates = useUpdates();
+  const updated = useMemo(
+    () =>
+      state.index && {
+        ...state.index,
+        places: state.index.places
+          .filter((place) => !isMarkedClosed(place, updates))
+          .map((place) => updatePlace(place, updates))
+          .filter(Boolean),
+      },
+    [state.index, updates]
+  );
+  return { ...state, index: updated, retry };
 };

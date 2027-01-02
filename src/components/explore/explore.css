@@ -1,6 +1,6 @@
 /* The country's landmarks stand on the lower edge, behind the search bar. */
 .explore-head {
-  background: linear-gradient(#c5e2e6, #e6f3ef);
+  background: linear-gradient(var(--sky-a), var(--sky-b));
 }
 
 .explore-head .wrap {
@@ -25,7 +25,7 @@
 
 .country-scene {
   position: absolute;
-  right: 32px;
+  inset-inline-end: 32px;
   bottom: 111px;
   width: 440px;
   height: 158px;
@@ -68,7 +68,7 @@
   grid-template-columns: minmax(0, 1fr) 270px auto;
   padding: 8px;
   border-radius: 36px;
-  background: #fff;
+  background: var(--card);
 }
 
 .explore-search .field,
@@ -85,12 +85,12 @@
 }
 
 .explore-search .search-field .field {
-  padding-left: 52px;
+  padding-inline-start: 52px;
 }
 
 .explore-search .search-field svg {
   top: 16px;
-  left: 18px;
+  inset-inline-start: 18px;
 }
 
 .explore {
@@ -114,7 +114,7 @@
   margin-bottom: 40px;
   padding: 14px 14px 14px 30px;
   border-radius: 48px;
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -153,12 +153,12 @@
 }
 
 .times .is-past {
-  color: #c4dccd;
+  color: #e9f5ee;
 }
 
 .times .is-next {
   background: var(--turmeric);
-  color: var(--ink);
+  color: var(--on-sun);
 }
 
 .picture-picker h2 {
@@ -216,7 +216,7 @@
 }
 
 .picture-picker button[aria-pressed="true"] {
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -241,7 +241,7 @@
 
 .explore__count .dropdown {
   width: 210px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .explore__count p {
@@ -539,7 +539,7 @@
 .fact-table dd {
   margin: 0;
   font-weight: 600;
-  text-align: right;
+  text-align: end;
 }
 
 .place-detail h3,
@@ -766,14 +766,15 @@
 
 .detail-sheet h2:first-child {
   margin-top: 40px;
-  padding-right: 64px;
+  padding-inline-end: 64px;
 }
 
 .detail-sheet--side {
   width: 520px;
   height: 100%;
   padding: 0 28px 40px;
-  border-radius: 28px 0 0 28px;
+  border-start-start-radius: 28px;
+  border-end-start-radius: 28px;
 }
 
 .detail-sheet__close {
@@ -790,7 +791,7 @@
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   cursor: pointer;
 }
 
@@ -805,7 +806,7 @@
   height: 13px;
   margin: 6px 0;
   border-radius: 4px;
-  background: #e6ebe8;
+  background: var(--line);
   animation: loading-pulse 1.2s ease-in-out infinite alternate;
 }
 
@@ -925,8 +926,8 @@
   }
 
   .place-row {
-    padding-left: 0;
-    padding-right: 0;
+    padding-inline-start: 0;
+    padding-inline-end: 0;
     gap: 12px;
   }
 

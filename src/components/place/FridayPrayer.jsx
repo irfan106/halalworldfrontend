@@ -3,17 +3,18 @@ import { timeZoneOf } from "../../lib/hours";
 import { isMosque } from "../../lib/places";
 import { dateAt, defaultMethod, formatTime, nextFriday, prayerTimes } from "../../lib/prayer";
 import { ParkingIcon, WomenIcon, WuduIcon, FridayIcon } from "../icons";
+import { t, tx } from "../../lib/i18n";
 
 const ROWS = [
-  ["time", "Prayer time", FridayIcon],
-  ["women", "Women's area", WomenIcon],
-  ["wudu", "Wudu area", WuduIcon],
-  ["parking", "Parking", ParkingIcon],
+  ["time", t("Prayer time"), FridayIcon],
+  ["women", t("Women's area"), WomenIcon],
+  ["wudu", t("Wudu area"), WuduIcon],
+  ["parking", t("Parking"), ParkingIcon],
 ];
 
 // Shows only what is known. Prayer rooms in shops and hotels rarely hold Friday
 // prayer, so without details they get no section at all.
-const FridayPrayer = ({ place }) => {
+const FridayPrayer = ({ place, Heading = "h3" }) => {
   const details = place.friday || {};
   const known = ROWS.filter(([key]) => details[key]);
   const timeZone = timeZoneOf(place);
@@ -29,7 +30,7 @@ const FridayPrayer = ({ place }) => {
 
   return (
     <section className="friday">
-      <h3>Friday prayer</h3>
+      <Heading>{t("Friday prayer")}</Heading>
       {known.length > 0 && (
         <dl className="fact-table">
           {known.map(([key, label, Icon]) => (
@@ -45,16 +46,18 @@ const FridayPrayer = ({ place }) => {
       )}
       {dhuhr && (
         <p>
-          Dhuhr starts at <strong>{dhuhr}</strong> this Friday. Ask the mosque when the sermon begins.
+          {tx("Dhuhr starts at <b>{dhuhr}</b> this Friday. Ask the mosque when the sermon begins.", {
+            b: (words) => <strong key="b">{words}</strong>,
+          }, { dhuhr })}
         </p>
       )}
       {details.source && (
         <p>
-          From{" "}
-          <a href={details.source} target="_blank" rel="noopener noreferrer">
-            {details.sourceName}
-          </a>
-          , checked {details.checked}.
+          {tx("From <a>{name}</a>, checked {checked}.", {
+            a: (words) => (
+              <a key="a" href={details.source} target="_blank" rel="noopener noreferrer">{words}</a>
+            ),
+          }, { name: details.sourceName, checked: details.checked })}
         </p>
       )}
     </section>

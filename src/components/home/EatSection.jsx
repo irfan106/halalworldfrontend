@@ -8,6 +8,7 @@ import { followsRules, useRules } from "../../lib/preferences";
 import { usePlaces } from "../../lib/usePlaces";
 import PlaceCard, { LoadingCards } from "../explore/PlaceCard";
 import { RestaurantIcon } from "../icons";
+import { t } from "../../lib/i18n";
 
 const COUNT = 4;
 
@@ -38,8 +39,8 @@ const EatSection = ({ country, onCountry, ready }) => {
   return (
     <section className="wrap home-section" aria-labelledby="eat-title">
       <div className="eat__head">
-        <h2 id="eat-title">Eat in {COUNTRIES[country].name}</h2>
-        <div className="pills" role="group" aria-label="Country">
+        <h2 id="eat-title">{t("Eat in {name}", { name: COUNTRIES[country].name })}</h2>
+        <div className="pills" role="group" aria-label={t("Country")}>
           {COUNTRY_LIST.map(({ code, name }) => (
             <button key={code} type="button" aria-pressed={code === country} onClick={() => onCountry(code)}>
               {name}
@@ -49,24 +50,24 @@ const EatSection = ({ country, onCountry, ready }) => {
       </div>
       <div className="eat">
         <div className="eat__photo">
-          <img src={heroFood} alt="Naan, biryani, cauliflower curry and samosas on a shared table" loading="lazy" />
+          <img src={heroFood} alt={t("Naan, biryani, cauliflower curry and samosas on a shared table")} loading="lazy" />
           <Link className="button" to={`/restaurants/${country}`}>
             <RestaurantIcon />
-            {places.length ? `See all ${places.length.toLocaleString("en")} restaurants` : "See all restaurants"}
+            {places.length ? t("See all {count} restaurants", { count: places.length.toLocaleString("en") }) : t("See all restaurants")}
           </Link>
         </div>
         {!ready || loading ? (
-          <LoadingCards count={COUNT} label="Loading restaurants" />
+          <LoadingCards count={COUNT} label={t("Loading restaurants")} />
         ) : error ? (
           <div className="eat__message">
-            <p>The restaurants didn't load. Check your internet connection, then try again.</p>
+            <p>{t("The restaurants didn't load. Check your internet connection, then try again.")}</p>
             <button type="button" className="button" onClick={() => refetch()}>
               <RefreshIcon aria-hidden="true" />
-              Try again
+              {t("Try again")}
             </button>
           </div>
         ) : picks.length === 0 ? (
-          <p className="eat__message">No restaurant here says it meets all your halal rules.</p>
+          <p className="eat__message">{t("No restaurant here says it meets all your halal rules.")}</p>
         ) : (
           <ul className="place-cards">
             {picks.map((place) => (

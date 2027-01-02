@@ -10,6 +10,7 @@ import { findFoods } from "./food";
 import { describeOpening } from "./hours";
 import { prayerKind } from "./prayerPlaces";
 import { chooseQuery, toSearchText, toWords } from "./search";
+import { t } from "./i18n";
 
 const AREA_FIXES = [
   [/인천/, "Incheon"],
@@ -167,19 +168,19 @@ export const toPlace = (raw, type, country) => {
 
 // How each fact reads for each value, and whether it needs attention.
 export const FACTS = [
-  { key: "certified", label: "Halal certified", yes: ["Halal certified", "good"], no: ["Not certified", "neutral"] },
-  { key: "pork", label: "Pork", yes: ["Serves pork", "warn"], no: ["No pork", "good"] },
-  { key: "alcohol", label: "Alcohol", yes: ["Serves alcohol", "warn"], no: ["No alcohol", "good"] },
-  { key: "prayerRoom", label: "Prayer room", yes: ["Prayer room", "good"], no: ["No prayer room", "neutral"] },
-  { key: "muslimMenu", label: "Muslim menu", yes: ["Muslim menu", "good"], no: ["No Muslim menu", "neutral"] },
+  { key: "certified", label: t("Halal certified"), yes: [t("Halal certified"), "good"], no: [t("Not certified"), "neutral"] },
+  { key: "pork", label: t("Pork"), yes: [t("Serves pork"), "warn"], no: [t("No pork"), "good"] },
+  { key: "alcohol", label: t("Alcohol"), yes: [t("Serves alcohol"), "warn"], no: [t("No alcohol"), "good"] },
+  { key: "prayerRoom", label: t("Prayer room"), yes: [t("Prayer room"), "good"], no: [t("No prayer room"), "neutral"] },
+  { key: "muslimMenu", label: t("Muslim menu"), yes: [t("Muslim menu"), "good"], no: [t("No Muslim menu"), "neutral"] },
 ];
 
 export const FILTERS = [
-  { key: "certified", label: "Halal certified", value: "yes" },
-  { key: "pork", label: "No pork", value: "no" },
-  { key: "alcohol", label: "No alcohol", value: "no" },
-  { key: "prayerRoom", label: "Prayer room", value: "yes" },
-  { key: "muslimMenu", label: "Muslim menu", value: "yes" },
+  { key: "certified", label: t("Halal certified"), value: "yes" },
+  { key: "pork", label: t("No pork"), value: "no" },
+  { key: "alcohol", label: t("No alcohol"), value: "no" },
+  { key: "prayerRoom", label: t("Prayer room"), value: "yes" },
+  { key: "muslimMenu", label: t("Muslim menu"), value: "yes" },
 ];
 
 export const matchesFilters = (place, keys) =>
@@ -197,8 +198,8 @@ export const isMosque = (place) => place.type === "mosques" && prayerKind(place)
 
 export const describeFact = (place, fact) => {
   const value = place.facts[fact.key];
-  if (value === "mixed") return ["Ask first, sources disagree", "unknown"];
-  return value === "unknown" ? ["Not stated", "unknown"] : fact[value];
+  if (value === "mixed") return [t("Ask first, sources disagree"), "unknown"];
+  return value === "unknown" ? [t("Not stated"), "unknown"] : fact[value];
 };
 
 // Certified places come first, then places that state no pork and no alcohol.

@@ -5,7 +5,7 @@
   align-items: center;
   min-height: 320px;
   border-radius: 28px;
-  background: #dcebe2;
+  background: var(--mint);
 }
 
 .contribute__map {
@@ -21,7 +21,7 @@
   margin: 20px;
   padding: 36px 40px 40px;
   border-radius: 20px;
-  background: #fff;
+  background: var(--card);
 }
 
 .contribute__text p {

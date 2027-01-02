@@ -10,19 +10,20 @@ import PlaceArt from "./PlaceArt";
 import PrayerArt, { prayerBackdrop } from "./PrayerArt";
 import SaveButton from "./SaveButton";
 import "./place-card.css";
+import { t } from "../../lib/i18n";
 
 const [CERTIFIED, ...OTHER_FACTS] = FACTS;
 
 const describePrayerPlace = (place) => {
   const { key, one } = prayerKind(place);
-  return key === "other" ? "Prayer room" : one[0].toUpperCase() + one.slice(1);
+  return key === "other" ? t("Prayer room") : t(one[0].toUpperCase() + one.slice(1));
 };
 
 export const describeKind = (place) => {
   if (place.type === "mosques") return [describePrayerPlace(place), place.area].filter(Boolean).join(", ");
   const food = place.foods?.[0]?.label;
   if (!food) return place.area;
-  return place.area ? `${food} in ${place.area}` : food;
+  return place.area ? t("{kind} in {area}", { kind: t(food), area: place.area }) : t(food);
 };
 
 const Status = ({ place }) => {
@@ -30,9 +31,9 @@ const Status = ({ place }) => {
     return (
       <p className="place-card__status place-card__status--yes">
         <span>{describePrayerPlace(place)}</span>
-        <a href={directionsUrl(place)} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${place.name}`}>
+        <a href={directionsUrl(place)} target="_blank" rel="noopener noreferrer" aria-label={t("Directions to {name}", { name: place.name })}>
           <DirectionsIcon aria-hidden="true" />
-          Directions
+          {t("Directions")}
         </a>
       </p>
     );
@@ -41,7 +42,7 @@ const Status = ({ place }) => {
   return (
     <p className={certified === "yes" ? "place-card__status place-card__status--yes" : "place-card__status"}>
       <FactIcon fact="certified" value={certified} />
-      {{ unknown: "Certification not stated", mixed: "Certification unclear" }[certified] || describeFact(place, CERTIFIED)[0]}
+      {{ unknown: t("Certification not stated"), mixed: t("Certification unclear") }[certified] || describeFact(place, CERTIFIED)[0]}
     </p>
   );
 };
@@ -89,7 +90,7 @@ const PlaceCard = ({ place, to, linkProps, km, withArt, hoursNote, children }) =
               {label}
             </li>
           ))}
-          {facts.length === 0 && <li className="place-card__unknown">Nothing said about pork or alcohol. Ask first.</li>}
+          {facts.length === 0 && <li className="place-card__unknown">{t("Nothing said about pork or alcohol. Ask first.")}</li>}
         </ul>
       )}
       <Status place={place} />

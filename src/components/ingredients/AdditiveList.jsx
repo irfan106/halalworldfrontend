@@ -146,6 +146,8 @@ const AdditiveList = ({ additives, loading }) => {
         open={Boolean(open)}
         onClose={close}
         PaperProps={{
+          role: "dialog",
+          "aria-modal": true,
           className: isWide ? "detail-sheet detail-sheet--side" : "detail-sheet additive-sheet",
           "aria-label": open?.code,
         }}

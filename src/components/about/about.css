@@ -94,7 +94,7 @@
   gap: 32px 56px;
   padding: 52px 64px;
   border-radius: 32px;
-  background: var(--green-dark);
+  background: var(--green-deep);
   color: #fff;
 }
 
@@ -130,15 +130,15 @@
 .sources li {
   padding: 26px 26px 28px;
   border-radius: 28px;
-  background: #f8dcb4;
+  background: var(--sand);
 }
 
 .sources li:nth-child(2) {
-  background: #cfe6ea;
+  background: var(--sky);
 }
 
 .sources li:nth-child(3) {
-  background: #dcebe2;
+  background: var(--mint);
 }
 
 .sources svg {

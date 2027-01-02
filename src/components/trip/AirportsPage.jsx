@@ -84,7 +84,7 @@ const PrayerLine = ({ airport }) => {
   const { clock, next } = localDay(airport, useNow());
   return (
     <p>
-      {`It's ${clock} in ${COUNTRIES[airport.country].name === "Canada" ? airport.name.split(" ")[0] : COUNTRIES[airport.country].name}. `}
+      {`It's ${clock} in ${airport.country === "cand" ? airport.name.split(" ")[0] : COUNTRIES[airport.country].englishName}. `}
       {`${next.name} is at ${next.time}, in ${describeWait(next.minutes).replace(/ /g, "\u00a0")}.`}
     </p>
   );

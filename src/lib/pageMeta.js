@@ -6,6 +6,7 @@ import { COUNTRIES } from "./countries";
 import { DAY_NAMES } from "./hours";
 import { isMosque, shortAddress } from "./places";
 import { prayerKind } from "./prayerPlaces";
+import { LANGUAGE, t } from "./i18n";
 
 export const SITE = "https://halal-world.co.in";
 
@@ -79,6 +80,7 @@ export const PAGES = {
   "/saved": { title: "Saved places", description: "The places you saved on this device.", isPrivate: true },
   "/saved/trip-plan": { title: "My trip plan", description: "Your saved places, day by day.", isPrivate: true },
   "/saved/shopping-list": { title: "Shopping list", description: "Products you checked, with their answers.", isPrivate: true },
+  "/admin": { title: "Admin", description: "For the person who looks after Halal World.", isPrivate: true },
   "/saved/compare": { title: "Compare places", description: "Your saved places side by side.", isPrivate: true },
 };
 
@@ -90,14 +92,14 @@ export const fullTitle = (title) => {
 // "Kyoto, Japan", "Nagoya, Japan" and "Asakusa, Tokyo"
 export const placeIn = (country, area) => {
   const town = findTown(country, area);
-  return [area && areaName(area), town?.isDistrict ? town.area : COUNTRIES[country].name].filter(Boolean).join(", ");
+  return [area && areaName(area), town?.isDistrict ? town.area : COUNTRIES[country].englishName].filter(Boolean).join(", ");
 };
 
 // The name people know best for where a place is: "Nagoya", not "Aichi".
 const knownAs = ({ country, area, towns = [] }) => {
   const town = findTown(country, towns[0]);
   if (town?.isDistrict) return placeIn(country, town.name);
-  return town?.name || (area ? areaName(area) : COUNTRIES[country].name);
+  return town?.name || (area ? areaName(area) : COUNTRIES[country].englishName);
 };
 
 export const listTitle = (type, country, area = "") => {
@@ -105,6 +107,15 @@ export const listTitle = (type, country, area = "") => {
   if (type === "restaurants") return `Halal restaurants in ${where}`;
   if (type === "shops") return `Halal shops in ${where}`;
   return country === "cand" ? `Mosques in ${where}` : `Mosques and prayer rooms in ${where}`;
+};
+
+// The heading of a list, in the visitor's language. Titles stay in English.
+export const listHeading = (type, country, area = "") => {
+  if (LANGUAGE.code === "en") return listTitle(type, country, area);
+  const place = placeIn(country, area).replace(COUNTRIES[country].englishName, COUNTRIES[country].name);
+  if (type === "restaurants") return t("Halal restaurants in {place}", { place });
+  if (type === "shops") return t("Halal shops in {place}", { place });
+  return t("Mosques and prayer rooms in {place}", { place });
 };
 
 const plural = (count, one, many) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;

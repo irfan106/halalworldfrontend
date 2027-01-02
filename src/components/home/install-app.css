@@ -1,0 +1,50 @@
+.install-app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px 48px;
+  overflow: hidden;
+  padding-inline: 48px;
+  border-radius: 28px;
+  background: var(--sky);
+}
+
+.install-app > div {
+  align-self: center;
+  padding-block: 44px;
+}
+
+.install-app p {
+  max-width: 46ch;
+  margin: 12px 0 24px;
+}
+
+.install-app__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.install-app > svg {
+  position: static;
+  display: block;
+  width: 360px;
+  height: auto;
+}
+
+@media (max-width: 760px) {
+  .install-app {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-inline: 22px;
+  }
+
+  .install-app > div {
+    padding-block: 28px 20px;
+  }
+
+  .install-app > svg {
+    width: min(100%, 320px);
+    margin-inline: auto;
+  }
+}

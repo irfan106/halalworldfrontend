@@ -12,7 +12,7 @@ import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../
 import { countFoods, FOODS, showFoodFirst } from "../../lib/food";
 import { mapPath } from "../../lib/nearby";
 import { countPrayerKinds, PRAYER_KINDS } from "../../lib/prayerPlaces";
-import { listTitle } from "../../lib/pageMeta";
+import { listHeading, listTitle } from "../../lib/pageMeta";
 import { checkQuery, countAreas, countTowns, FILTERS, filterPlaces, placePath } from "../../lib/places";
 import { describeRules, useRules } from "../../lib/preferences";
 import { addRecent } from "../../lib/recentPlaces";
@@ -35,6 +35,14 @@ import PlaceDetail from "./PlaceDetail";
 import PrayerArt, { prayerBackdrop } from "./PrayerArt";
 import PrayerTimes from "./PrayerTimes";
 import "./explore.css";
+import { LANGUAGE, t } from "../../lib/i18n";
+
+// "24 mosques". In other languages a kind of place stands before its number.
+const countOf = (count, [one, many], kind) => {
+  const number = count.toLocaleString("en");
+  if (LANGUAGE.code === "en") return `${number} ${count === 1 ? one : many}`;
+  return kind ? `${kind.label}: ${number}` : t(`{count} ${many}`, { count: number });
+};
 
 const PAGE_SIZE = 24;
 // Too few foods, or too few places in each, isn't worth a row of its own.
@@ -43,12 +51,12 @@ const MIN_PLACES = 3;
 
 // The first option for each type is the default.
 const NAME_AND_AREA = [
-  ["name", "Name, A to Z"],
-  ["area", "Area"],
+  ["name", t("Name, A to Z")],
+  ["area", t("Area")],
 ];
 const SORTS = {
-  restaurants: [["halal", "Certified first"], ...NAME_AND_AREA],
-  mosques: [["mosque", "Mosques first"], ...NAME_AND_AREA],
+  restaurants: [["halal", t("Certified first")], ...NAME_AND_AREA],
+  mosques: [["mosque", t("Mosques first")], ...NAME_AND_AREA],
 };
 
 // Arrow keys move between the cards, up and down by a whole row.
@@ -218,17 +226,17 @@ const Explore = ({ type, country, pathArea }) => {
     [results.length, loading, places, search, area, food, kind, filters, openNow, now]
   );
   const countText = loading
-    ? `Loading ${noun[1]}…`
-    : `${results.length.toLocaleString("en")} ${results.length === 1 ? noun[0] : noun[1]}`;
+    ? t("Loading places")
+    : countOf(results.length, noun, chosenKind);
 
   return (
     <>
       <ExploreHead
-        title={title}
+        title={listHeading(type, country.code, area)}
         country={country}
         countryLink={(code) => `/${type}/${code}${only ? `?only=${only}` : ""}`}
-        searchLabel="Search by name, city or station"
-        placeholder={type === "restaurants" ? "Name, dish, city or station" : "Name, city or address"}
+        searchLabel={t("Search by name, city or station")}
+        placeholder={type === "restaurants" ? t("Name, dish, city or station") : t("Name, city or address")}
         query={query}
         onQuery={(value) => update({ q: value })}
         areas={areas}
@@ -242,7 +250,7 @@ const Explore = ({ type, country, pathArea }) => {
         {type === "mosques" && <PrayerTimes country={country.code} area={area} places={places} loading={loading} />}
         {kinds.length > 1 && (
           <PicturePicker
-            title="Where would you like to pray?"
+            title={t("Where would you like to pray?")}
             options={kinds.map((item) => ({
               ...item,
               backdrop: prayerBackdrop(item.key),
@@ -254,7 +262,7 @@ const Explore = ({ type, country, pathArea }) => {
         )}
         {foods.length > 0 && (
           <PicturePicker
-            title="What would you like to eat?"
+            title={t("What would you like to eat?")}
             options={foods.map((item) => ({
               ...item,
               backdrop: dishBackdrop(item.key),
@@ -265,9 +273,9 @@ const Explore = ({ type, country, pathArea }) => {
           />
         )}
 
-        <section aria-label="Results">
+        <section aria-label={t("Results")}>
           {type === "restaurants" && (
-            <div className="filter-row" role="group" aria-label="Narrow the list">
+            <div className="filter-row" role="group" aria-label={t("Narrow the list")}>
               {FILTERS.map((filter) => {
                 const isRule = rules.includes(filter.key);
                 return (
@@ -277,7 +285,7 @@ const Explore = ({ type, country, pathArea }) => {
                     className="filter-chip"
                     aria-pressed={filters.includes(filter.key)}
                     disabled={isRule}
-                    title={isRule ? "On because it's one of your halal rules" : undefined}
+                    title={isRule ? t("On because it's one of your halal rules") : undefined}
                     onClick={() => toggleFilter(filter.key)}
                   >
                     <FactIcon fact={filter.key} value={filter.value} />
@@ -292,7 +300,7 @@ const Explore = ({ type, country, pathArea }) => {
                 onClick={() => update({ open: openNow ? "" : "now" })}
               >
                 <OpenIcon aria-hidden="true" />
-                Open now
+                {t("Open now")}
               </button>
             </div>
           )}
@@ -300,7 +308,7 @@ const Explore = ({ type, country, pathArea }) => {
           <SpellingNote query={query} corrected={corrected} suggestion={suggestion} onPick={(value) => update({ q: value })} />
           {openNow && !loading && (
             <p className="explore__message">
-              {`We know the hours of ${withHours.toLocaleString("en")} of ${places.length.toLocaleString("en")} restaurants in ${country.name}. The others are left out.`}
+              {t("We know the hours of {withHours} of {count} restaurants in {name}. The others are left out.", { withHours: withHours.toLocaleString("en"), count: places.length.toLocaleString("en"), name: country.name })}
             </p>
           )}
           {sort === "near" && POSITION_MESSAGES[position.status] && (
@@ -309,21 +317,21 @@ const Explore = ({ type, country, pathArea }) => {
           {type === "restaurants" && myRules.length > 0 && !loading && (
             <p className="explore__message">
               {rulesOff
-                ? "Your halal rules are off for this list. "
-                : `Your halal rules are on: ${describeRules(myRules)}. ${hiddenByRules.toLocaleString("en")} hidden. `}
+                ? t("Your halal rules are off for this list.") + " "
+                : t("Your halal rules are on: {rules}. {hiddenByRules} hidden.", { rules: describeRules(myRules), hiddenByRules: hiddenByRules.toLocaleString("en") }) + " "}
               <button type="button" className="text-button" onClick={() => update({ rules: rulesOff ? "" : "off" })}>
-                {rulesOff ? "Turn them back on" : "Show everything this time"}
+                {rulesOff ? t("Turn them back on") : t("Show everything this time")}
               </button>
             </p>
           )}
 
           {error && !loading ? (
             <div className="notice">
-              <h2>The list didn't load</h2>
-              <p>Check your internet connection, then try again.</p>
+              <h2>{t("The list didn't load")}</h2>
+              <p>{t("Check your internet connection, then try again.")}</p>
               <button type="button" className="button button--primary" onClick={() => refetch()}>
                 <RefreshIcon aria-hidden="true" />
-                Try again
+                {t("Try again")}
               </button>
             </div>
           ) : (
@@ -333,21 +341,21 @@ const Explore = ({ type, country, pathArea }) => {
                 {hasFilters && (
                   <button type="button" className="text-button" onClick={clearFilters}>
                     <CloseIcon aria-hidden="true" />
-                    Clear search and filters
+                    {t("Clear search and filters")}
                   </button>
                 )}
                 {!loading && results.length > 0 && (
                   <Link className="button" to={mapPath(type, country.code, area || search ? results : [], openNow)}>
                     <MapIcon aria-hidden="true" />
-                    Map
+                    {t("Map")}
                   </Link>
                 )}
                 <Dropdown
-                  label="Sort by"
+                  label={t("Sort by")}
                   hideLabel
                   options={[
                     ...sorts.map(([value, label]) => ({ value, label })),
-                    { value: "near", label: "Nearest to me" },
+                    { value: "near", label: t("Nearest to me") },
                   ]}
                   value={sort}
                   onChange={(value) =>
@@ -362,7 +370,7 @@ const Explore = ({ type, country, pathArea }) => {
                   <h2>{describeSearch({ query, area, food, kind, filters, openNow }, noun[1])}</h2>
                   {suggestions.length > 0 ? (
                     <>
-                      <p>These come close:</p>
+                      <p>{t("These come close:")}</p>
                       <div className="notice__options">
                         {suggestions.map(({ key, label, changes, removes }) => (
                           <button
@@ -377,11 +385,11 @@ const Explore = ({ type, country, pathArea }) => {
                       </div>
                     </>
                   ) : (
-                    <p>Many places haven't stated every detail, so they drop out when you filter on it.</p>
+                    <p>{t("Many places haven't stated every detail, so they drop out when you filter on it.")}</p>
                   )}
                   <button type="button" className="text-button" onClick={clearFilters}>
                     <CloseIcon aria-hidden="true" />
-                    Clear search and filters
+                    {t("Clear search and filters")}
                   </button>
                 </div>
               ) : (
@@ -401,10 +409,10 @@ const Explore = ({ type, country, pathArea }) => {
               )}
               {!loading && results.length > shown && (
                 <div className="explore__more">
-                  <p>{`${shown} of ${results.length.toLocaleString("en")} shown`}</p>
+                  <p>{t("{shown} of {count} shown", { shown, count: results.length.toLocaleString("en") })}</p>
                   <button type="button" className="button" onClick={() => setShown((count) => count + PAGE_SIZE)}>
                     <ExpandMoreIcon aria-hidden="true" />
-                    {`Show ${Math.min(PAGE_SIZE, results.length - shown)} more`}
+                    {t("Show {min} more", { min: Math.min(PAGE_SIZE, results.length - shown) })}
                   </button>
                 </div>
               )}
@@ -415,12 +423,12 @@ const Explore = ({ type, country, pathArea }) => {
         <AreaLinks type={type} country={country} areas={areas} towns={towns} area={area} />
 
         <Drawer
-          anchor={isWide ? "right" : "bottom"}
+          anchor={!isWide ? "bottom" : LANGUAGE.isRightToLeft ? "left" : "right"}
           open={Boolean(openPlace)}
           onClose={closePlace}
-          PaperProps={{ className: isWide ? "detail-sheet detail-sheet--side" : "detail-sheet", "aria-label": openPlace?.name }}
+          PaperProps={{ role: "dialog", "aria-modal": true, className: isWide ? "detail-sheet detail-sheet--side" : "detail-sheet", "aria-label": openPlace?.name }}
         >
-          <button type="button" className="detail-sheet__close" aria-label="Close" onClick={closePlace}>
+          <button type="button" className="detail-sheet__close" aria-label={t("Close")} onClick={closePlace}>
             <CloseIcon />
           </button>
           {openPlace && <PlaceDetail key={openPlace.id} place={openPlace} />}

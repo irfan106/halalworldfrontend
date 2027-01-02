@@ -95,7 +95,7 @@ const TravelPrayersPage = () => {
           </ol>
         </section>
 
-        <section aria-labelledby="compare-title">
+        <section>
           <h2 id="compare-title">All five side by side</h2>
           <div className="school-table" role="region" aria-labelledby="compare-title" tabIndex={0}>
             <table>

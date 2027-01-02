@@ -12,19 +12,22 @@ import { placePath } from "../../lib/places";
 import { addRecent } from "../../lib/recentPlaces";
 import usePageTitle from "../../lib/usePageTitle";
 import { usePlaces } from "../../lib/usePlaces";
+import { useUpdated } from "../../lib/useUpdates";
 import LoadingRows from "../explore/LoadingRows";
 import ExplorePage from "../explore/ExplorePage";
 import PlaceDetail from "../explore/PlaceDetail";
 import NotFound from "../layout/NotFound";
 import "../explore/explore.css";
+import { t } from "../../lib/i18n";
 
 const PlaceContent = ({ type, country, placeId }) => {
-  const sent = readPageData(placePath({ type, country: country.code, id: placeId }))?.place;
-  const { places, closed, loading, error, refetch } = usePlaces(type, country.code, { skip: Boolean(sent) });
+  const written = readPageData(placePath({ type, country: country.code, id: placeId }))?.place;
+  const { place: sent, isClosed, isHidden } = useUpdated(written);
+  const { places, closed, loading, error, refetch } = usePlaces(type, country.code, { skip: Boolean(written) });
   const kept = useKeptPlace(placeId);
   const isKept = Boolean(error) && !sent && Boolean(kept);
-  const place = sent || places.find((item) => item.id === placeId) || (isKept ? kept : undefined);
-  const shut = closed.find((item) => item.id === placeId);
+  const place = (isClosed ? undefined : sent) || places.find((item) => item.id === placeId) || (isKept ? kept : undefined);
+  const shut = isClosed ? sent : closed.find((item) => item.id === placeId);
   usePageTitle(place ? placeTitle(place) : shut ? `${shut.name} has closed` : null);
 
   useEffect(() => {
@@ -36,18 +39,18 @@ const PlaceContent = ({ type, country, placeId }) => {
   if (loading) {
     return (
       <div className="wrap place-page page-loading">
-        <LoadingRows count={2} label="Loading this place" />
+        <LoadingRows count={2} label={t("Loading this place")} />
       </div>
     );
   }
   if (error && !place) {
     return (
       <div className="wrap notice">
-        <h1>This place didn't load</h1>
-        <p>Check your internet connection, then try again.</p>
+        <h1>{t("This place didn't load")}</h1>
+        <p>{t("Check your internet connection, then try again.")}</p>
         <button type="button" className="button button--primary" onClick={() => refetch()}>
           <RefreshIcon aria-hidden="true" />
-          Try again
+          {t("Try again")}
         </button>
       </div>
     );
@@ -56,29 +59,29 @@ const PlaceContent = ({ type, country, placeId }) => {
     const list = listPath(type, country.code, shut.area);
     return (
       <div className="wrap notice">
-        <h1>{shut.name} has closed</h1>
-        <p>It has shut for good, so we took it off the list.</p>
+        <h1>{t("{name} has closed", { name: shut.name })}</h1>
+        <p>{t("It has shut for good, so we took it off the list.")}</p>
         <Link className="button button--primary" to={list}>
-          See places in {shut.area ? areaName(shut.area) : country.name}
+          {t("See places in {name}", { name: shut.area ? areaName(shut.area) : country.name })}
         </Link>
       </div>
     );
   }
-  if (!place) return <NotFound />;
+  if (!place || isHidden) return <NotFound />;
 
   return (
     <div className="wrap place-page">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+      <nav className="breadcrumb" aria-label={t("Breadcrumb")}>
         <Link className="icon-link" to={`/${type}/${country.code}`}>
           <BackIcon aria-hidden="true" />
-          {type === "restaurants" ? "Restaurants" : "Mosques"} in {country.name}
+          {type === "restaurants" ? t("Restaurants in {name}", { name: country.name }) : t("Mosques in {name}", { name: country.name })}
         </Link>
         {place.area && <Link to={listPath(type, country.code, place.area)}>{areaName(place.area)}</Link>}
         {place.towns?.[0] && <Link to={listPath(type, country.code, place.towns[0])}>{place.towns[0]}</Link>}
       </nav>
       {isKept && (
         <p className="place-page__kept" role="status">
-          These details are from the last time you opened this place. They may have changed.
+          {t("These details are from the last time you opened this place. They may have changed.")}
         </p>
       )}
       <PlaceDetail key={place.id} place={place} isPage />

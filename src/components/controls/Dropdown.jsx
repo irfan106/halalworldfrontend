@@ -2,6 +2,7 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "reac
 import CheckIcon from "@mui/icons-material/Check";
 import ChevronIcon from "@mui/icons-material/KeyboardArrowDown";
 import "./dropdown.css";
+import { t } from "../../lib/i18n";
 
 const TYPING_PAUSE = 600;
 const HEADER_HEIGHT = 72;
@@ -27,7 +28,7 @@ const toGroups = (options) => {
  *
  * options: [{ value, label, note, group }]
  */
-const Dropdown = ({ label, hideLabel, options, value, onChange, placeholder = "Choose one", required }) => {
+const Dropdown = ({ label, hideLabel, options, value, onChange, placeholder = t("Choose one"), required }) => {
   const id = useId();
   const root = useRef(null);
   const button = useRef(null);

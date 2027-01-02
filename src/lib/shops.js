@@ -1,16 +1,17 @@
 import { describeOpening } from "./hours";
 import { chooseQuery, toSearchText, toWords } from "./search";
+import { t } from "./i18n";
 
 // OpenStreetMap gives each shop one kind, but many sell more than that kind
 // says, and their name tells: "Noor Halal Meat & Grocers".
 export const SHOP_TYPES = [
-  { key: "meat", label: "Halal meat", kinds: ["Butcher"], name: /\b(meats?|meatland|butchers?|bouch\w+|viandes?|abattoir)\b/i },
-  { key: "supermarket", label: "Supermarkets", kinds: ["Supermarket"] },
-  { key: "grocery", label: "Small groceries", kinds: ["Grocery", "Food shop"] },
-  { key: "spice", label: "Spices", kinds: ["Spice shop"], name: /\b(spices?|masala)\b/i },
-  { key: "produce", label: "Fruit and veg", kinds: ["Greengrocer"] },
-  { key: "deli", label: "Deli", kinds: ["Deli"], name: /\bdeli\b/i },
-  { key: "bakery", label: "Bakery", kinds: ["Bakery"], name: /\bbakery\b/i },
+  { key: "meat", label: t("Halal meat"), kinds: ["Butcher"], name: /\b(meats?|meatland|butchers?|bouch\w+|viandes?|abattoir)\b/i },
+  { key: "supermarket", label: t("Supermarkets"), kinds: ["Supermarket"] },
+  { key: "grocery", label: t("Small groceries"), kinds: ["Grocery", "Food shop"] },
+  { key: "spice", label: t("Spices"), kinds: ["Spice shop"], name: /\b(spices?|masala)\b/i },
+  { key: "produce", label: t("Fruit and veg"), kinds: ["Greengrocer"] },
+  { key: "deli", label: t("Deli"), kinds: ["Deli"], name: /\bdeli\b/i },
+  { key: "bakery", label: t("Bakery"), kinds: ["Bakery"], name: /\bbakery\b/i },
 ];
 
 export const findShopTypes = ({ kind, name }) =>

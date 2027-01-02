@@ -32,6 +32,7 @@ const morePlaces = {
   sk: require("../src/data/places-korea.json"),
   cand: require("../src/data/places-canada.json"),
 };
+const { applyUpdates, NO_UPDATES } = require("../src/lib/updates");
 const { createServiceWorker } = require("./create-service-worker");
 const shops = require("../src/data/shops.json");
 const { STORE_WORDS } = require("../src/data/storeWords");
@@ -125,6 +126,22 @@ const query = async (text) => {
       const rows = Object.values(data || {})[0];
       if (!rows?.length) throw new Error(errors?.[0]?.message || "the API sent an empty list");
       return rows.filter(Boolean);
+    } catch (error) {
+      if (attempt === ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
+    }
+  }
+};
+
+// Corrections from the admin page. An API without them answers "not found".
+const loadUpdates = async () => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const response = await fetch(API.replace(/\/api-graph$/, "/listings/updates"), { signal: AbortSignal.timeout(30000) });
+      if (response.status === 404) return NO_UPDATES;
+      const { changes, confirmed } = await response.json();
+      if (!changes || !confirmed) throw new Error("the API sent no corrections");
+      return { changes, confirmed };
     } catch (error) {
       if (attempt === ATTEMPTS) throw error;
       await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
@@ -413,7 +430,8 @@ const main = async () => {
   const lists = ["restaurants", "mosques"].flatMap((type) => Object.keys(COUNTRIES).map((country) => ({ type, country })));
   // Load everything before writing. A build without these pages would tell
   // search engines that they are gone, so it stops here if the API is down.
-  const [additiveRows, ...placeLists] = await Promise.all([
+  const [updates, additiveRows, ...placeLists] = await Promise.all([
+    loadUpdates(),
     query("{ enumbers { _id Number Name HalalStatusFirst HalalStatusSecond Tag Type __typename } }"),
     ...lists.map(({ type, country }) => loadPlaces(type, country)),
   ]);
@@ -422,7 +440,7 @@ const main = async () => {
   const indexRows = [];
   lists.forEach(({ type, country }, index) => {
     // Closed places get no page, so search engines drop them.
-    const { places } = tidyPlaces(placeLists[index]);
+    const { places } = applyUpdates(tidyPlaces(placeLists[index]), updates, type, country);
     writeLists(type, country, places);
     places.forEach((place) => writePlace(place));
     indexRows.push(...places.map(toIndexRow));

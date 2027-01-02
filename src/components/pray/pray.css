@@ -143,7 +143,7 @@
   display: grid;
   gap: 8px;
   margin: 10px 0 0;
-  padding-left: 1.2em;
+  padding-inline-start: 1.2em;
 }
 
 .qibla__words li::marker {
@@ -237,7 +237,7 @@
   margin-top: 16px;
   padding: 24px 28px;
   border-radius: 28px;
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
 }
 
@@ -295,11 +295,11 @@
 
 .school-table :is(th, td) {
   padding: 14px 16px;
-  text-align: left;
+  text-align: start;
 }
 
 .school-table :is(th, td):first-child {
-  padding-left: 28px;
+  padding-inline-start: 28px;
 }
 
 .school-table thead th {
@@ -341,7 +341,7 @@
   padding: 0 28px 24px;
   border: 1px solid var(--line);
   border-radius: 28px;
-  background: #fff;
+  background: var(--card);
 }
 
 .calendar-sheet h2 {
@@ -349,7 +349,7 @@
   margin-top: -1px;
   padding: 18px 28px 16px;
   border-radius: 28px 28px 0 0;
-  background: var(--green);
+  background: var(--green-fill);
   color: #fff;
   font-size: 1.625rem;
 }

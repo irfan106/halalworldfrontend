@@ -20,6 +20,7 @@ import QiblaMap from "./QiblaMap";
 import "../explore/explore.css";
 import "../find/find.css";
 import "./pray.css";
+import { t } from "../../lib/i18n";
 
 // Facing it within this many degrees counts as facing it. A phone's compass
 // isn't more exact than that.
@@ -65,8 +66,8 @@ const Dial = ({ bearing, heading, isFacing, label }) => {
 };
 
 const COMPASS_MESSAGES = {
-  denied: "The compass is blocked. Close this page, open it again and choose Allow.",
-  missing: "This device doesn't have a compass. Use the direction below.",
+  denied: t("The compass is blocked. Close this page, open it again and choose Allow."),
+  missing: t("This device doesn't have a compass. Use the direction below."),
 };
 
 const QiblaPage = () => {
@@ -125,9 +126,9 @@ const QiblaPage = () => {
 
   let advice = "";
   if (isOn) {
-    if (compass.isSteep) advice = "Hold your phone flat";
-    else if (isFacing) advice = "You're facing the Qibla";
-    else advice = turn > 0 ? "Turn right" : "Turn left";
+    if (compass.isSteep) advice = t("Hold your phone flat");
+    else if (isFacing) advice = t("You're facing the Qibla");
+    else advice = turn > 0 ? t("Turn right") : t("Turn left");
   }
 
   const startCompass = () => {
@@ -146,22 +147,22 @@ const QiblaPage = () => {
       <header className="explore-head">
         <div className="wrap">
           <div className="explore-head__top">
-            <h1 className="explore-head__title">Qibla</h1>
-            <p>Which way to face for prayer, from your spot or the city centre.</p>
+            <h1 className="explore-head__title">{t("Qibla")}</h1>
+            <p>{t("Which way to face for prayer, from your spot or the city centre.")}</p>
           </div>
           <CountryScene country={nearCity.country} />
           <div className="explore-search explore-search--near">
             <Dropdown
-              label="City"
+              label={t("City")}
               hideLabel
               options={CITY_OPTIONS}
               value={origin.cityId || ""}
-              placeholder="Your location"
+              placeholder={t("Your location")}
               onChange={moveTo}
             />
             <button type="button" className="button button--search" onClick={goToMyPlace}>
               <NearMeIcon aria-hidden="true" />
-              {position.status === "asking" ? "Finding you…" : "Use my location"}
+              {position.status === "asking" ? t("Finding you…") : t("Use my location")}
             </button>
           </div>
         </div>
@@ -170,7 +171,7 @@ const QiblaPage = () => {
       <div className="wrap explore qibla">
         {!chosen && POSITION_MESSAGES[position.status] && (
           <p className="explore__message" role="alert">
-            {POSITION_MESSAGES[position.status]} Or pick a city above.
+            {`${POSITION_MESSAGES[position.status]} ${t("Or pick a city above.")}`}
           </p>
         )}
         <div className="qibla__main">
@@ -179,15 +180,15 @@ const QiblaPage = () => {
               bearing={bearing}
               heading={heading}
               isFacing={isFacing}
-              label={`Compass. From ${origin.name}, Makkah is at ${Math.round(bearing)} degrees from north.`}
+              label={t("Compass. From {name}, Makkah is at {round} degrees from north.", { name: origin.name, round: Math.round(bearing) })}
             />
             {isOn ? (
               <p className="qibla__advice" role="status">{advice}</p>
             ) : (
-              <p>North is at the top.</p>
+              <p>{t("North is at the top.")}</p>
             )}
             {isOn && compass.isRough && !compass.isSteep && (
-              <p className="qibla__rough">The compass is unsure. Move your phone in a figure of eight.</p>
+              <p className="qibla__rough">{t("The compass is unsure. Move your phone in a figure of eight.")}</p>
             )}
             {COMPASS_MESSAGES[compass.status] && <p role="alert">{COMPASS_MESSAGES[compass.status]}</p>}
             {hasCompass && compass.status !== "missing" && (
@@ -197,42 +198,42 @@ const QiblaPage = () => {
                 onClick={isOn ? compass.stop : startCompass}
               >
                 <QiblaIcon />
-                {isOn ? "Stop the compass" : compass.status === "starting" ? "Starting…" : "Use my phone's compass"}
+                {isOn ? t("Stop the compass") : compass.status === "starting" ? t("Starting…") : t("Use my phone's compass")}
               </button>
             )}
           </div>
 
           <section className="qibla__words" aria-labelledby="qibla-direction">
             <h2 id="qibla-direction">{direction}</h2>
-            <p>{`${Math.round(bearing)}° from north. Makkah is about ${km.toLocaleString("en")} km from ${origin.name}.`}</p>
-            <h3>Without a compass</h3>
+            <p>{t("{round}° from north. Makkah is about {km} km from {name}.", { round: Math.round(bearing), km: km.toLocaleString("en"), name: origin.name })}</p>
+            <h3>{t("Without a compass")}</h3>
             <ul>
-              <li>{`Picture a clock on the floor with 12 to the north. Face ${clockHour(bearing)} o'clock.`}</li>
-              <li>{`Or face north, then ${describeTurn(bearing)}.`}</li>
+              <li>{t("Picture a clock on the floor with 12 to the north. Face {clockHour} o'clock.", { clockHour: clockHour(bearing) })}</li>
+              <li>{t("Or face north, then {turn}.", { turn: describeTurn(bearing) })}</li>
               {noon && (
-                <li>{`To find north: at ${noon} today the sun is due south, so your shadow points north.`}</li>
+                <li>{t("To find north: at {noon} today the sun is due south, so your shadow points north.", { noon })}</li>
               )}
             </ul>
             <button type="button" className="button" aria-expanded={showMap} onClick={() => setShowMap((current) => !current)}>
               <MapIcon aria-hidden="true" />
-              {showMap ? "Hide the street map" : "Show it on a street map"}
+              {showMap ? t("Hide the street map") : t("Show it on a street map")}
             </button>
-            <h3>Good to know</h3>
+            <h3>{t("Good to know")}</h3>
             <ul>
-              <li>In a mosque or prayer room, follow the direction marked there.</li>
-              <li>Metal, magnets and some phone cases pull a compass off. Step away from them and try again.</li>
-              {!hasCompass && <li>Open this page on your phone to use its compass.</li>}
+              <li>{t("In a mosque or prayer room, follow the direction marked there.")}</li>
+              <li>{t("Metal, magnets and some phone cases pull a compass off. Step away from them and try again.")}</li>
+              {!hasCompass && <li>{t("Open this page on your phone to use its compass.")}</li>}
             </ul>
           </section>
         </div>
 
         {showMap && (
           <section className="qibla__map" aria-labelledby="qibla-map">
-            <h2 id="qibla-map">Line it up with your street</h2>
+            <h2 id="qibla-map">{t("Line it up with your street")}</h2>
             <p>
               {origin.isMe
-                ? "The green line runs from you towards Makkah. Compare it with the street or building beside you."
-                : `The green line starts in the centre of ${origin.name}. Use your location to see your own street.`}
+                ? t("The green line runs from you towards Makkah. Compare it with the street or building beside you.")
+                : t("The green line starts in the centre of {name}. Use your location to see your own street.", { name: origin.name })}
             </p>
             <QiblaMap origin={origin} bearing={bearing} />
           </section>
