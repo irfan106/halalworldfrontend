@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { LANGUAGE, LANGUAGES, setLanguage, t } from "../../lib/i18n";
+import { Link, useLocation } from "react-router-dom";
+import { LANGUAGE, LANGUAGES, pathIn, setLanguage, t } from "../../lib/i18n";
 import { createStore } from "../../lib/createStore";
 import Dropdown from "../controls/Dropdown";
 import "./language.css";
@@ -16,11 +16,12 @@ const OFFERS = {
 
 const useSwitch = () => {
   const [failed, setFailed] = useState(false);
+  const { pathname, search, hash } = useLocation();
   const change = (code) => {
     setFailed(false);
-    setLanguage(code).catch(() => setFailed(true));
+    setLanguage(code, pathname + search + hash).catch(() => setFailed(true));
   };
-  return { failed, change };
+  return { failed, change, pathname };
 };
 
 // In the settings panel.
@@ -40,22 +41,28 @@ const LanguageChoice = ({ onLeave }) => {
   );
 };
 
-// In the footer, each language in its own words.
+// In the footer, each language in its own words. Links, so search engines find
+// the other languages too.
 export const LanguageLinks = () => {
-  const { failed, change } = useSwitch();
+  const { failed, change, pathname } = useSwitch();
   return (
     <div className="language-links" role="group" aria-label={t("Language")}>
       {LANGUAGES.map(({ code, name, isRightToLeft }) => (
-        <button
+        <a
           key={code}
-          type="button"
+          href={pathIn(code, pathname)}
+          hrefLang={code}
           lang={code}
           dir={isRightToLeft ? "rtl" : "ltr"}
-          aria-pressed={code === LANGUAGE.code}
-          onClick={() => code !== LANGUAGE.code && change(code)}
+          aria-current={code === LANGUAGE.code ? "true" : undefined}
+          onClick={(event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            if (code !== LANGUAGE.code) change(code);
+          }}
         >
           {name}
-        </button>
+        </a>
       ))}
       <span role="status">{failed && t("Check your internet connection, then try again.")}</span>
     </div>

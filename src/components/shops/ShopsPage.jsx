@@ -4,7 +4,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import MapIcon from "@mui/icons-material/MapOutlined";
 import ClockIcon from "@mui/icons-material/Schedule";
-import { listHeading, listTitle } from "../../lib/pageMeta";
+import { listHeading, listPageTitle } from "../../lib/pageMeta";
 import { COUNTRIES } from "../../lib/countries";
 import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
 import { mapPath } from "../../lib/nearby";
@@ -35,8 +35,7 @@ const SORTS = [
 ];
 
 const Shops = ({ country }) => {
-  const title = listTitle("shops", country.code);
-  usePageTitle(title);
+  usePageTitle(listPageTitle("shops", country.code));
   const [params, setParams] = useSearchParams();
   const [allShops, setAllShops] = useState(null);
   const [failed, setFailed] = useState(false);

@@ -1,7 +1,7 @@
 import prefectures from "../data/prefectures.json";
 import { TOWNS } from "../data/towns";
 import { findArea, findTowns, isInArea, listPath } from "./areas";
-import { describeList, listTitle, placeTitle } from "./pageMeta";
+import { describeList, fullTitle, listPageTitle, listTitle, placeTitle } from "./pageMeta";
 import { countTowns, filterPlaces, toPlace } from "./places";
 
 test("areas have their own address, and it leads back to the area", () => {
@@ -22,6 +22,14 @@ test("titles name the place people search for", () => {
   expect(listTitle("restaurants", "jp", "Kyoto")).toBe("Halal restaurants in Kyoto, Japan");
   expect(listTitle("mosques", "sk", "Jeju-do")).toBe("Mosques and prayer rooms in Jeju, South Korea");
   expect(listTitle("mosques", "cand")).toBe("Mosques in Canada");
+});
+
+test("search results get the words people use, and no title cut short by our name", () => {
+  expect(listPageTitle("restaurants", "jp", "Nagano")).toBe("Halal food and restaurants in Nagano, Japan");
+  expect(listPageTitle("mosques", "jp", "Nagano")).toBe("Mosques and prayer rooms in Nagano, Japan");
+  expect(fullTitle("Short")).toBe("Short | Halal World");
+  const long = "Masjid Al Abedeen, Islamic Research Center of Canada, mosque in Scarborough";
+  expect(fullTitle(long)).toBe(long);
 });
 
 test("only a certified restaurant is called halal certified", () => {

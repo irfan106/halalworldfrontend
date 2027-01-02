@@ -197,6 +197,15 @@
   margin-top: 24px;
 }
 
+.ramadan-cities {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+}
+
+.ramadan-cities .pills {
+  margin-top: 20px;
+}
+
 @media (max-width: 1200px) {
   .ramadan-scene {
     width: 340px;

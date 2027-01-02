@@ -71,7 +71,7 @@ This repository holds the website. It is a React app that reads its listings fro
 - **Still correct?** One tap on a restaurant or mosque says it's right, closed, moved or no longer halal. Each listing says
   when it was last checked, and visitors can send photos of a menu, certificate or entrance, which appear once approved.
 - **Six languages:** English, Malay, Indonesian, Arabic, Urdu and Hindi. The pages with long texts about religious rules
-  and labels are in English only. A native speaker hasn't checked the translations yet, and the site says so.
+  and labels are in English only. Each language has its own addresses, such as `/ar/restaurants/jp/kyoto`. A native speaker hasn't checked the translations yet, and the site says so.
 - **Dark colours:** follow the device, or choose them in My rules.
 - **Saved places:** keep restaurants and mosques in the browser and compare them side by side. No account needed.
 - **Works without internet:** saved places, the trip plan, prayer times, E-numbers, store words and lists opened before.
@@ -143,7 +143,7 @@ Restart `npm start` after changing it. Git ignores this file, and `npm run build
 
 Google and apps such as WhatsApp read a page before, or without, running JavaScript. After each build,
 [`scripts/create-pages.js`](scripts/create-pages.js) asks the live API for every listing and writes an HTML file for each
-page, about 3,000 in all, with its title, picture and main text. It also writes `sitemap.xml`, the list of pages for
+page, about 4,400 in all, with its title, picture and main text. It also writes `sitemap.xml`, the list of pages for
 search engines, and `404.html`.
 
 The same script writes `places-index.json`, the short list of every place that the search box reads. With `npm start` that
@@ -154,6 +154,8 @@ file doesn't exist, so the search page only works in a build.
 - Titles and descriptions are in [`src/lib/pageMeta.js`](src/lib/pageMeta.js), used by both the site and the script.
 - Each place's address and hours are also written in the [schema.org](https://schema.org) format search engines read, from
   [`src/lib/structuredData.js`](src/lib/structuredData.js). It must never say more than the page does.
+- Each city has its own Ramadan page, such as `/trip/ramadan/tokyo`, with the next Ramadan at the time of the build. **Build
+  and deploy once after Ramadan ends**, so search engines see next year's times.
 - Restaurants that are in the database twice, or have closed, are in
   [`src/data/listing-fixes.json`](src/data/listing-fixes.json). Copies are joined and lead to one page, and closed places
   leave the lists. Where two copies disagree, the page says to ask first.
@@ -214,6 +216,12 @@ English is written where it's used, as `t("Near me")`. Each file in [`src/locale
 one language, and a test fails when one is missing or loses a name or link. To correct a translation, edit the right-hand
 side in that file.
 
+The address says which language a page is in: `/ar/near` is `/near` in Arabic. After a build,
+[`scripts/language-pages.js`](scripts/language-pages.js) writes the home page, the lists, Near me and Qibla in each language,
+with links between the versions for search engines. Which pages those are is in
+[`src/lib/languagePages.js`](src/lib/languagePages.js). Every other address under `/ar` opens the same app, by the
+`rewrites` in `firebase.json`, and stays out of search results.
+
 ## Deploy
 
 You need the [Firebase CLI](https://firebase.google.com/docs/cli) and access to the `halal-world-dc9dd` project.
@@ -227,7 +235,7 @@ firebase deploy --only hosting
 
 ```
 public/              Logo, icons and pictures for shared links
-scripts/             Makes a page for each listing after a build
+scripts/             Makes a page for each listing, and each language, after a build
 src/
   components/
     home/            Home page

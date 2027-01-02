@@ -23,7 +23,13 @@ const SignIn = () => {
   const [problem, setProblem] = useState("");
   const start = () =>
     signIn().catch(({ code = "" }) => {
-      if (!/closed-by-user|cancelled/.test(code)) setProblem("Google didn't sign you in. Allow pop-ups for this site, then try again.");
+      if (/closed-by-user|cancelled/.test(code)) return;
+      // New accounts are turned off in Firebase, so a stranger stops here.
+      setProblem(
+        code === "auth/admin-restricted-operation"
+          ? "This Google account can't open the admin page. Sign in with the one that looks after Halal World."
+          : "Google didn't sign you in. Allow pop-ups for this site, then try again."
+      );
     });
   return (
     <Gate title="Admin">

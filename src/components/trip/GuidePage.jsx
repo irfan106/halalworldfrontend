@@ -6,10 +6,12 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { CITIES } from "../../data/cities";
 import { GUIDES } from "../../data/guides";
 import { listPath } from "../../lib/areas";
-import { describeDistance, distanceKm, nearest } from "../../lib/geo";
+import { describeDistance, distanceKm } from "../../lib/geo";
+import { FAR_FOOD_KM, planStops, PRAYER_KM } from "../../lib/guideStops";
 import { timeZoneOf } from "../../lib/hours";
 import { followsRules, useRules } from "../../lib/preferences";
-import { halalScore, isSuggestable, placePath } from "../../lib/places";
+import { guideTitle } from "../../lib/pageMeta";
+import { placePath } from "../../lib/places";
 import { dateAt, defaultMethod, formatTime, prayerTimes } from "../../lib/prayer";
 import useCentred from "../../lib/useCentred";
 import usePageTitle from "../../lib/usePageTitle";
@@ -31,38 +33,6 @@ const PARTS = [
 
 // For a last sight that is at its best before dark.
 const SUNSET = { ...PARTS[2], key: "sunset", name: "Late afternoon" };
-
-// Look close by first. If nothing is listed there, the closest ones further out
-// help more than an empty space.
-const FOOD_KM = 2.5;
-const RIDE_FOOD_KM = 5;
-const FAR_FOOD_KM = 10;
-const PRAYER_KM = 50;
-
-// Halal certification scores 100, so it is worth walking up to 1 km further for.
-const KM_PER_POINT = 0.01;
-
-const byScore = (a, b) => a.km - halalScore(a.place) * KM_PER_POINT - (b.km - halalScore(b.place) * KM_PER_POINT);
-
-// Where to eat near a sight: [places, how they were found]. Somewhere we're sure
-// of, a short ride away, comes before somewhere close that still needs a question.
-// A restaurant comes back later in the day only when there is nothing else.
-const findFood = (suitable, askFirst, used, { coords }) => {
-  const fresh = ({ id }) => !used.has(id);
-  const closest = (places, maxKm) => nearest(places, coords, { limit: 2, maxKm }).sort(byScore);
-  const best = (places) => nearest(places, coords, { limit: 25, maxKm: FOOD_KM }).sort(byScore).slice(0, 2);
-  const choices = [
-    () => [best(suitable.filter(fresh)), "near"],
-    () => [closest(suitable.filter(fresh), RIDE_FOOD_KM), "far"],
-    () => [best(askFirst.filter(fresh)), "ask"],
-    () => [best(suitable), "near"],
-  ];
-  for (const choose of choices) {
-    const found = choose();
-    if (found[0].length > 0) return found;
-  }
-  return [closest(suitable, FAR_FOOD_KM), "far"];
-};
 
 const FOOD_TITLES = { near: " nearby", far: ", a little further away", ask: " nearby, ask first" };
 
@@ -135,7 +105,7 @@ const NearbyPlaces = ({ city, meal, food, how, mosque, hasRules }) => (
 );
 
 const Guide = ({ guide }) => {
-  usePageTitle(guide.title);
+  usePageTitle(guideTitle(guide));
   const city = CITIES.find(({ id }) => id === guide.id);
   const rules = useRules();
   const restaurants = usePlaces("restaurants", city.country);
@@ -145,18 +115,10 @@ const Guide = ({ guide }) => {
   const timeZone = timeZoneOf(city);
   const times = prayerTimes(city.coords, dateAt(timeZone), defaultMethod(city.country));
 
-  const stops = useMemo(() => {
-    const allowed = restaurants.places.filter((place) => followsRules(place, rules));
-    const suitable = allowed.filter(isSuggestable);
-    const askFirst = allowed.filter((place) => !isSuggestable(place) && !["yes", "mixed"].includes(place.facts.pork));
-    // Suggest each restaurant only once in a day, unless there is nothing else.
-    const used = new Set();
-    return guide.sights.map((sight) => {
-      const [food, how] = findFood(suitable, askFirst, used, sight);
-      food.forEach(({ place }) => used.add(place.id));
-      return { sight, food, how, mosque: nearest(mosques.places, sight.coords, { limit: 1, maxKm: PRAYER_KM })[0] };
-    });
-  }, [restaurants.places, mosques.places, rules, guide]);
+  const stops = useMemo(
+    () => planStops(guide, restaurants.places.filter((place) => followsRules(place, rules)), mosques.places),
+    [restaurants.places, mosques.places, rules, guide]
+  );
 
   return (
     <>

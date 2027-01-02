@@ -23,11 +23,12 @@ import { ListOrPlace } from "./components/place/PlacePage";
 import LoadingRows from "./components/explore/LoadingRows";
 import "./components/explore/explore.css";
 import { COUNTRIES } from "./lib/countries";
+import { hasLanguagePages } from "./lib/languagePages";
 import { SITE } from "./lib/pageMeta";
 import { readJson } from "./lib/storage";
 import { useVisitCount } from "./lib/visits";
 import { LanguageOffer } from "./components/settings/LanguageChoice";
-import { LANGUAGE, t } from "./lib/i18n";
+import { LANGUAGE, LANGUAGE_BASE, pathIn, t } from "./lib/i18n";
 
 // Reopens the country viewed last, or Japan the first time.
 const LastCountry = ({ section }) => {
@@ -68,7 +69,7 @@ const Main = ({ children }) => {
   const main = useRef(null);
   const firstRender = useRef(true);
   const lastPath = useRef(pathname);
-  useVisitCount(pathname);
+  useVisitCount(LANGUAGE_BASE + pathname);
 
   useEffect(() => {
     const isFirst = firstRender.current;
@@ -76,7 +77,8 @@ const Main = ({ children }) => {
     const isSamePage = lastPath.current === pathname && !isFirst;
     lastPath.current = pathname;
     // Phones share a page by its canonical link, so keep it on the open page.
-    if (!isFirst) document.querySelector('link[rel="canonical"]')?.setAttribute("href", SITE + pathname);
+    const canonical = SITE + (hasLanguagePages(pathname) ? pathIn(LANGUAGE.code, pathname) : pathname);
+    if (!isFirst) document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
     // A choice within the page: stay where the visitor is.
     if (keepScroll && !isFirst) return undefined;
     if (!isFirst) main.current.focus({ preventScroll: true });
@@ -112,7 +114,7 @@ const Main = ({ children }) => {
 
 const App = () => (
   <ThemeProvider theme={theme}>
-    <Router>
+    <Router basename={LANGUAGE_BASE || "/"}>
       <a className="skip-link" href="#main">
         {t("Skip to content")}
       </a>
@@ -137,7 +139,7 @@ const App = () => (
           <Route path="/trip" element={<TripPage />} />
           <Route path="/trip/route" element={<RoutePlanner />} />
           <Route path="/trip/guides/:cityId" element={<GuidePage />} />
-          <Route path="/trip/ramadan" element={<RamadanPage />} />
+          <Route path="/trip/ramadan/:cityId?" element={<RamadanPage />} />
           <Route path="/trip/airports/:slug?" element={<AirportsPage />} />
           <Route path="/trip/convenience-stores" element={<StoreGuidePage />} />
           <Route path="/trip/questions" element={<QuestionsPage />} />

@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import NearMeIcon from "@mui/icons-material/NearMeOutlined";
 import { CITIES } from "../../data/cities";
 import { CITY_OPTIONS } from "../../data/cityOptions";
 import { listPath } from "../../lib/areas";
-import { PAGES } from "../../lib/pageMeta";
+import { ramadanPath, ramadanTitle } from "../../lib/pageMeta";
 import { distanceKm, nearest, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
 import { isOpenAt, localClock, timeZoneOf } from "../../lib/hours";
 import { describeWait } from "../../lib/localDay";
@@ -17,6 +17,7 @@ import { usePlaces } from "../../lib/usePlaces";
 import Dropdown from "../controls/Dropdown";
 import PlaceCard, { LoadingCards } from "../explore/PlaceCard";
 import { CalendarIcon } from "../icons";
+import NotFound from "../layout/NotFound";
 import Moon from "./Moon";
 import RamadanScene from "./RamadanScene";
 import "../explore/explore.css";
@@ -113,15 +114,28 @@ const WhereToEat = ({ city, day, times, timeZone }) => {
   );
 };
 
-const RamadanPage = () => {
-  usePageTitle(PAGES["/trip/ramadan"].title);
-  const [params, setParams] = useSearchParams();
-  const city = CITIES.find(({ id }) => id === params.get("city")) || CITIES[0];
+const CityLinks = ({ current }) => (
+  <nav className="ramadan-cities" aria-labelledby="ramadan-cities-title">
+    <h2 id="ramadan-cities-title">Ramadan times in other cities</h2>
+    <div className="pills">
+      {CITIES.filter(({ id }) => id !== current).map((city) => (
+        <Link key={city.id} to={ramadanPath(city)}>{city.name}</Link>
+      ))}
+    </div>
+  </nav>
+);
+
+const Ramadan = ({ city, isNamed }) => {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
   const method = METHODS[params.get("method")] ? params.get("method") : defaultMethod(city.country);
   const position = usePosition();
   const now = useNow();
   const [wantsPosition, setWantsPosition] = useState(false);
   const [picked, setPicked] = useState(null);
+
+  const open = (id, chosen) =>
+    navigate(`${ramadanPath({ id })}${chosen ? `?method=${chosen}` : ""}`, { replace: true, state: { keepScroll: true } });
 
   // Choose the closest city once the visitor shares where they are.
   useEffect(() => {
@@ -130,12 +144,13 @@ const RamadanPage = () => {
       (a, b) => distanceKm(position.coords, a.coords) - distanceKm(position.coords, b.coords)
     );
     setWantsPosition(false);
-    setParams({ city: closest.id }, { replace: true });
-  }, [wantsPosition, position, setParams]);
+    navigate(ramadanPath(closest), { replace: true, state: { keepScroll: true } });
+  }, [wantsPosition, position, navigate]);
 
   const timeZone = timeZoneOf(city);
   const todayTime = dateAt(timeZone, 0, now).getTime();
   const { year, days } = useMemo(() => ramadanDates(new Date(todayTime)), [todayTime]);
+  usePageTitle(ramadanTitle(days[0].getFullYear(), isNamed && city));
   const month = useMemo(
     () => days.map((day) => ({ day, times: prayerTimes(city.coords, day, method) })),
     [days, city, method]
@@ -173,13 +188,13 @@ const RamadanPage = () => {
                 label="City"
                 options={CITY_OPTIONS}
                 value={city.id}
-                onChange={(value) => setParams({ city: value }, { replace: true })}
+                onChange={(value) => open(value)}
               />
               <Dropdown
                 label="Calculation method"
                 options={METHOD_OPTIONS}
                 value={method}
-                onChange={(value) => setParams({ city: city.id, method: value }, { replace: true })}
+                onChange={(value) => open(city.id, value)}
               />
               <button
                 type="button"
@@ -241,9 +256,20 @@ const RamadanPage = () => {
           </ol>
         </div>
         <WhereToEat city={city} day={day} times={times} timeZone={timeZone} />
+        <CityLinks current={city.id} />
       </div>
     </>
   );
+};
+
+const RamadanPage = () => {
+  const { cityId } = useParams();
+  const [params] = useSearchParams();
+  // Older links chose the city with "?city=tokyo".
+  const asked = cityId || params.get("city");
+  const city = CITIES.find(({ id }) => id === asked);
+  if (cityId && !city) return <NotFound />;
+  return <Ramadan city={city || CITIES[0]} isNamed={Boolean(city)} />;
 };
 
 export default RamadanPage;

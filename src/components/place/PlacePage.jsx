@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import BackIcon from "@mui/icons-material/ArrowBack";
 import RefreshIcon from "@mui/icons-material/Refresh";
-import { areaName, findArea, listPath } from "../../lib/areas";
+import { areaLabel, findArea, listPath } from "../../lib/areas";
 import { COUNTRIES } from "../../lib/countries";
 import { placeTitle } from "../../lib/pageMeta";
 import { useKeptPlace } from "../../lib/keptPlace";
@@ -62,7 +62,7 @@ const PlaceContent = ({ type, country, placeId }) => {
         <h1>{t("{name} has closed", { name: shut.name })}</h1>
         <p>{t("It has shut for good, so we took it off the list.")}</p>
         <Link className="button button--primary" to={list}>
-          {t("See places in {name}", { name: shut.area ? areaName(shut.area) : country.name })}
+          {t("See places in {name}", { name: shut.area ? areaLabel(shut.area) : country.name })}
         </Link>
       </div>
     );
@@ -76,8 +76,8 @@ const PlaceContent = ({ type, country, placeId }) => {
           <BackIcon aria-hidden="true" />
           {type === "restaurants" ? t("Restaurants in {name}", { name: country.name }) : t("Mosques in {name}", { name: country.name })}
         </Link>
-        {place.area && <Link to={listPath(type, country.code, place.area)}>{areaName(place.area)}</Link>}
-        {place.towns?.[0] && <Link to={listPath(type, country.code, place.towns[0])}>{place.towns[0]}</Link>}
+        {place.area && <Link to={listPath(type, country.code, place.area)}>{areaLabel(place.area)}</Link>}
+        {place.towns?.[0] && <Link to={listPath(type, country.code, place.towns[0])}>{areaLabel(place.towns[0])}</Link>}
       </nav>
       {isKept && (
         <p className="place-page__kept" role="status">

@@ -53,4 +53,13 @@ const fromData = () => {
   ];
 };
 
+// Prefectures, provinces and towns with a page of their own. Malay and
+// Indonesian write them as English does.
+const listPlaceNames = () => {
+  const { areaName, AREAS } = require("../lib/areas");
+  const { TOWNS } = require("../data/towns");
+  return [...new Set([...Object.values(AREAS).flat(), ...Object.values(TOWNS).flat().map(({ name }) => name)].map(areaName))].sort();
+};
+
 module.exports = () => [...new Set([...inCode, ...fromData()])].sort();
+module.exports.listPlaceNames = listPlaceNames;

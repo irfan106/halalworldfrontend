@@ -164,7 +164,7 @@ const PrayerCalendarPage = () => {
           <p>
             Times are for the city centre, and mosques can differ by a few minutes. The file is made on your device.{" "}
             {kind === "ramadan" ? (
-              <Link to={`/trip/ramadan?city=${city.id}&method=${method}`}>{`See Ramadan in ${city.name}, day by day`}</Link>
+              <Link to={`/trip/ramadan/${city.id}?method=${method}`}>{`See Ramadan in ${city.name}, day by day`}</Link>
             ) : (
               <Link to="/travel-prayers">When you may shorten or combine</Link>
             )}

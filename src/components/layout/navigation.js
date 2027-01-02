@@ -83,9 +83,9 @@ export const NAV_GROUPS = [
         to: "/trip/ramadan",
         Icon: RamadanIcon,
         links: [
-          ["Tokyo", "/trip/ramadan?city=tokyo"],
-          ["Seoul", "/trip/ramadan?city=seoul"],
-          ["Toronto", "/trip/ramadan?city=toronto"],
+          ["Tokyo", "/trip/ramadan/tokyo"],
+          ["Seoul", "/trip/ramadan/seoul"],
+          ["Toronto", "/trip/ramadan/toronto"],
         ],
       },
       {

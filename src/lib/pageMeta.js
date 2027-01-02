@@ -1,7 +1,7 @@
 // Titles and descriptions, shared by the site and by scripts/create-pages.js,
 // so search engines read the same words before and after JavaScript runs.
 import { plainNumber } from "./additives";
-import { areaName, findTown } from "./areas";
+import { areaLabel, areaName, findTown } from "./areas";
 import { COUNTRIES } from "./countries";
 import { DAY_NAMES } from "./hours";
 import { isMosque, shortAddress } from "./places";
@@ -12,9 +12,9 @@ export const SITE = "https://halal-world.co.in";
 
 export const PAGES = {
   "/": {
-    title: "Halal World: halal food and prayer rooms in Japan, Korea and Canada",
+    title: t("Halal World: halal food and prayer rooms in Japan, Korea and Canada"),
     description:
-      "Find halal restaurants, mosques and prayer rooms in Japan, South Korea and Canada, and check food labels for halal and haram additives.",
+      t("Find halal restaurants, mosques and prayer rooms in Japan, South Korea and Canada, and check food labels for halal and haram additives."),
   },
   "/trip": {
     title: "Plan a halal trip to Japan, South Korea or Canada",
@@ -45,8 +45,8 @@ export const PAGES = {
     description: "Put Halal World on your iPhone or Android home screen in a few taps, and see what keeps working without internet on a trip.",
   },
   "/qibla": {
-    title: "Qibla direction and compass",
-    description: "Which way to face for prayer in Japan, South Korea and Canada. Use your phone as a compass, or follow a plain direction on a laptop.",
+    title: t("Qibla direction and compass for Japan, Korea and Canada"),
+    description: t("Which way to face for prayer in Japan, South Korea and Canada. Use your phone as a compass, or follow a plain direction on a laptop."),
   },
   "/travel-prayers": {
     title: "Praying while you travel: shortening and combining",
@@ -57,12 +57,12 @@ export const PAGES = {
     description: "Download prayer times or Ramadan times for your trip as a calendar file, for cities in Japan, South Korea and Canada. No account needed.",
   },
   "/near": {
-    title: "Halal food, mosques and shops near me, on a map",
-    description: "See the closest halal restaurants, places to pray and halal shops on one map, in Japan, South Korea and Canada.",
+    title: t("Halal food, mosques and shops near me, on a map"),
+    description: t("See the closest halal restaurants, places to pray and halal shops on one map, in Japan, South Korea and Canada."),
   },
-  "/search": { title: "Search", description: "Search restaurants, mosques, shops, cities and E-numbers.", isPrivate: true },
+  "/search": { title: t("Search"), description: "Search restaurants, mosques, shops, cities and E-numbers.", isPrivate: true },
   "/numbers": {
-    title: "Halal ingredient and E-number checker",
+    title: "Halal barcode scanner and E-number checker",
     description: "Scan a barcode, photograph or paste a food label to see which additives are halal, doubtful or haram, or look up an E-number such as E471.",
   },
   "/swaps": {
@@ -77,22 +77,33 @@ export const PAGES = {
     title: "Write to us",
     description: "Suggest a place, report a mistake or ask a question about Halal World.",
   },
-  "/saved": { title: "Saved places", description: "The places you saved on this device.", isPrivate: true },
+  "/saved": { title: t("Saved places"), description: "The places you saved on this device.", isPrivate: true },
   "/saved/trip-plan": { title: "My trip plan", description: "Your saved places, day by day.", isPrivate: true },
   "/saved/shopping-list": { title: "Shopping list", description: "Products you checked, with their answers.", isPrivate: true },
   "/admin": { title: "Admin", description: "For the person who looks after Halal World.", isPrivate: true },
   "/saved/compare": { title: "Compare places", description: "Your saved places side by side.", isPrivate: true },
 };
 
+// Search results show about 60 letters, so a long title goes without our name.
+const TITLE_LENGTH = 65;
+
 export const fullTitle = (title) => {
   if (!title) return PAGES["/"].title;
-  return `${title} | Halal World`;
+  const withName = `${title} | Halal World`;
+  return withName.length > TITLE_LENGTH ? title : withName;
 };
 
 // "Kyoto, Japan", "Nagoya, Japan" and "Asakusa, Tokyo"
 export const placeIn = (country, area) => {
   const town = findTown(country, area);
   return [area && areaName(area), town?.isDistrict ? town.area : COUNTRIES[country].englishName].filter(Boolean).join(", ");
+};
+
+// The same in the visitor's language.
+export const placeLabel = (country, area) => {
+  if (!area) return COUNTRIES[country].name;
+  const town = findTown(country, area);
+  return t("{area}, {place}", { area: areaLabel(area), place: town?.isDistrict ? areaLabel(town.area) : COUNTRIES[country].name });
 };
 
 // The name people know best for where a place is: "Nagoya", not "Aichi".
@@ -109,16 +120,41 @@ export const listTitle = (type, country, area = "") => {
   return country === "cand" ? `Mosques in ${where}` : `Mosques and prayer rooms in ${where}`;
 };
 
-// The heading of a list, in the visitor's language. Titles stay in English.
+// The heading of a list, in the visitor's language.
 export const listHeading = (type, country, area = "") => {
   if (LANGUAGE.code === "en") return listTitle(type, country, area);
-  const place = placeIn(country, area).replace(COUNTRIES[country].englishName, COUNTRIES[country].name);
+  const place = placeLabel(country, area);
   if (type === "restaurants") return t("Halal restaurants in {place}", { place });
   if (type === "shops") return t("Halal shops in {place}", { place });
   return t("Mosques and prayer rooms in {place}", { place });
 };
 
+// The title of a list in search results. Most people search for "halal food in
+// Nagano", and fewer for restaurants.
+export const listPageTitle = (type, country, area = "") =>
+  type === "restaurants"
+    ? t("Halal food and restaurants in {place}", { place: placeLabel(country, area) })
+    : listHeading(type, country, area);
+
 const plural = (count, one, many) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
+
+// Other languages count with numbers after the words, because "2 restaurants"
+// and "3 restaurants" need different words in Arabic.
+export const describeListHere = (type, country, area, places) => {
+  const place = placeLabel(country, area);
+  const count = places.length;
+  if (type === "shops") return t("Butchers, groceries and other shops selling halal food in {place}: {count}. With directions.", { place, count });
+  if (type === "restaurants") {
+    const certified = places.filter(({ facts }) => facts.certified === "yes").length;
+    const noPork = places.filter(({ facts }) => facts.pork === "no").length;
+    return t(
+      "Restaurants in {place}: {count}. Halal certified: {certified}. No pork: {noPork}. See what each one serves, with addresses and directions.",
+      { place, count, certified, noPork }
+    );
+  }
+  const mosques = places.filter(isMosque).length;
+  return t("Mosques in {place}: {mosques}. Prayer rooms: {rooms}. With prayer times, addresses and directions.", { place, mosques, rooms: count - mosques });
+};
 
 // "53 restaurants in Kyoto, Japan. 20 are halal certified and 31 serve no pork."
 export const describeList = (type, country, area, places) => {
@@ -136,7 +172,7 @@ export const describeList = (type, country, area, places) => {
   }
   const mosques = places.filter(isMosque).length;
   const rooms = places.length - mosques;
-  const counts = [mosques && plural(mosques, "mosque", "mosques"), rooms && plural(rooms, "prayer room", "prayer rooms")];
+  const counts = [mosques && plural(mosques, "mosque (masjid)", "mosques (masjids)"), rooms && plural(rooms, "prayer room", "prayer rooms")];
   return `${counts.filter(Boolean).join(" and ")} in ${where}, with prayer times, addresses and directions.`;
 };
 
@@ -185,5 +221,11 @@ export const additiveTitle = (additive) => {
   const isName = short && !short.endsWith("-") && short.length <= 34;
   return `Is ${code} (INS ${plainNumber(additive)}) halal?${isName ? ` ${short}` : ""}`;
 };
+
+export const guideTitle = ({ title }) => `${title}: halal food and places to pray`;
+
+export const ramadanPath = ({ id }) => `/trip/ramadan/${id}`;
+export const ramadanTitle = (year, city) =>
+  city ? `Ramadan ${year} in ${city.name}: suhoor and iftar times` : `Ramadan ${year} times in Japan, South Korea and Canada`;
 
 export const airportTitle = ({ name }) => `${name} Airport prayer rooms and halal food`;

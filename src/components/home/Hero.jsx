@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { areaName, listPath } from "../../lib/areas";
+import { areaLabel, listPath } from "../../lib/areas";
 import { describeWait } from "../../lib/localDay";
 import { useIsDark } from "../../lib/preferences";
 import HeroScene from "./HeroScene";
@@ -54,7 +54,7 @@ const Hero = ({ country, city, day }) => {
             <span>{t("Popular:")}</span>
             {POPULAR[country].map((area) => (
               <Link key={area} to={listPath("restaurants", country, area)}>
-                {areaName(area)}
+                {areaLabel(area)}
               </Link>
             ))}
           </p>

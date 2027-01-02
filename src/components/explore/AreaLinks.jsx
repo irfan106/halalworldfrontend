@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { areaName, listPath } from "../../lib/areas";
+import { areaLabel, listPath } from "../../lib/areas";
 import { t } from "../../lib/i18n";
 
 // Every area and town with places in it, so each one can be reached by a plain link.
@@ -20,7 +20,7 @@ const AreaLinks = ({ type, country, areas, towns, area }) => {
       <div className="pills">
         {links.map(([name, count]) => (
           <Link key={name} to={listPath(type, country.code, name)} aria-current={name === area ? "page" : undefined}>
-            {areaName(name)}
+            {areaLabel(name)}
             <span>{count}</span>
           </Link>
         ))}

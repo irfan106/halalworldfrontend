@@ -1,5 +1,5 @@
 import { toPlace } from "./places";
-import { toOpeningHours, toStructuredData } from "./structuredData";
+import { toBreadcrumbs, toOpeningHours, toStructuredData } from "./structuredData";
 
 const read = (value) => JSON.parse(JSON.stringify(value));
 const place = (over, type = "restaurants", country = "jp") => ({
@@ -47,4 +47,12 @@ test("only a mosque is called a mosque", () => {
     "@type": "PlaceOfWorship",
     name: "Hilton Tokyo prayer room",
   });
+});
+
+test("the path to a page counts from one and uses full addresses", () => {
+  const { itemListElement } = toBreadcrumbs([["Mosques in Canada", "/mosques/cand"], ["Ali", "/mosques/cand/1"]], "https://example.com");
+  expect(itemListElement.map(({ position, item }) => [position, item])).toEqual([
+    [1, "https://example.com/mosques/cand"],
+    [2, "https://example.com/mosques/cand/1"],
+  ]);
 });

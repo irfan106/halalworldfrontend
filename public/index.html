@@ -12,6 +12,19 @@
         document.documentElement.dataset.theme = dark ? "dark" : "light";
       })();
     </script>
+    <script>
+      // Opens this page in the language chosen on this device. Search engines
+      // have chosen none, so they get the page they asked for.
+      (function () {
+        try {
+          var code = JSON.parse(localStorage.getItem("halalworld.language")).code;
+        } catch (error) {}
+        var path = location.pathname;
+        if (!/^(ms|id|ar|ur|hi)$/.test(code) || /^\/(ms|id|ar|ur|hi)(\/|$)/.test(path)) return;
+        document.documentElement.style.visibility = "hidden";
+        location.replace("/" + code + (path === "/" ? "" : path) + location.search + location.hash);
+      })();
+    </script>
     <style>
       :root[data-theme="dark"] { background: #121a16; }
       :root[data-theme="dark"] .site-logo img { content: url(/logo-dark.svg); }

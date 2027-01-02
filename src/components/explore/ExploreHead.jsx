@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import NearMeIcon from "@mui/icons-material/NearMeOutlined";
 import SearchIcon from "@mui/icons-material/Search";
+import { areaLabel } from "../../lib/areas";
 import { COUNTRY_LIST } from "../../lib/countries";
 import { usePosition } from "../../lib/geo";
 import Dropdown from "../controls/Dropdown";
@@ -95,8 +96,8 @@ const ExploreHead = ({
             hideLabel
             options={[
               { value: "", label: t("{area}: all", { area: country.areaLabel }) },
-              ...areas.map(([name, count]) => ({ value: name, label: name, note: count })),
-              ...(area && !areas.some(([name]) => name === area) ? [{ value: area, label: area }] : []),
+              ...areas.map(([name, count]) => ({ value: name, label: areaLabel(name), note: count })),
+              ...(area && !areas.some(([name]) => name === area) ? [{ value: area, label: areaLabel(area) }] : []),
             ]}
             value={area}
             onChange={onArea}

@@ -1,13 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { describeDistance, nearest } from "../../lib/geo";
+import { describeDistance } from "../../lib/geo";
+import { nearbyOther } from "../../lib/nearby";
 import { followsRules, useRules } from "../../lib/preferences";
-import { halalScore, isSuggestable, placePath } from "../../lib/places";
+import { placePath } from "../../lib/places";
 import { usePlaces } from "../../lib/usePlaces";
 import { CertifiedIcon } from "../icons";
 import { t } from "../../lib/i18n";
 
-// Restaurants show where to pray, and mosques show where to eat.
 const NearbyPlaces = ({ place }) => {
   const wantsFood = place.type === "mosques";
   const rules = useRules();
@@ -16,13 +16,7 @@ const NearbyPlaces = ({ place }) => {
   });
   if (!place.coords) return null;
 
-  const found = nearest(
-    wantsFood ? places.filter((item) => isSuggestable(item) && followsRules(item, rules)) : places,
-    place.coords,
-    { limit: wantsFood ? 12 : 2, maxKm: wantsFood ? 2 : 15 }
-  )
-    .sort((a, b) => (wantsFood ? halalScore(b.place) - halalScore(a.place) || a.km - b.km : 0))
-    .slice(0, 3);
+  const found = nearbyOther(place, wantsFood ? places.filter((item) => followsRules(item, rules)) : places);
 
   return (
     <section className="nearby">

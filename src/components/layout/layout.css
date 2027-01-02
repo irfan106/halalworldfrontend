@@ -89,6 +89,10 @@
   animation: nav-panel-open 160ms ease-out;
 }
 
+.nav-panel[hidden] {
+  display: none;
+}
+
 @keyframes nav-panel-open {
   from {
     clip-path: inset(0 0 100%);

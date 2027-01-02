@@ -29,9 +29,9 @@ const IngredientsPage = () => {
     <>
       <div className="checker">
         <div className="wrap">
-          <h1>Ingredient checker</h1>
+          <h1>Halal ingredient checker</h1>
           <p className="checker__lead">
-            Scan a packet, photograph its ingredients or paste them. We look for E-numbers, additives,
+            Scan a barcode, photograph the ingredients or paste them. We look for E-numbers, additives,
             meat, gelatin and alcohol in {LANGUAGES_READ}.
           </p>
           {error ? (

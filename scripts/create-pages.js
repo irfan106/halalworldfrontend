@@ -12,20 +12,28 @@ const { listAdditives } = require("../src/lib/additiveList");
 const { COUNTRIES } = require("../src/lib/countries");
 const { EMAIL } = require("../src/lib/message");
 const {
-  additiveTitle, airportTitle, describeBranch, describeList, describePlaceKind, fullTitle, listTitle, needsBranchText,
-  PAGES, placeIn, placeTitle, SITE: MAIN_SITE,
+  additiveTitle, airportTitle, describeBranch, describeList, describePlaceKind, fullTitle, guideTitle, listPageTitle,
+  listTitle, needsBranchText, PAGES, placeIn, placeTitle, ramadanPath, ramadanTitle, SITE: MAIN_SITE,
 } = require("../src/lib/pageMeta");
 const { countAreas, countTowns, describeFact, FACTS, filterPlaces, placePath, shortAddress, toPlace } = require("../src/lib/places");
 const { PAGE_DATA_ID } = require("../src/lib/pageData");
-const { DAY_NAMES, describeDay } = require("../src/lib/hours");
+const { DAY_NAMES, describeDay, timeZoneOf } = require("../src/lib/hours");
+const { LANGUAGES, pathIn } = require("../src/lib/i18n");
+const { LANGUAGES_READ } = require("../src/lib/labelWords");
+const { hasLanguagePages } = require("../src/lib/languagePages");
 const { INDEX_FILE, toIndexRow } = require("../src/lib/placeIndex");
 const { addExtras, copyOf, fromOpenStreetMap, isFromMap, tidyPlaces } = require("../src/lib/placeExtras");
 const { countProvinces, provinceOf } = require("../src/lib/shops");
 const { describeBearing, qiblaBearing } = require("../src/lib/qibla");
-const { toStructuredData } = require("../src/lib/structuredData");
+const { describeDistance } = require("../src/lib/geo");
+const { planStops } = require("../src/lib/guideStops");
+const { nearbyOther } = require("../src/lib/nearby");
+const { addDays, dateAt, defaultMethod, formatDate, formatTime, METHODS, prayerTimes, ramadanDates } = require("../src/lib/prayer");
+const { describeSite, toBreadcrumbs, toStructuredData } = require("../src/lib/structuredData");
 const { airportPath, AIRPORTS } = require("../src/data/airports");
 const { CITIES } = require("../src/data/cities");
 const { GUIDES } = require("../src/data/guides");
+const { DEFAULT_TRIPS, findRoute } = require("../src/data/routes");
 const extras = require("../src/data/places-extra.json");
 const morePlaces = {
   jp: require("../src/data/places-japan.json"),
@@ -34,6 +42,7 @@ const morePlaces = {
 };
 const { applyUpdates, NO_UPDATES } = require("../src/lib/updates");
 const { createServiceWorker } = require("./create-service-worker");
+const { writeLanguage } = require("./language-pages");
 const shops = require("../src/data/shops.json");
 const { STORE_WORDS } = require("../src/data/storeWords");
 const { SWAPS } = require("../src/data/swaps");
@@ -72,19 +81,48 @@ const template = fs
 if (!template.includes('<div id="root"></div>')) throw new Error("build/index.html isn't a fresh build. Run npm run build.");
 
 // The same bar as the app's, so it doesn't move when the app takes over.
-const HEADER =
-  '<header class="site-header"><div class="wrap site-header__bar"><a class="site-logo" href="/"><img src="/logo-full.svg" alt="Halal World" /></a></div></header>';
+const headerFor = (home) =>
+  `<header class="site-header"><div class="wrap site-header__bar"><a class="site-logo" href="${home}"><img src="/logo-full.svg" alt="Halal World" /></a></div></header>`;
+
+const START = '<html lang="en">';
+const APP = '<script defer="defer" src="/static/js/main.';
+if (!template.includes(START) || !template.includes(APP)) throw new Error("build/index.html doesn't start as expected, so no page can be written in another language.");
+// Scripts with "defer" run in order, so the words are there when the app starts.
+const inLanguage = (html, { code, isRightToLeft, script }) =>
+  html
+    .replace(START, `<html lang="${code}" dir="${isRightToLeft ? "rtl" : "ltr"}">`)
+    .replace(APP, () => `<script defer="defer" src="${script}"></script>${APP}`);
+
+// The menu's links, for search engines that read a page without running the app.
+const MENU = ["/near", "/numbers", "/swaps", "/qibla", "/travel-prayers", "/prayer-calendar", "/trip", "/trip/ramadan", "/trip/airports", "/trip/questions", "/app", "/about"];
+const menuFor = (route) =>
+  `<nav aria-label="More on Halal World">${ul(MENU.filter((to) => to !== route).map((to) => a(to, PAGES[to].title)))}</nav>`;
+
+const OTHER_LANGUAGES = LANGUAGES.filter(({ code }) => code !== "en");
+
+// The same page in every language, so a search shows the searcher's own.
+const alternates = (route) =>
+  [...LANGUAGES.map(({ code }) => [code, pathIn(code, route)]), ["x-default", route]]
+    .map(([code, to]) => `<link rel="alternate" hreflang="${code}" href="${escape(SITE + to)}" />`)
+    .join("");
 
 const written = new Set();
+const translated = new Set();
 const sitemap = [];
 
-const writePage = (route, { title, description, image, heading, body = "", data, pageData, photo, canonical = route, noIndex = false, isEmpty = false }) => {
+// A page in another language also has `language`, `english`, the same page's
+// route in English, and `nav`, the menu in its own words.
+const writePage = (route, { title, description, image, heading, body = "", data = [], crumbs, pageData, photo, canonical = route, noIndex = false, isEmpty = false, language, english = route, nav }) => {
   const url = SITE + canonical;
-  const name = fullTitle(route === "/" ? "" : title);
+  const isHome = english === "/";
+  const name = isHome ? title : fullTitle(title);
+  const hasOthers = !noIndex && canonical === route && hasLanguagePages(english);
+  if (hasOthers) translated.add(english);
   const tags = [
     `<title>${escape(name)}</title>`,
     `<meta name="description" content="${escape(description)}" />`,
     noIndex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${escape(url)}" />`,
+    hasOthers ? alternates(english) : "",
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Halal World" />`,
     `<meta property="og:title" content="${escape(title)}" />`,
@@ -94,18 +132,21 @@ const writePage = (route, { title, description, image, heading, body = "", data,
     `<meta name="twitter:card" content="summary_large_image" />`,
     // Starts the main photo right away, before the app asks for it.
     photo ? `<link rel="preload" as="image" href="${escape(photo)}" fetchpriority="high" />` : "",
-    data ? `<script type="application/ld+json">${toJson(data)}</script>` : "",
+    ...[...data, ...(crumbs ? [toBreadcrumbs([...crumbs, [heading || title, canonical]], SITE)] : [])].map(
+      (item) => `<script type="application/ld+json">${toJson(item)}</script>`
+    ),
     pageData ? `<script type="application/json" id="${PAGE_DATA_ID}">${toJson({ path: canonical, ...pageData })}</script>` : "",
   ].join("");
   // The app replaces this as soon as it starts.
-  const content = isEmpty ? "" : `${HEADER}<main class="wrap plain-page"><h1>${escape(heading || title)}</h1>${body || p(description)}</main>`;
+  const content = isEmpty ? "" : `${headerFor(language ? pathIn(language.code, "/") : "/")}<main class="wrap plain-page"><h1>${escape(heading || title)}</h1>${body || p(description)}${nav || (isHome || noIndex ? "" : menuFor(route))}</main>`;
+  const page = language ? inLanguage(template, language) : template;
   const file = path.resolve(BUILD, route === "/" ? "index.html" : `${route.slice(1)}.html`);
   if (!file.startsWith(path.resolve(BUILD) + path.sep)) throw new Error(`Unsafe path: ${route}`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   // Functions, so "$" in a place name isn't read as a replacement pattern.
   fs.writeFileSync(
     file,
-    template
+    page
       .replace("</head>", () => `${tags}</head>`)
       .replace('<div id="root"></div>', () => `<div id="root">${content}</div>`)
   );
@@ -190,7 +231,22 @@ const placeItem = (place) => {
   return `${a(placePath(place), place.name)}${details ? `. ${escape(details)}` : ""}`;
 };
 
-const writePlace = (place, route = placePath(place)) => {
+// What the page lists around a place, in the same words.
+const nearbyText = (place, others) => {
+  const found = nearbyOther(place, others);
+  if (found.length === 0) return "";
+  return (
+    h2(place.type === "mosques" ? "Eat nearby" : "Pray nearby") +
+    ul(
+      found.map(({ place: item, km }) => {
+        const certified = item.facts?.certified === "yes" ? ", halal certified" : "";
+        return `${a(placePath(item), item.name)}${certified}. ${escape(describeDistance(km, item.isApproximate || place.isApproximate))}`;
+      })
+    )
+  );
+};
+
+const writePlace = (place, others, route = placePath(place)) => {
   const { type, country, area } = place;
   writePage(route, {
     canonical: placePath(place),
@@ -201,7 +257,11 @@ const writePlace = (place, route = placePath(place)) => {
     description: describePlace(place),
     image: /^https:\/\//.test(place.image) ? place.image : "",
     photo: place.image,
-    data: toStructuredData(place, SITE),
+    data: [toStructuredData(place, SITE)],
+    crumbs: [
+      [listTitle(type, country), listPath(type, country)],
+      ...[area].filter((name) => name && !listPath(type, country, name).includes("?")).map((name) => [areaName(name), listPath(type, country, name)]),
+    ],
     pageData: { place },
     body: [
       p(`${capital(describePlaceKind(place))} in ${placeIn(country, place.towns[0] || area)}`),
@@ -214,6 +274,7 @@ const writePlace = (place, route = placePath(place)) => {
       place.hours
         ? h2("Opening hours") + ul(DAY_NAMES.map((day, index) => escape(`${day}: ${describeDay(place.hours[index])}`)))
         : "",
+      nearbyText(place, others),
       ul([
         ...[place.towns[0], area].filter(Boolean).map((name) => a(listPath(type, country, name), listTitle(type, country, name))),
         a(listPath(type, country), listTitle(type, country)),
@@ -231,8 +292,10 @@ const writeLists = (type, country, places) => {
   const title = listTitle(type, country);
   const description = describeList(type, country, "", places);
   writePage(listPath(type, country), {
-    title,
+    title: listPageTitle(type, country),
+    heading: title,
     description,
+    crumbs: [["Halal World", "/"]],
     body: [
       p(description),
       h2(`By ${COUNTRIES[country].areaLabel.toLowerCase()}`),
@@ -256,8 +319,10 @@ const writeLists = (type, country, places) => {
     const inside = countTowns(places.filter((place) => place.area === area));
     const text = describeList(type, country, area, here);
     writePage(route, {
-      title: listTitle(type, country, area),
+      title: listPageTitle(type, country, area),
+      heading: listTitle(type, country, area),
       description: text,
+      crumbs: [[title, listPath(type, country)]],
       noIndex: count < MIN_PLACES,
       body: [p(text), links(inside), ul(here.map(placeItem)), ul([a(listPath(type, country), title)])].join(""),
     });
@@ -271,6 +336,7 @@ const writeShops = (country) => {
   writePage(`/shops/${country}`, {
     title,
     description,
+    crumbs: [["Halal World", "/"]],
     body: [
       p(description),
       ...countProvinces(here).map(
@@ -296,6 +362,7 @@ const writeAirport = (airport, restaurants) => {
   const terminals = rooms.filter(([, , spots]) => spots.length > 0).map(([terminal]) => terminal);
   writePage(airportPath(airport), {
     title: airportTitle(airport),
+    crumbs: [["Airport prayer rooms", "/trip/airports"]],
     description: `Where to pray at ${name} Airport (${code}): ${terminals.join(", ")}. Which floor, before or after security, and halal food close by.`,
     body: [
       h2("Prayer rooms"),
@@ -314,6 +381,7 @@ const writeAdditive = (additive, additives) => {
   writePage(additivePath(additive), {
     title: additiveTitle(additive),
     heading: `Is ${code} halal?`,
+    crumbs: [["E-numbers", "/numbers"]],
     description: shorten(`${ANSWERS[verdict]} ${code}, also INS ${plainNumber(additive)}${name ? ` (${name})` : ""}${note || source || job ? `: ${note || source || job}` : "."}`, 155),
     // Without either there is no answer worth finding.
     noIndex: !note && !source,
@@ -345,24 +413,95 @@ const questionText = ({ language, start, food, place }) =>
 const additiveText = (additive) =>
   `${a(additivePath(additive), `${additive.code} ${additive.name}`.trim())}: ${VERDICTS[additive.verdict]}`;
 
-const writeFixedPages = (additives) => {
+const cityName = (id) => CITIES.find((city) => city.id === id).name;
+
+const writeGuide = (guide, lists) => {
+  const { id, title, summary } = guide;
+  const { country, area } = CITIES.find((city) => city.id === id);
+  const stops = planStops(guide, lists.restaurants[country], lists.mosques[country]);
+  writePage(`/trip/guides/${id}`, {
+    title: guideTitle(guide),
+    heading: title,
+    description: `${summary} With halal food and places to pray along the way.`,
+    image: `${SITE}/previews/${id}.png`,
+    crumbs: [["Plan a trip", "/trip"]],
+    body: [
+      p(summary),
+      ...stops.map(({ sight, food, how, mosque }) =>
+        [
+          h2(sight.name),
+          p(sight.note),
+          food.length > 0 ? `<h3>${how === "ask" ? "Food nearby, ask first" : "Food nearby"}</h3>${ul(food.map(({ place }) => placeItem(place)))}` : "",
+          mosque ? `<h3>Closest place to pray</h3>${ul([placeItem(mosque.place)])}` : "",
+        ].join("")
+      ),
+      ul([
+        a(listPath("restaurants", country, area), listTitle("restaurants", country, area)),
+        a(listPath("mosques", country, area), listTitle("mosques", country, area)),
+        a(ramadanPath({ id }), `Ramadan times in ${cityName(id)}`),
+      ]),
+    ].join(""),
+  });
+};
+
+// The whole month for one city, as the page shows it.
+const writeRamadan = (city) => {
+  const { name, country, area, coords } = city;
+  const timeZone = timeZoneOf(city);
+  const { year, days } = ramadanDates(dateAt(timeZone));
+  const method = defaultMethod(country);
+  const times = days.map((day) => prayerTimes(coords, day, method));
+  const show = (date) => formatTime(date, timeZone);
+  const [first, last] = [times[0], times[times.length - 1]];
+  writePage(ramadanPath(city), {
+    title: ramadanTitle(days[0].getFullYear(), city),
+    heading: `Ramadan in ${name}`,
+    description: `Ramadan ${days[0].getFullYear()} in ${name} should start around ${formatDate(days[0])}. Suhoor ends at ${show(first.fajr)} and iftar is at ${show(first.maghrib)} on day 1. See all ${days.length} days.`,
+    crumbs: [["Ramadan times", "/trip/ramadan"]],
+    body: [
+      p(`Ramadan ${year} should start around ${formatDate(days[0])}, and Eid al-Fitr should be around ${formatDate(addDays(days[days.length - 1], 1))}. The moon sighting can move it by a day.`),
+      p(`On the first day suhoor ends at ${show(first.fajr)} and iftar is at ${show(first.maghrib)}. On the last day it's ${show(last.fajr)} and ${show(last.maghrib)}.`),
+      p(`Times are for the centre of ${name}, by the ${METHODS[method]} method. Follow your local mosque where you can.`),
+      h2(`All ${days.length} days`),
+      ul(days.map((day, index) => escape(`Day ${index + 1}, ${formatDate(day)}: suhoor ends ${show(times[index].fajr)}, iftar ${show(times[index].maghrib)}`))),
+      ul([
+        a(listPath("restaurants", country, area), listTitle("restaurants", country, area)),
+        a(listPath("mosques", country, area), listTitle("mosques", country, area)),
+        a("/prayer-calendar", PAGES["/prayer-calendar"].title),
+      ]),
+      h2("Ramadan times in other cities"),
+      ul(CITIES.filter(({ id }) => id !== city.id).map((other) => a(ramadanPath(other), other.name))),
+    ].join(""),
+  });
+};
+
+const HEADINGS = { "/": "Halal food and a place to pray, wherever you land", "/numbers": "Halal ingredient checker" };
+
+const writeFixedPages = (additives, lists) => {
   const countries = Object.keys(COUNTRIES);
-  const lists = ["restaurants", "mosques", "shops"].flatMap((type) =>
+  const countryLists = ["restaurants", "mosques", "shops"].flatMap((type) =>
     countries.map((country) => a(`/${type}/${country}`, listTitle(type, country)))
   );
   const pages = (routes) => routes.map((route) => a(route, PAGES[route].title));
   const guides = GUIDES.map(({ id, title }) => a(`/trip/guides/${id}`, title));
-  const cities = [...new Set(CITIES.map(({ area, country }) => listPath("restaurants", country, area)))]
-    .filter((route) => written.has(route))
-    .map((route) => {
-      const { area, country } = CITIES.find((city) => listPath("restaurants", city.country, city.area) === route);
-      return a(route, listTitle("restaurants", country, area));
-    });
+  const cityLists = (type) =>
+    [...new Map(CITIES.map(({ area, country }) => [listPath(type, country, area), listTitle(type, country, area)]))]
+      .filter(([route]) => written.has(route))
+      .map(([route, name]) => a(route, name));
+  const cities = cityLists("restaurants");
+  const ramadan = CITIES.map((city) => a(ramadanPath(city), `Ramadan times in ${city.name}`));
   const prayPages = ["/qibla", "/travel-prayers", "/prayer-calendar"];
   const tripPages = ["/trip/route", "/trip/ramadan", "/trip/airports", "/trip/convenience-stores", "/trip/questions", "/app"];
 
   const bodies = {
-    "/": p(PAGES["/"].description) + ul([...lists, ...cities]) + ul([...pages(["/near", "/numbers", "/swaps", "/trip", ...tripPages, ...prayPages, "/about", "/contact"]), ...guides]),
+    "/": p(PAGES["/"].description) + ul([...countryLists, ...cities]) + ul([...pages(["/near", "/numbers", "/swaps", "/trip", ...tripPages, ...prayPages, "/about", "/contact"]), ...guides]),
+    "/near": p(PAGES["/near"].description) + h2("Halal food by city") + ul(cities) + h2("Places to pray by city") + ul(cityLists("mosques")) + ul(countryLists),
+    "/trip/route":
+      p(PAGES["/trip/route"].description) +
+      countries.map((country) => {
+        const [from, to] = DEFAULT_TRIPS[country];
+        return h2(`${from} to ${to}`) + p(`Stops: ${findRoute(country, from, to).join(", ")}.`) + ul([a(`/restaurants/${country}`, listTitle("restaurants", country))]);
+      }).join(""),
     "/trip": p(PAGES["/trip"].description) + ul([...pages(tripPages), ...guides]),
     "/qibla":
       p(PAGES["/qibla"].description) +
@@ -370,8 +509,12 @@ const writeFixedPages = (additives) => {
     "/travel-prayers":
       p(PAGES["/travel-prayers"].description) +
       SCHOOLS.map((school) => `<h2>${escape(school.name)}</h2>${ul(RULE_TITLES.map(([key, title]) => escape(`${title}: ${school[key].answer}. ${school[key].text}`)))}`).join(""),
-    "/prayer-calendar": p(PAGES["/prayer-calendar"].description) + ul([a("/trip/ramadan", PAGES["/trip/ramadan"].title)]),
-    "/trip/ramadan": p(PAGES["/trip/ramadan"].description) + ul(CITIES.map(({ name, country }) => escape(`${name}, ${COUNTRIES[country].name}`))),
+    "/prayer-calendar":
+      p(PAGES["/prayer-calendar"].description) +
+      p("Times are for the city centre, and mosques can differ by a few minutes.") +
+      p(`Cities: ${CITIES.map(({ name }) => name).join(", ")}.`) +
+      ul([a("/travel-prayers", PAGES["/travel-prayers"].title), ...ramadan]),
+    "/trip/ramadan": p(PAGES["/trip/ramadan"].description) + ul(ramadan),
     "/trip/airports": p(PAGES["/trip/airports"].description) + AIRPORTS.map((airport) => `<h2>${a(airportPath(airport), `${airport.name} Airport (${airport.code})`)}</h2>${airportRooms(airport)}`).join(""),
     "/trip/convenience-stores": p(PAGES["/trip/convenience-stores"].description) + Object.values(STORE_WORDS).map(storeText).join(""),
     "/trip/questions": p(PAGES["/trip/questions"].description) + Object.values(QUESTIONS).map(questionText).join(""),
@@ -379,35 +522,35 @@ const writeFixedPages = (additives) => {
       p(PAGES["/app"].description) +
       PHONE_STEPS.map(({ title, steps }) => h2(title) + ul(steps.map(([step, more]) => escape([step, more].filter(Boolean).join(" "))))).join("") +
       h2("Without internet") + ul(OFFLINE.works.map(([name, text]) => escape(`${name}: ${text}`))),
-    "/numbers": p(PAGES["/numbers"].description) + ul(additives.map(additiveText)),
+    "/numbers":
+      p(`Scan a barcode, photograph the ingredients or paste them. We look for E-numbers, additives, meat, gelatin and alcohol in ${LANGUAGES_READ}.`) +
+      p("This can't confirm a whole product is halal. Look for a certification mark too.") +
+      h2("E-numbers and additives") +
+      ul(additives.map(additiveText)),
     "/swaps":
       p(PAGES["/swaps"].description) +
       SWAPS.map(({ name, why, uses, watch }) => `${h2(name)}${p(why)}${ul(uses.map(([use, how]) => escape(`${use}: ${how}`)))}${p(`Watch for: ${watch}`)}`).join(""),
     "/contact": p(PAGES["/contact"].description) + p(`Email: ${EMAIL}`),
   };
+  const ramadanYear = ramadanDates(new Date()).days[0].getFullYear();
   Object.entries(PAGES).forEach(([route, { title, description, isPrivate }]) =>
     writePage(route, {
-      title,
+      title: route === "/trip/ramadan" ? ramadanTitle(ramadanYear) : title,
       description,
       noIndex: isPrivate,
-      heading: route === "/" ? "Halal food and a place to pray, wherever you land" : title,
+      data: route === "/" ? describeSite(SITE) : [],
+      heading: HEADINGS[route] || title,
       body: bodies[route],
     })
   );
 
-  GUIDES.forEach(({ id, title, summary, sights }) =>
-    writePage(`/trip/guides/${id}`, {
-      title,
-      description: `${summary} With halal food and places to pray along the way.`,
-      image: `${SITE}/previews/${id}.png`,
-      body: p(summary) + sights.map(({ name, note }) => h2(name) + p(note)).join(""),
-    })
-  );
+  GUIDES.forEach((guide) => writeGuide(guide, lists));
+  CITIES.forEach(writeRamadan);
 
   // These open the country viewed last, or Japan the first time.
   ["restaurants", "mosques", "shops"].forEach((type) =>
     writePage(`/${type}`, {
-      title: listTitle(type, "jp"),
+      title: listPageTitle(type, "jp"),
       description: listTitle(type, "jp"),
       canonical: `/${type}/jp`,
       body: ul(countries.map((country) => a(`/${type}/${country}`, listTitle(type, country)))),
@@ -426,6 +569,16 @@ const writeFixedPages = (additives) => {
   });
 };
 
+// In other languages only the translated pages are worth a search engine's time.
+// The rest opens the same app as its English page. The longest rule counts.
+const robotsFor = (code) =>
+  `Disallow: /${code}/\n${["near", "qibla", "restaurants/", "mosques/", "shops/"].map((part) => `Allow: /${code}/${part}\n`).join("")}${[
+    "66",
+    "osm-",
+  ]
+    .map((id) => `Disallow: /${code}/restaurants/*/${id}\nDisallow: /${code}/mosques/*/${id}\n`)
+    .join("")}`;
+
 const main = async () => {
   const lists = ["restaurants", "mosques"].flatMap((type) => Object.keys(COUNTRIES).map((country) => ({ type, country })));
   // Load everything before writing. A build without these pages would tell
@@ -437,23 +590,37 @@ const main = async () => {
   ]);
   const additives = listAdditives(additiveRows);
 
+  // By kind and country. Closed places get no page, so search engines drop them.
+  const byType = { restaurants: {}, mosques: {} };
+  lists.forEach(({ type, country }, index) => {
+    byType[type][country] = applyUpdates(tidyPlaces(placeLists[index]), updates, type, country).places;
+  });
+
   const indexRows = [];
   lists.forEach(({ type, country }, index) => {
-    // Closed places get no page, so search engines drop them.
-    const { places } = applyUpdates(tidyPlaces(placeLists[index]), updates, type, country);
+    const places = byType[type][country];
+    const others = byType[type === "mosques" ? "restaurants" : "mosques"][country];
     writeLists(type, country, places);
-    places.forEach((place) => writePlace(place));
+    places.forEach((place) => writePlace(place, others));
     indexRows.push(...places.map(toIndexRow));
     // Links to a second copy still work, and point search engines to the first.
     placeLists[index].forEach(({ id }) => {
       const kept = places.find((place) => place.id === copyOf(id));
-      if (kept) writePlace(kept, `/${type}/${country}/${id}`);
+      if (kept) writePlace(kept, others, `/${type}/${country}/${id}`);
     });
     if (type === "restaurants") AIRPORTS.filter((airport) => airport.country === country).forEach((airport) => writeAirport(airport, places));
   });
   additives.forEach((additive) => writeAdditive(additive, additives));
   Object.keys(COUNTRIES).forEach(writeShops);
-  writeFixedPages(additives);
+  writeFixedPages(additives, byType);
+  OTHER_LANGUAGES.forEach(({ code }) => writeLanguage({ code, build: BUILD, byType, shops, writePage, html: { a, escape, h2, p, ul } }));
+  // A page that names a translation nobody wrote would be wrong in every language.
+  translated.forEach((route) => LANGUAGES.forEach(({ code }) => {
+    if (!written.has(pathIn(code, route))) throw new Error(`${pathIn(code, route)} is missing`);
+  }));
+  const robots = path.join(BUILD, "robots.txt");
+  const rules = OTHER_LANGUAGES.map(({ code }) => robotsFor(code)).join("");
+  fs.writeFileSync(robots, fs.readFileSync(robots, "utf8").replace(/^Disallow:\s*$/m, () => `Disallow:\n${rules}`));
   fs.writeFileSync(path.join(BUILD, INDEX_FILE), JSON.stringify(indexRows));
   createServiceWorker({ build: BUILD, api: process.env.REACT_APP_API_URL || API, additiveRows });
 

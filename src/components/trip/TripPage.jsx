@@ -53,7 +53,7 @@ const toolsFor = (country) => {
   const airport = AIRPORTS.find((item) => item.country === country);
   return [
     { id: "route", to: `/trip/route?country=${country}`, title: "Food along your route", text: describeRoute(country), art: <TrainScene country={country} /> },
-    { id: "ramadan", to: `/trip/ramadan?city=${city.id}`, title: "Ramadan times", text: describeRamadan(city), art: <RamadanScene /> },
+    { id: "ramadan", to: `/trip/ramadan/${city.id}`, title: "Ramadan times", text: describeRamadan(city), art: <RamadanScene /> },
     { id: "airports", to: airportPath(airport), title: "Airport prayer rooms", text: describeAirports(country), art: <AirportScene /> },
     // Labels in Canada are in English, so there the ingredient checker helps more.
     country === "cand"

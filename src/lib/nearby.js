@@ -1,13 +1,23 @@
 // What is around one point: restaurants, places to pray and shops together.
 import { CITIES } from "../data/cities";
-import { distanceKm } from "./geo";
-import { isOpenNow } from "./places";
+import { distanceKm, nearest } from "./geo";
+import { halalScore, isOpenNow, isSuggestable } from "./places";
 
 // Further than this from every listing, a list of "closest" places only misleads.
 export const FAR_KM = 100;
 
 export const closestCity = (point) =>
   CITIES.reduce((best, city) => (distanceKm(point, city.coords) < distanceKm(point, best.coords) ? city : best));
+
+// Restaurants show where to pray, and mosques show where to eat. The places are
+// of the other kind than the one shown.
+export const nearbyOther = (place, places) => {
+  if (!place.coords) return [];
+  if (place.type !== "mosques") return nearest(places, place.coords, { limit: 2, maxKm: 15 });
+  return nearest(places.filter(isSuggestable), place.coords, { limit: 12, maxKm: 2 })
+    .sort((a, b) => halalScore(b.place) - halalScore(a.place) || a.km - b.km)
+    .slice(0, 3);
+};
 
 // "35.66,139.7" from the address bar.
 export const readPoint = (text) => {

@@ -63,6 +63,28 @@
         "destination": "/numbers/e440",
         "type": 301
       }
+    ],
+    "rewrites": [
+      {
+        "source": "/ms/**",
+        "destination": "/ms/app-shell.html"
+      },
+      {
+        "source": "/id/**",
+        "destination": "/id/app-shell.html"
+      },
+      {
+        "source": "/ar/**",
+        "destination": "/ar/app-shell.html"
+      },
+      {
+        "source": "/ur/**",
+        "destination": "/ur/app-shell.html"
+      },
+      {
+        "source": "/hi/**",
+        "destination": "/hi/app-shell.html"
+      }
     ]
   }
 }

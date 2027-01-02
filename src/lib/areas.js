@@ -2,8 +2,9 @@
 // /restaurants/jp/kyoto and /restaurants/jp/nagoya
 import prefectures from "../data/prefectures.json";
 import { TOWNS } from "../data/towns";
+import { t } from "./i18n";
 
-const AREAS = {
+export const AREAS = {
   jp: prefectures,
   sk: [
     "Busan", "Chungcheongbuk-do", "Chungcheongnam-do", "Daegu", "Daejeon", "Gangwon-do", "Gwangju", "Gyeonggi-do",
@@ -31,6 +32,9 @@ export const isInArea = (place, area) => place.area === area || Boolean(place.to
 
 // People search for "Jeju" and "Gyeonggi", without the word for province.
 export const areaName = (area) => area.replace(/-do$/, "");
+
+// The same name as people write it in the visitor's language.
+export const areaLabel = (area) => t(areaName(area));
 
 // An area we don't know stays a filter, so it still works.
 export const listPath = (type, country, area = "", params = "") => {

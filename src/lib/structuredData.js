@@ -51,6 +51,20 @@ const toType = (place) => {
 const toName = (place) =>
   toType(place) === "PlaceOfWorship" && !/pray/i.test(place.name) ? `${place.name} prayer room` : place.name;
 
+// Where a page sits on the site. Search results can show this in place of the
+// address. crumbs: [[name, path], ...], ending with the page itself.
+export const toBreadcrumbs = (crumbs, site = SITE) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: crumbs.map(([name, path], index) => ({ "@type": "ListItem", position: index + 1, name, item: site + path })),
+});
+
+// The name and logo search results show beside every page. Only for the home page.
+export const describeSite = (site = SITE) => [
+  { "@context": "https://schema.org", "@type": "WebSite", name: "Halal World", alternateName: "halal-world.co.in", url: `${site}/` },
+  { "@context": "https://schema.org", "@type": "Organization", name: "Halal World", url: `${site}/`, logo: `${site}/logo512.png` },
+];
+
 export const toStructuredData = (place, site = SITE) => ({
   "@context": "https://schema.org",
   "@type": toType(place),

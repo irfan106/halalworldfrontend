@@ -1,8 +1,12 @@
 // The site in other languages. English is written where it is used, as
 // t("Near me"), and src/locales has the same sentence in each language.
-// The chosen language's words are kept on the device, so they are there before
-// the first line is drawn, also without internet. English loads nothing.
+//
+// The address says which language a page is in: /ar/near is /near in Arabic,
+// and an address without a language is English. scripts/language-pages.js adds
+// the words to those pages, so they are there before the first line is drawn.
+// A copy stays on the device for the times there is no internet.
 import { createStore } from "./createStore";
+import { readJson } from "./storage";
 
 export const LANGUAGES = [
   { code: "en", name: "English" },
@@ -13,11 +17,30 @@ export const LANGUAGES = [
   { code: "hi", name: "हिन्दी" },
 ];
 
-const ENGLISH = { code: "en", words: {} };
-const store = createStore("halalworld.language", ENGLISH);
-const { code, words } = store.get();
+const KEPT_WORDS = "halalworld.words";
+// The visitor's language, {code}. public/index.html reads it too, and opens an
+// address without a language in the one they use.
+const choice = createStore("halalworld.language", { code: "" });
+const kept = createStore(KEPT_WORDS, { code: "", words: {} });
 
-export const LANGUAGE = LANGUAGES.find((language) => language.code === code) || LANGUAGES[0];
+// {code, words}, from the page or from the build script.
+const sent = (typeof window === "undefined" ? global : window).halalWorldWords;
+const inAddress = typeof window === "undefined" ? "" : window.location.pathname.split("/")[1];
+
+export const LANGUAGE = LANGUAGES.find(({ code }) => code === (sent?.code || inAddress)) || LANGUAGES[0];
+
+// "/ar/near" from "/near". English keeps its address. Browsers read "//name" and
+// "/\\name" as another website, so an address never starts with more than one slash.
+export const pathIn = (code, path) => {
+  const own = `/${path.replace(/^[/\\\s]+/, "")}`;
+  return code === "en" ? own : `/${code}${own === "/" ? "" : own}`;
+};
+
+// What comes before every address in this language: "/ar", or nothing.
+export const LANGUAGE_BASE = LANGUAGE.code === "en" ? "" : `/${LANGUAGE.code}`;
+
+// Until this version the words were kept together with the choice.
+const words = (sent || [kept.get(), choice.get()].find(({ code }) => code === LANGUAGE.code))?.words || {};
 
 // "{count} more" with { count: 3 }. A sentence nobody translated stays English.
 export const t = (text, values) => {
@@ -46,17 +69,23 @@ const FILES = {
   hi: () => import(/* webpackChunkName: "language-hi" */ "../locales/hi.json"),
 };
 
-// Everything on the page was drawn in the old language, so it starts again.
-export const setLanguage = async (next) => {
+// Opens `path` in another language. The words come first, so without internet
+// this fails here and the page stays as it is.
+export const setLanguage = async (next, path) => {
   const file = FILES[next];
-  store.set(file ? { code: next, words: (await file()).default } : ENGLISH);
-  window.location.reload();
+  if (file) kept.set({ code: next, words: (await file()).default });
+  choice.set({ code: next });
+  window.location.assign(pathIn(next, path));
 };
 
-// Words added since the last visit, ready for the next one.
-export const refreshWords = async () => {
-  const file = FILES[LANGUAGE.code];
-  if (!file) return;
-  const latest = (await file()).default;
-  if (JSON.stringify(latest) !== JSON.stringify(words)) store.set({ code: LANGUAGE.code, words: latest });
+// Keeps this language and its words for the next visit.
+export const keepLanguage = async () => {
+  const { code } = LANGUAGE;
+  if (code === "en") return;
+  // The first language someone opens the site in, until they choose another.
+  if (!choice.get().code) choice.set({ code });
+  const latest = sent?.words || (await FILES[code]()).default;
+  if (kept.get().code !== code || JSON.stringify(latest) !== JSON.stringify(kept.get().words)) kept.set({ code, words: latest });
+  // "npm start" sends no words, so the page starts again once they are kept.
+  if (Object.keys(words).length === 0 && readJson(KEPT_WORDS, null)?.code === code) window.location.reload();
 };

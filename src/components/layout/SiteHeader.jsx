@@ -18,8 +18,9 @@ import { LANGUAGE, t } from "../../lib/i18n";
 const isCurrent = (to, { pathname, search, hash }) =>
   to === (/[?#]/.test(to) ? pathname + search + hash : pathname) ? "page" : undefined;
 
-const NavPanel = ({ group, location, onChoose }) => (
-  <div className="nav-panel" id={`nav-${group.id}`}>
+// Closed panels stay in the page, hidden, because search engines follow their links.
+const NavPanel = ({ group, isOpen, location, onChoose }) => (
+  <div className="nav-panel" id={`nav-${group.id}`} hidden={!isOpen}>
     <ul className="wrap nav-panel__items">
       {group.items.map(({ title, text, to, Icon, links }) => (
         <li key={to}>
@@ -89,13 +90,13 @@ const MainNav = () => {
                 type="button"
                 className={isActive ? "site-nav__group active" : "site-nav__group"}
                 aria-expanded={isOpen}
-                aria-controls={isOpen ? `nav-${group.id}` : undefined}
+                aria-controls={`nav-${group.id}`}
                 onClick={() => setOpenId(isOpen ? null : group.id)}
               >
                 {group.label}
                 <ChevronIcon aria-hidden="true" />
               </button>
-              {isOpen && <NavPanel group={group} location={location} onChoose={close} />}
+              <NavPanel group={group} isOpen={isOpen} location={location} onChoose={close} />
             </React.Fragment>
           );
         })}

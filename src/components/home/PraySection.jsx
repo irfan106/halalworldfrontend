@@ -67,7 +67,7 @@ const PraySection = ({ city, onCity, day, ready }) => {
               <QiblaIcon />
               {t("Qibla")}
             </Link>
-            <Link className="button" to={`/trip/ramadan?city=${city.id}`}>
+            <Link className="button" to={`/trip/ramadan/${city.id}`}>
               <RamadanIcon />
               {t("Ramadan times")}
             </Link>

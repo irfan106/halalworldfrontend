@@ -12,7 +12,7 @@ import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../
 import { countFoods, FOODS, showFoodFirst } from "../../lib/food";
 import { mapPath } from "../../lib/nearby";
 import { countPrayerKinds, PRAYER_KINDS } from "../../lib/prayerPlaces";
-import { listHeading, listTitle } from "../../lib/pageMeta";
+import { listHeading, listPageTitle } from "../../lib/pageMeta";
 import { checkQuery, countAreas, countTowns, FILTERS, filterPlaces, placePath } from "../../lib/places";
 import { describeRules, useRules } from "../../lib/preferences";
 import { addRecent } from "../../lib/recentPlaces";
@@ -110,8 +110,7 @@ const Explore = ({ type, country, pathArea }) => {
     [only, type, rules]
   );
 
-  const title = listTitle(type, country.code, area);
-  usePageTitle(title);
+  usePageTitle(listPageTitle(type, country.code, area));
 
   useEffect(() => writeJson("halalworld.country", country.code), [country.code]);
 
