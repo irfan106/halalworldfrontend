@@ -1,9 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
-import LanguageIcon from "@mui/icons-material/Language";
-import PhoneIcon from "@mui/icons-material/PhoneOutlined";
-import SeatsIcon from "@mui/icons-material/EventSeatOutlined";
+import DirectionsIcon from "../../icons/DirectionsOutlined";
+import LanguageIcon from "../../icons/Language";
+import PhoneIcon from "../../icons/PhoneOutlined";
+import SeatsIcon from "../../icons/EventSeatOutlined";
 import { QUESTIONS } from "../../data/questions";
 import { DAY_NAMES, describeDay, describeOpening } from "../../lib/hours";
 import { describeFact, directionsUrl, FACTS, mapEmbedUrl, placePath } from "../../lib/places";

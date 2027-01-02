@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
-import MapPinIcon from "@mui/icons-material/PlaceOutlined";
+import DirectionsIcon from "../../icons/DirectionsOutlined";
+import MapPinIcon from "../../icons/PlaceOutlined";
 import { describeDistance } from "../../lib/geo";
 import { describeOpening } from "../../lib/hours";
 import { describeFact, directionsUrl, FACTS, placePath } from "../../lib/places";

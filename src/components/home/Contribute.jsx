@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import SuggestIcon from "@mui/icons-material/AddLocationAltOutlined";
-import ReportIcon from "@mui/icons-material/FlagOutlined";
+import SuggestIcon from "../../icons/AddLocationAltOutlined";
+import ReportIcon from "../../icons/FlagOutlined";
 import "./contribute.css";
 import { t } from "../../lib/i18n";
 

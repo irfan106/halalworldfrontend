@@ -17,8 +17,9 @@
 
 ![Home page with a search box above landmarks from Japan, South Korea and Canada](docs/screenshots/home.webp)
 
-This repository holds the website. It is a React app that reads its listings from the
-[Halal World GraphQL API](https://github.com/irfan106/halalworldbackend).
+This repository holds the website. It is a React app. Its listings come from the
+[Halal World GraphQL API](https://github.com/irfan106/halalworldbackend) when it is built, so visitors don't wait for a
+database.
 
 ## What it does
 
@@ -100,8 +101,9 @@ Halal World does not certify any place itself.
 ## Built with
 
 - [React 18](https://react.dev) with Create React App and [React Router 6](https://reactrouter.com)
-- [Apollo Client](https://www.apollographql.com/docs/react) for the GraphQL API
-- Plain CSS for all styling, with [MUI](https://mui.com) for icons and side panels
+- Plain CSS for all styling. Side panels are the browser's own `<dialog>`. Most icons are
+  [Material Icons](https://github.com/google/material-design-icons), copied to `src/icons`.
+- The [Wix Madefor](https://github.com/wix/wixmadefor) typeface, served from this site
 - [adhan](https://github.com/batoulapps/adhan-js) to calculate prayer times in the browser
 - [MapLibre GL JS](https://maplibre.org) with free [OpenFreeMap](https://openfreemap.org) maps, which need no key. The map
   only loads on the Near me page.
@@ -146,10 +148,13 @@ Google and apps such as WhatsApp read a page before, or without, running JavaScr
 page, about 4,400 in all, with its title, picture and main text. It also writes `sitemap.xml`, the list of pages for
 search engines, and `404.html`.
 
-The same script writes `places-index.json`, the short list of every place that the search box reads. With `npm start` that
-file doesn't exist, so the search page only works in a build.
+The same script writes the lists the site reads: every restaurant and mosque of a country and every E-number, in `/lists`,
+and `places-index.json`, the short list of every place that the search box reads. With `npm start` the lists come from the
+API instead, and there is no `places-index.json`, so the search page only works in a build.
 
-- An address without a file is "not found" to search engines, so **build and deploy again after adding listings**.
+- **Build and deploy again after changing listings in the Firebase console.** Until then the site shows the old ones, and
+  the address of a new one is "not found" to search engines. Corrections made on the [admin page](#admin-page) show
+  within about five minutes without that.
 - If the API can't be reached, the build fails. Don't deploy it: search engines would think the places are gone.
 - Titles and descriptions are in [`src/lib/pageMeta.js`](src/lib/pageMeta.js), used by both the site and the script.
 - Each place's address and hours are also written in the [schema.org](https://schema.org) format search engines read, from
@@ -167,7 +172,7 @@ file doesn't exist, so the search page only works in a build.
   follow the UK's list of approved additives, and answers were compared with five halal lists (named on the About page).
   Where one has a doubt the note gives it, and a number on none of them is shown as "Not rated". Where fatwa councils
   disagree, as on E120 and E904, the answer is "Scholars differ".
-- Each page also carries the details of its own place or additive, so a phone shows them without waiting for the API.
+- Each page also carries the details of its own place or additive, so a phone shows them without waiting for a list.
 - Most places in Canada, and some in Japan and South Korea, come from OpenStreetMap, in
   [`places-canada.json`](src/data/places-canada.json), [`places-japan.json`](src/data/places-japan.json) and
   [`places-korea.json`](src/data/places-korea.json), not from the API. "Halal" there is a volunteer's note, not a
@@ -182,9 +187,22 @@ file doesn't exist, so the search page only works in a build.
 ### Without internet
 
 The build also writes `sw.js`, a service worker, from [`scripts/service-worker.js`](scripts/service-worker.js). It keeps the
-site's own files (about 1.7 MB before compression), every E-number, and the lists a visitor has opened. Pages and lists still
+site's own files (about 1.5 MB before compression), every E-number, and the lists a visitor has opened. Pages and lists still
 come from the internet first, so nobody sees old details while they're connected. Maps, photos and the barcode reader
 aren't kept. With `npm start` there is no service worker, so test this in a build.
+
+### Speed
+
+- Each page's code and styles are a file of their own, loaded when the page is opened or its link is touched.
+  [`src/pages.js`](src/pages.js) lists them, and the HTML of each page names the files it needs so they load at once.
+- Styles used by several pages are in [`src/styles.js`](src/styles.js). Their order matters: later ones win.
+
+### Security
+
+- [`firebase.json`](firebase.json) tells browsers which addresses the site may load code from, send data to or show in a
+  frame. **Add a new outside service there too**, or the browser blocks it.
+- Small scripts inside `public/index.html` are allowed by a hash of their text. After changing one, the build stops and
+  prints the new hash to put in `firebase.json`.
 
 ### Visit counts
 
@@ -255,6 +273,8 @@ src/
     controls/        Dropdown used across the site
     icons/           Icons drawn for this site
   data/              Shops, airports, cities, guides, routes and map positions
+  icons/             Material Icons
+  fonts.css          The typeface
   lib/               Halal rules, prayer times, opening hours, saved places
   locales/           The site's words in five other languages
 ```

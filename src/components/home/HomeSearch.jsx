@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import NearMeIcon from "@mui/icons-material/NearMeOutlined";
-import SearchIcon from "@mui/icons-material/Search";
+import NearMeIcon from "../../icons/NearMeOutlined";
+import SearchIcon from "../../icons/Search";
 import { requestPosition } from "../../lib/geo";
 import { t } from "../../lib/i18n";
 

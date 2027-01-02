@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
-import CheckIcon from "@mui/icons-material/Check";
-import CloseIcon from "@mui/icons-material/Close";
+import CheckIcon from "../../icons/Check";
+import CloseIcon from "../../icons/Close";
 import { COUNTRIES } from "../../lib/countries";
 import { FILTERS, matchesFilters } from "../../lib/places";
 import { clearRules, setTextSize, setTheme, TEXT_SIZES, THEMES, toggleRule, useRules, useTextSize, useTheme } from "../../lib/preferences";

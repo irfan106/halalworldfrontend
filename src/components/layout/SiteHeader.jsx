@@ -1,19 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Drawer } from "@mui/material";
-import NearMeIcon from "@mui/icons-material/NearMeOutlined";
-import SearchIcon from "@mui/icons-material/Search";
-import MenuIcon from "@mui/icons-material/Menu";
-import CloseIcon from "@mui/icons-material/Close";
-import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
-import ChevronIcon from "@mui/icons-material/ExpandMore";
-import SuggestIcon from "@mui/icons-material/AddLocationAltOutlined";
+import NearMeIcon from "../../icons/NearMeOutlined";
+import SearchIcon from "../../icons/Search";
+import MenuIcon from "../../icons/Menu";
+import CloseIcon from "../../icons/Close";
+import BookmarkBorderIcon from "../../icons/BookmarkBorder";
+import ChevronIcon from "../../icons/ExpandMore";
+import SuggestIcon from "../../icons/AddLocationAltOutlined";
 import { InstallButton } from "../home/InstallApp";
+import SidePanel from "./SidePanel";
 import SettingsButton from "../settings/SettingsButton";
 import { useSavedPlaces } from "../../lib/savedPlaces";
 import { groupForPath, NAV_GROUPS } from "./navigation";
 import "./layout.css";
-import { LANGUAGE, t } from "../../lib/i18n";
+import { t } from "../../lib/i18n";
 
 const isCurrent = (to, { pathname, search, hash }) =>
   to === (/[?#]/.test(to) ? pathname + search + hash : pathname) ? "page" : undefined;
@@ -155,7 +155,7 @@ const SiteHeader = () => {
         </div>
       </div>
 
-      <Drawer anchor={LANGUAGE.isRightToLeft ? "left" : "right"} open={menuOpen} onClose={closeMenu}>
+      <SidePanel open={menuOpen} onClose={closeMenu} label={t("Menu")}>
         <nav className="mobile-menu" aria-label={t("Mobile")}>
           <button type="button" className="menu-button" aria-label={t("Close menu")} onClick={closeMenu}>
             <CloseIcon />
@@ -184,7 +184,7 @@ const SiteHeader = () => {
             {t("Suggest a place")}
           </Link>
         </nav>
-      </Drawer>
+      </SidePanel>
     </header>
   );
 };

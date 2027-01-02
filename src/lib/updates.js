@@ -3,7 +3,7 @@
 import { findTowns } from "./areas";
 import { findFoods } from "./food";
 import { DATE_LANGUAGE, t } from "./i18n";
-import { toPlace } from "./places";
+import { fromListRow } from "./placeLists";
 
 export const NO_UPDATES = { changes: {}, confirmed: {} };
 
@@ -23,13 +23,8 @@ const applyChange = (place, { set = {}, checkedOn, photos }) => {
   return next;
 };
 
-const addedPlace = (id, { type, country, set }) => ({
-  ...toPlace({ _id: id, name: set.name, prefecture: set.area, location: set.address }, type, country),
-  coords: null,
-  hours: null,
-  localAddress: "",
-  isWorship: type === "mosques",
-});
+// The correction itself fills in the rest.
+const addedPlace = (id, { type, country }) => fromListRow({ id, isWorship: type === "mosques" }, type, country);
 
 // One place as it is now, or null when it was taken off the list.
 export const updatePlace = (place, { changes, confirmed }) => {

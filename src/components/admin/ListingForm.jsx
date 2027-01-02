@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import BackIcon from "@mui/icons-material/ArrowBack";
+import BackIcon from "../../icons/ArrowBack";
 import { answerPhoto, saveChange } from "../../lib/adminSession";
 import { DAY_NAMES } from "../../lib/hours";
 import { readDay, writeDay } from "../../lib/hoursText";

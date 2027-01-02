@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import AddIcon from "@mui/icons-material/PlaylistAdd";
-import DoneIcon from "@mui/icons-material/PlaylistAddCheck";
+import AddIcon from "../../icons/PlaylistAdd";
+import DoneIcon from "../../icons/PlaylistAddCheck";
 import { addToShopping, changeCheck, removeFromShopping, useShopping } from "../../lib/checks";
 
 // Puts the label on the shopping list. A label without a name gets one first.

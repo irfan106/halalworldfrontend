@@ -1,9 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import EarlierIcon from "@mui/icons-material/ArrowUpward";
-import LaterIcon from "@mui/icons-material/ArrowDownward";
-import DeleteIcon from "@mui/icons-material/DeleteOutline";
-import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
+import EarlierIcon from "../../icons/ArrowUpward";
+import LaterIcon from "../../icons/ArrowDownward";
+import DeleteIcon from "../../icons/DeleteOutline";
+import DirectionsIcon from "../../icons/DirectionsOutlined";
 import { DAY_NAMES, describeDay, timeZoneOf } from "../../lib/hours";
 import { PRAYERS } from "../../lib/localDay";
 import { directionsUrl, placePath } from "../../lib/places";

@@ -1,7 +1,7 @@
 import React from "react";
-import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
-import WebsiteIcon from "@mui/icons-material/Language";
-import PhoneIcon from "@mui/icons-material/PhoneOutlined";
+import DirectionsIcon from "../../icons/DirectionsOutlined";
+import WebsiteIcon from "../../icons/Language";
+import PhoneIcon from "../../icons/PhoneOutlined";
 import { describeDistance } from "../../lib/geo";
 import { describeOpening } from "../../lib/hours";
 import { shopMapsUrl } from "../../lib/shops";

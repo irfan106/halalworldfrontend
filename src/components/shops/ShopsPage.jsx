@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import CloseIcon from "@mui/icons-material/Close";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import MapIcon from "@mui/icons-material/MapOutlined";
-import ClockIcon from "@mui/icons-material/Schedule";
+import CloseIcon from "../../icons/Close";
+import ExpandMoreIcon from "../../icons/ExpandMore";
+import MapIcon from "../../icons/MapOutlined";
+import ClockIcon from "../../icons/Schedule";
 import { listHeading, listPageTitle } from "../../lib/pageMeta";
 import { COUNTRIES } from "../../lib/countries";
 import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";

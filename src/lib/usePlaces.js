@@ -1,102 +1,57 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@apollo/client";
-import { GET_MOSQUES, GET_RESTAURANTS } from "../components/explore/placeQueries";
-import { addExtras, fromOpenStreetMap, tidyPlaces } from "./placeExtras";
-import { toPlace } from "./places";
+import { fromListRow, listFile } from "./placeLists";
 import { applyUpdates, updatePlace } from "./updates";
+import { loadFile, useList } from "./useList";
 import { useUpdates } from "./useUpdates";
 
-// Coordinates, local-language addresses and most hours come from OpenStreetMap,
-// the other hours (hoursFrom) and most phones from the restaurants' own websites. They
-// are loaded apart from the main bundle because the file is large.
-let extras = null;
-let request = null;
-const loadExtras = () => {
-  request =
-    request ||
-    import("../data/places-extra.json")
-      .then((module) => (extras = module.default))
-      .catch(() => {
-        request = null;
-        return null;
-      });
-  return request;
+const loadPlaces = async (type, country) => {
+  if (process.env.NODE_ENV === "development") return (await import("./liveLists")).loadPlaces(type, country);
+  const { places, closed } = await loadFile(listFile(type, country));
+  const read = (row) => fromListRow(row, type, country);
+  return { places: places.map(read), closed: closed.map(read) };
 };
 
-// Places the database doesn't have, for the countries that have some.
-const MORE = {
-  jp: () => import("../data/places-japan.json"),
-  sk: () => import("../data/places-korea.json"),
-  cand: () => import("../data/places-canada.json"),
-};
-const more = {};
-
-const useMorePlaces = (country) => {
-  const [, setLoaded] = useState(null);
-  useEffect(() => {
-    if (!MORE[country] || more[country]) return undefined;
-    let active = true;
-    MORE[country]()
-      .then((module) => (more[country] = module.default))
-      // Without them the list is shorter, but still works.
-      .catch(() => (more[country] = { restaurants: [], mosques: [] }))
-      .then((loaded) => active && setLoaded(loaded));
-    return () => {
-      active = false;
-    };
-  }, [country]);
-  return MORE[country] ? more[country] : null;
-};
-
-const EMPTY = { coords: {}, hours: {}, hoursFrom: {}, local: {} };
-
-const usePlaceExtras = () => {
-  const [value, setValue] = useState(extras);
-  useEffect(() => {
-    let active = true;
-    if (!value) loadExtras().then((loaded) => active && loaded && setValue(loaded));
-    return () => {
-      active = false;
-    };
-  }, [value]);
-  return value || EMPTY;
-};
+const NONE = { places: [], closed: [] };
 
 export const usePlaces = (type, country, { skip = false } = {}) => {
-  const extra = usePlaceExtras();
-  const others = useMorePlaces(country);
   const updates = useUpdates();
-  const isWaiting = !skip && others === undefined;
-  const { loading, error, data, refetch } = useQuery(
-    type === "restaurants" ? GET_RESTAURANTS : GET_MOSQUES,
-    // Show the places that did load even if a few records are invalid.
-    { variables: { country }, skip, errorPolicy: "all", notifyOnNetworkStatusChange: true }
-  );
-  const listed = useMemo(
-    () =>
-      tidyPlaces([
-        ...(data?.places || []).filter(Boolean).map((raw) => addExtras(toPlace(raw, type, country), extra)),
-        // Added to the database's places, never shown before them: on their own
-        // they would look like the whole list.
-        ...((!skip && data?.places?.length && others?.[type]) || []).map((row) => fromOpenStreetMap(row, type, country)),
-      ]),
-    [data, type, country, extra, others, skip]
-  );
-  // Places added by hand wait for the list too, for the same reason.
+  const { data = NONE, loading, error, refetch } = useList(`${type}-${country}`, () => loadPlaces(type, country), { skip });
+  // Places added by hand wait for the list: on their own they would look like
+  // the whole of it.
   const { places, closed } = useMemo(
-    () => (listed.places.length > 0 ? applyUpdates(listed, updates, type, country) : listed),
-    [listed, updates, type, country]
+    () => (data.places.length > 0 ? applyUpdates(data, updates, type, country) : data),
+    [data, updates, type, country]
   );
-  return { places, closed, loading: loading || isWaiting, error: places.length === 0 ? error : undefined, refetch };
+  return { places, closed, loading, error, refetch };
 };
 
-// Saved and recent places are stored without extras, so add them again.
+// Saved and recent places are stored without coordinates and hours, so those
+// are added again. The file is large and only loads for someone who has some.
+let addDetails = null;
+const loadDetails = () =>
+  Promise.all([import("./placeExtras"), import("../data/places-extra.json")]).then(([{ addExtras }, extras]) => {
+    addDetails = (place) => addExtras(place, extras.default);
+  });
+
 export const useWithExtras = (places) => {
-  const extra = usePlaceExtras();
+  const [, setLoaded] = useState(Boolean(addDetails));
+  const isNeeded = places.length > 0;
+  useEffect(() => {
+    if (!isNeeded || addDetails) return undefined;
+    let active = true;
+    loadDetails()
+      .then(() => active && setLoaded(true))
+      // Without them a place only says less.
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isNeeded]);
   const updates = useUpdates();
+  const add = addDetails;
   // One that was taken off the list stays, because the visitor chose to keep it.
   return useMemo(
-    () => places.map((place) => addExtras(place, extra)).map((place) => updatePlace(place, updates) || place),
-    [places, extra, updates]
+    () => (add ? places.map(add) : places).map((place) => updatePlace(place, updates) || place),
+    [places, add, updates]
   );
 };

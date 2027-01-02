@@ -1,6 +1,6 @@
 import React from "react";
-import CloseIcon from "@mui/icons-material/Close";
-import UndoIcon from "@mui/icons-material/Undo";
+import CloseIcon from "../../icons/Close";
+import UndoIcon from "../../icons/Undo";
 import { t } from "../../lib/i18n";
 
 // Says what was just taken away, and puts it back.

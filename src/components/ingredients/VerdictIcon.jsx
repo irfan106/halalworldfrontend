@@ -1,10 +1,10 @@
 import React from "react";
-import HalalIcon from "@mui/icons-material/CheckCircleOutline";
-import DependsIcon from "@mui/icons-material/HelpOutline";
-import DoubtfulIcon from "@mui/icons-material/ErrorOutline";
-import UnratedIcon from "@mui/icons-material/RemoveCircleOutline";
-import DifferIcon from "@mui/icons-material/Balance";
-import HaramIcon from "@mui/icons-material/HighlightOff";
+import HalalIcon from "../../icons/CheckCircleOutline";
+import DependsIcon from "../../icons/HelpOutline";
+import DoubtfulIcon from "../../icons/ErrorOutline";
+import UnratedIcon from "../../icons/RemoveCircleOutline";
+import DifferIcon from "../../icons/Balance";
+import HaramIcon from "../../icons/HighlightOff";
 
 const ICONS = { halal: HalalIcon, haram: HaramIcon, doubtful: DoubtfulIcon, differ: DifferIcon, unrated: UnratedIcon };
 

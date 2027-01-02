@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import ShareIcon from "@mui/icons-material/IosShare";
+import ShareIcon from "../../icons/IosShare";
 import { t } from "../../lib/i18n";
 
 // Opens the phone's own share sheet, or copies the link where there isn't one.

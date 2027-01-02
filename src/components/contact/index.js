@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import AddIcon from "@mui/icons-material/Add";
-import SuggestIcon from "@mui/icons-material/AddLocationAltOutlined";
-import ReportIcon from "@mui/icons-material/FlagOutlined";
-import MailIcon from "@mui/icons-material/MailOutline";
-import SendIcon from "@mui/icons-material/Send";
+import AddIcon from "../../icons/Add";
+import SuggestIcon from "../../icons/AddLocationAltOutlined";
+import ReportIcon from "../../icons/FlagOutlined";
+import MailIcon from "../../icons/MailOutline";
+import SendIcon from "../../icons/Send";
 import { EMAIL, sendMessage, toMailto } from "../../lib/message";
 import usePageTitle from "../../lib/usePageTitle";
 import { EntryFields, Field } from "./EntryFields";
@@ -213,3 +213,5 @@ export const Contact = () => {
     </>
   );
 };
+
+export default Contact;

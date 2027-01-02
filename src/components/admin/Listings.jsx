@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import AddIcon from "@mui/icons-material/Add";
-import SearchIcon from "@mui/icons-material/Search";
+import AddIcon from "../../icons/Add";
+import SearchIcon from "../../icons/Search";
 import { getNewId } from "../../lib/adminSession";
 import { COUNTRY_LIST } from "../../lib/countries";
 import { filterPlaces } from "../../lib/places";

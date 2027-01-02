@@ -1,4 +1,4 @@
-import { toPlace } from "./places";
+import { toPlace } from "./readPlace";
 import { describeSearch, suggestChanges } from "./suggestions";
 
 const make = (id, name, prefecture, halalCertification) =>

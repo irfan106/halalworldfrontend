@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import RefreshIcon from "@mui/icons-material/Refresh";
+import RefreshIcon from "../../icons/Refresh";
 import heroFood from "../../assets/hero-food.jpg";
 import { COUNTRIES, COUNTRY_LIST } from "../../lib/countries";
 import { filterPlaces, isSuggestable, placePath } from "../../lib/places";

@@ -15,14 +15,18 @@ const {
   additiveTitle, airportTitle, describeBranch, describeList, describePlaceKind, fullTitle, guideTitle, listPageTitle,
   listTitle, needsBranchText, PAGES, placeIn, placeTitle, ramadanPath, ramadanTitle, SITE: MAIN_SITE,
 } = require("../src/lib/pageMeta");
-const { countAreas, countTowns, describeFact, FACTS, filterPlaces, placePath, shortAddress, toPlace } = require("../src/lib/places");
+const { countAreas, countTowns, describeFact, FACTS, filterPlaces, placePath, shortAddress } = require("../src/lib/places");
+const { toPlace } = require("../src/lib/readPlace");
+const { pageNameOf } = require("../src/lib/pageNames");
 const { PAGE_DATA_ID } = require("../src/lib/pageData");
 const { DAY_NAMES, describeDay, timeZoneOf } = require("../src/lib/hours");
 const { LANGUAGES, pathIn } = require("../src/lib/i18n");
 const { LANGUAGES_READ } = require("../src/lib/labelWords");
 const { hasLanguagePages } = require("../src/lib/languagePages");
+const { E_NUMBERS_FILE, listFile, toListRow } = require("../src/lib/placeLists");
 const { INDEX_FILE, toIndexRow } = require("../src/lib/placeIndex");
-const { addExtras, copyOf, fromOpenStreetMap, isFromMap, tidyPlaces } = require("../src/lib/placeExtras");
+const { copyOf } = require("../src/lib/copies");
+const { addExtras, fromOpenStreetMap, isFromMap, tidyPlaces } = require("../src/lib/placeExtras");
 const { countProvinces, provinceOf } = require("../src/lib/shops");
 const { describeBearing, qiblaBearing } = require("../src/lib/qibla");
 const { describeDistance } = require("../src/lib/geo");
@@ -41,7 +45,9 @@ const morePlaces = {
   cand: require("../src/data/places-canada.json"),
 };
 const { applyUpdates, NO_UPDATES } = require("../src/lib/updates");
+const { checkSecurity } = require("./check-security");
 const { createServiceWorker } = require("./create-service-worker");
+const { createPageFiles } = require("./page-files");
 const { writeLanguage } = require("./language-pages");
 const shops = require("../src/data/shops.json");
 const { STORE_WORDS } = require("../src/data/storeWords");
@@ -79,6 +85,26 @@ const template = fs
   .replace(/<title>[^<]*<\/title>/, "")
   .replace(/<meta (name="(description|twitter:card)"|property="og:[a-z_]+")[^>]*>/g, "");
 if (!template.includes('<div id="root"></div>')) throw new Error("build/index.html isn't a fresh build. Run npm run build.");
+
+checkSecurity(template);
+
+const { fonts, pageFiles } = createPageFiles(BUILD);
+const early = (file, kind) => `<link rel="preload" href="${file}" as="${kind}"${["font", "fetch"].includes(kind) ? " crossorigin" : ""} />`;
+const FONTS = fonts.map((file) => early(file, "font")).join("");
+
+// What the app asks for first on this page: its code and the list it shows.
+const firstFiles = (route) => {
+  const page = pageNameOf(route);
+  if (!page || page === "admin") return "";
+  const { scripts, styles } = pageFiles(page);
+  const [, type, country] = route.split("/");
+  const lists = page === "list" && COUNTRIES[country] ? [listFile(type, country)] : page === "numbers" ? [E_NUMBERS_FILE] : [];
+  return [
+    ...styles.map((file) => early(file, "style")),
+    ...scripts.map((file) => early(file, "script")),
+    ...lists.map((file) => early(file, "fetch")),
+  ].join("");
+};
 
 // The same bar as the app's, so it doesn't move when the app takes over.
 const headerFor = (home) =>
@@ -130,6 +156,8 @@ const writePage = (route, { title, description, image, heading, body = "", data 
     `<meta property="og:url" content="${escape(url)}" />`,
     `<meta property="og:image" content="${escape(image || `${SITE}/preview.png`)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    FONTS,
+    isEmpty ? "" : firstFiles(english),
     // Starts the main photo right away, before the app asks for it.
     photo ? `<link rel="preload" as="image" href="${escape(photo)}" fetchpriority="high" />` : "",
     ...[...data, ...(crumbs ? [toBreadcrumbs([...crumbs, [heading || title, canonical]], SITE)] : [])].map(
@@ -579,22 +607,32 @@ const robotsFor = (code) =>
     .map((id) => `Disallow: /${code}/restaurants/*/${id}\nDisallow: /${code}/mosques/*/${id}\n`)
     .join("")}`;
 
+const writeJson = (route, value) => {
+  const file = path.join(BUILD, route);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(value));
+};
+
 const main = async () => {
   const lists = ["restaurants", "mosques"].flatMap((type) => Object.keys(COUNTRIES).map((country) => ({ type, country })));
   // Load everything before writing. A build without these pages would tell
   // search engines that they are gone, so it stops here if the API is down.
   const [updates, additiveRows, ...placeLists] = await Promise.all([
     loadUpdates(),
-    query("{ enumbers { _id Number Name HalalStatusFirst HalalStatusSecond Tag Type __typename } }"),
+    query("{ enumbers { _id Number Name HalalStatusFirst HalalStatusSecond Tag Type } }"),
     ...lists.map(({ type, country }) => loadPlaces(type, country)),
   ]);
   const additives = listAdditives(additiveRows);
 
   // By kind and country. Closed places get no page, so search engines drop them.
   const byType = { restaurants: {}, mosques: {} };
+  // The site lays today's corrections over its copy, so the file is without them.
   lists.forEach(({ type, country }, index) => {
-    byType[type][country] = applyUpdates(tidyPlaces(placeLists[index]), updates, type, country).places;
+    const list = tidyPlaces(placeLists[index]);
+    writeJson(listFile(type, country), { places: list.places.map(toListRow), closed: list.closed.map(toListRow) });
+    byType[type][country] = applyUpdates(list, updates, type, country).places;
   });
+  writeJson(E_NUMBERS_FILE, additives);
 
   const indexRows = [];
   lists.forEach(({ type, country }, index) => {
@@ -621,8 +659,8 @@ const main = async () => {
   const robots = path.join(BUILD, "robots.txt");
   const rules = OTHER_LANGUAGES.map(({ code }) => robotsFor(code)).join("");
   fs.writeFileSync(robots, fs.readFileSync(robots, "utf8").replace(/^Disallow:\s*$/m, () => `Disallow:\n${rules}`));
-  fs.writeFileSync(path.join(BUILD, INDEX_FILE), JSON.stringify(indexRows));
-  createServiceWorker({ build: BUILD, api: process.env.REACT_APP_API_URL || API, additiveRows });
+  writeJson(INDEX_FILE, indexRows);
+  createServiceWorker({ build: BUILD, lists: [INDEX_FILE, ...lists.map(({ type, country }) => listFile(type, country))] });
 
   fs.writeFileSync(
     path.join(BUILD, "sitemap.xml"),

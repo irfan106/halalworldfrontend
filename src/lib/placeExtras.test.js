@@ -1,7 +1,9 @@
 import fixes from "../data/listing-fixes.json";
 import { describeBranch, needsBranchText } from "./pageMeta";
-import { addExtras, copyOf, fromOpenStreetMap, isClosed, tidyPlaces } from "./placeExtras";
-import { describeFact, FACTS, isSuggestable, toPlace } from "./places";
+import { copyOf } from "./copies";
+import { addExtras, fromOpenStreetMap, isClosed, tidyPlaces } from "./placeExtras";
+import { describeFact, FACTS, isSuggestable } from "./places";
+import { toPlace } from "./readPlace";
 import { prayerKind } from "./prayerPlaces";
 
 const facts = { certified: "unknown", pork: "unknown", alcohol: "unknown", muslimMenu: "unknown", prayerRoom: "unknown" };

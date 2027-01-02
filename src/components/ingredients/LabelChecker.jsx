@@ -1,9 +1,10 @@
 import React, { useMemo, useRef } from "react";
-import ClearIcon from "@mui/icons-material/Close";
+import ClearIcon from "../../icons/Close";
 import { Link } from "react-router-dom";
-import PasteIcon from "@mui/icons-material/ContentPaste";
+import PasteIcon from "../../icons/ContentPaste";
 import { EXAMPLE_LABELS } from "../../data/exampleLabels";
-import { listFindings, scanLabel, summarise, VERDICTS } from "../../lib/additives";
+import { listFindings, scanLabel, summarise } from "../../lib/labelScan";
+import { VERDICTS } from "../../lib/additives";
 import { addCheck, changeCheck, isCorrection, makeCheck } from "../../lib/checks";
 import { LANGUAGES_READ } from "../../lib/labelWords";
 import { findSwap } from "../../data/swaps";

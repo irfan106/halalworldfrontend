@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
-import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
-import MapIcon from "@mui/icons-material/PlaceOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
+import DirectionsIcon from "../../icons/DirectionsOutlined";
+import MapIcon from "../../icons/PlaceOutlined";
+import RefreshIcon from "../../icons/Refresh";
 import { CITIES } from "../../data/cities";
 import { GUIDES } from "../../data/guides";
 import { listPath } from "../../lib/areas";

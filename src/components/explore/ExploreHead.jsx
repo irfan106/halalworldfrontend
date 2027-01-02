@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import NearMeIcon from "@mui/icons-material/NearMeOutlined";
-import SearchIcon from "@mui/icons-material/Search";
+import NearMeIcon from "../../icons/NearMeOutlined";
+import SearchIcon from "../../icons/Search";
 import { areaLabel } from "../../lib/areas";
 import { COUNTRY_LIST } from "../../lib/countries";
 import { usePosition } from "../../lib/geo";

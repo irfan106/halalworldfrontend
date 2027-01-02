@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import DownloadIcon from "@mui/icons-material/FileDownloadOutlined";
+import DownloadIcon from "../../icons/FileDownloadOutlined";
 import { CITIES } from "../../data/cities";
 import { CITY_OPTIONS } from "../../data/cityOptions";
 import { daysFrom, listEvents, toCalendar } from "../../lib/calendar";

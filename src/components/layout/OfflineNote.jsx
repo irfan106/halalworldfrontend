@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import OfflineIcon from "@mui/icons-material/CloudOff";
+import OfflineIcon from "../../icons/CloudOff";
 import { useIsOnline } from "../../lib/offline";
 import { t } from "../../lib/i18n";
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import MailIcon from "@mui/icons-material/MailOutline";
-import TelegramIcon from "@mui/icons-material/Telegram";
+import MailIcon from "../../icons/MailOutline";
+import TelegramIcon from "../../icons/Telegram";
 import { COUNTRY_LIST } from "../../lib/countries";
 import { EMAIL } from "../../lib/message";
 import { CountryScene } from "../home/HeroScene";

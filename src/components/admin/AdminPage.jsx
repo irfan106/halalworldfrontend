@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import RefreshIcon from "@mui/icons-material/Refresh";
+import RefreshIcon from "../../icons/Refresh";
 import { getInbox, IS_SET_UP, leave, signIn, watchUser } from "../../lib/adminSession";
 import usePageTitle from "../../lib/usePageTitle";
 import { keepUpdates } from "../../lib/useUpdates";

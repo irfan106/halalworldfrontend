@@ -6,7 +6,8 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "**/*.map"
     ],
     "headers": [
       {
@@ -15,6 +16,48 @@
           {
             "key": "Cache-Control",
             "value": "no-cache"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-VQghDw5/1UyfrSu6tUIcUGbsnZCVfv+LuU8kyiJuHSA=' 'sha256-Zoy8Fh1XSHgKeWpvEbpLekrM5NL2ZdYwkWiYgR7DT/8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://us-central1-halal-world-dc9dd.cloudfunctions.net https://tiles.openfreemap.org https://world.openfoodfacts.org https://docs.google.com https://halalworld.goatcounter.com; worker-src 'self' blob:; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), microphone=(), payment=(), usb=()"
+          },
+          {
+            "key": "Cross-Origin-Opener-Policy",
+            "value": "same-origin-allow-popups"
+          }
+        ]
+      },
+      {
+        "source": "/admin",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-VQghDw5/1UyfrSu6tUIcUGbsnZCVfv+LuU8kyiJuHSA=' 'sha256-Zoy8Fh1XSHgKeWpvEbpLekrM5NL2ZdYwkWiYgR7DT/8=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://us-central1-halal-world-dc9dd.cloudfunctions.net https://tiles.openfreemap.org https://world.openfoodfacts.org https://docs.google.com https://halalworld.goatcounter.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self' blob:; frame-src https://www.google.com https://maps.google.com https://halal-world-dc9dd.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          }
+        ]
+      },
+      {
+        "source": "/*/admin",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-VQghDw5/1UyfrSu6tUIcUGbsnZCVfv+LuU8kyiJuHSA=' 'sha256-Zoy8Fh1XSHgKeWpvEbpLekrM5NL2ZdYwkWiYgR7DT/8=' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://us-central1-halal-world-dc9dd.cloudfunctions.net https://tiles.openfreemap.org https://world.openfoodfacts.org https://docs.google.com https://halalworld.goatcounter.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self' blob:; frame-src https://www.google.com https://maps.google.com https://halal-world-dc9dd.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
           }
         ]
       },
@@ -33,6 +76,15 @@
           {
             "key": "Cache-Control",
             "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/lists/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300, stale-while-revalidate=86400"
           }
         ]
       }

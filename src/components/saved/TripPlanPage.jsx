@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import AddIcon from "@mui/icons-material/Add";
+import AddIcon from "../../icons/Add";
 import { COUNTRIES } from "../../lib/countries";
 import { dayOptions, fromDayId, toDayId } from "../../lib/dayOptions";
 import { PAGES } from "../../lib/pageMeta";

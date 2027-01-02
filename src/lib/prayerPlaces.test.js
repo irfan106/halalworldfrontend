@@ -1,4 +1,5 @@
-import { filterPlaces, shortAddress, toPlace } from "./places";
+import { filterPlaces, shortAddress } from "./places";
+import { toPlace } from "./readPlace";
 import { countPrayerKinds, prayerKind } from "./prayerPlaces";
 
 const make = (name, location = "") => toPlace({ _id: name, name, location, prefecture: "Tokyo" }, "mosques", "jp");

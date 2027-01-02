@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Drawer, useMediaQuery } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import SearchIcon from "@mui/icons-material/Search";
+import SidePanel from "../layout/SidePanel";
+import { useMediaQuery } from "../../lib/useMediaQuery";
+import CloseIcon from "../../icons/Close";
+import ExpandMoreIcon from "../../icons/ExpandMore";
+import SearchIcon from "../../icons/Search";
 import { GROUPS, groupOf, searchAdditives, VERDICTS } from "../../lib/additives";
 import PicturePicker from "../explore/PicturePicker";
 import { LoadingCards } from "../explore/PlaceCard";
@@ -20,7 +21,7 @@ const AdditiveList = ({ additives, loading }) => {
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const isWide = useMediaQuery("(min-width: 1080px)", { noSsr: true });
+  const isWide = useMediaQuery("(min-width: 1080px)");
   const [shown, setShown] = useState(PAGE_SIZE);
   const [query, setQuery] = useState("");
 
@@ -141,22 +142,18 @@ const AdditiveList = ({ additives, loading }) => {
         </div>
       )}
 
-      <Drawer
-        anchor={isWide ? "right" : "bottom"}
+      <SidePanel
+        from={isWide ? "end" : "below"}
         open={Boolean(open)}
         onClose={close}
-        PaperProps={{
-          role: "dialog",
-          "aria-modal": true,
-          className: isWide ? "detail-sheet detail-sheet--side" : "detail-sheet additive-sheet",
-          "aria-label": open?.code,
-        }}
+        className={isWide ? "detail-sheet detail-sheet--side" : "detail-sheet additive-sheet"}
+        label={open?.code}
       >
         <button type="button" className="detail-sheet__close" aria-label="Close" onClick={close}>
           <CloseIcon />
         </button>
         {open && <AdditiveDetail additive={open} />}
-      </Drawer>
+      </SidePanel>
     </section>
   );
 };

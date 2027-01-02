@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import SwapIcon from "@mui/icons-material/SwapVert";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import PreviousIcon from "@mui/icons-material/ChevronLeft";
-import NextIcon from "@mui/icons-material/ChevronRight";
+import SwapIcon from "../../icons/SwapVert";
+import RefreshIcon from "../../icons/Refresh";
+import PreviousIcon from "../../icons/ChevronLeft";
+import NextIcon from "../../icons/ChevronRight";
 import { DEFAULT_TRIPS, findRoute, stopCoords, stopNames } from "../../data/routes";
 import { PAGES } from "../../lib/pageMeta";
 import { COUNTRIES, COUNTRY_LIST } from "../../lib/countries";

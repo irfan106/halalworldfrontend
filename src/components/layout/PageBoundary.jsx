@@ -1,5 +1,5 @@
 import React from "react";
-import RefreshIcon from "@mui/icons-material/Refresh";
+import RefreshIcon from "../../icons/Refresh";
 import { t } from "../../lib/i18n";
 
 // A page whose file didn't arrive, or that broke, says so here. The header and

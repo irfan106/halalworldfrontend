@@ -1,4 +1,5 @@
-import { describeFact, FACTS, filterPlaces, toPlace } from "./places";
+import { describeFact, FACTS, filterPlaces } from "./places";
+import { toPlace } from "./readPlace";
 
 const restaurant = (over) =>
   toPlace({ _id: "1", name: "Song Jung (송정)", prefecture: "Seoul", ...over }, "restaurants", "sk");

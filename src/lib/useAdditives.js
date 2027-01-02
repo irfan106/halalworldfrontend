@@ -1,28 +1,16 @@
 import { useMemo } from "react";
-import { gql, useQuery } from "@apollo/client";
-import { listAdditives } from "./additiveList";
-import { buildAdditiveIndex } from "./additives";
+import { buildAdditiveIndex } from "./additiveIndex";
+import { E_NUMBERS_FILE } from "./placeLists";
+import { loadFile, useList } from "./useList";
 
-const GET_ENUMBERS = gql`
-  query GetENumbers {
-    enumbers {
-      _id
-      Number
-      Name
-      HalalStatusFirst
-      HalalStatusSecond
-      Tag
-      Type
-    }
-  }
-`;
+const loadAdditives = async () =>
+  process.env.NODE_ENV === "development" ? (await import("./liveLists")).loadAdditives() : loadFile(E_NUMBERS_FILE);
+
+const NONE = [];
 
 export const useAdditives = ({ skip = false } = {}) => {
-  const { loading, error, data, refetch } = useQuery(GET_ENUMBERS, { notifyOnNetworkStatusChange: true, skip });
-  const additives = useMemo(
-    () => (data?.enumbers ? listAdditives(data.enumbers) : []),
-    [data]
-  );
+  const { data: additives = NONE, loading, error, refetch } = useList("e-numbers", loadAdditives, { skip });
   const index = useMemo(() => buildAdditiveIndex(additives), [additives]);
-  return { additives, index, loading: loading || (!data && !error), error, refetch };
+  // A skipped list counts as loading: without it every number would look unknown.
+  return { additives, index, loading: loading || skip, error, refetch };
 };

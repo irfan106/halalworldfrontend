@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
-import AddPhotoIcon from "@mui/icons-material/AddAPhotoOutlined";
-import CloseIcon from "@mui/icons-material/Close";
-import SendIcon from "@mui/icons-material/SendOutlined";
+import AddPhotoIcon from "../../icons/AddAPhotoOutlined";
+import CloseIcon from "../../icons/Close";
+import SendIcon from "../../icons/SendOutlined";
 import { describeProblem, PHOTO_KINDS, photoUrl, preparePhoto, sendPhoto } from "../../lib/listingReports";
 import { monthText } from "../../lib/updates";
 import "./still-correct.css";

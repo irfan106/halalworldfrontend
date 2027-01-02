@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import CheckIcon from "@mui/icons-material/Check";
-import ChevronIcon from "@mui/icons-material/KeyboardArrowDown";
+import CheckIcon from "../../icons/Check";
+import ChevronIcon from "../../icons/KeyboardArrowDown";
 import "./dropdown.css";
 import { t } from "../../lib/i18n";
 

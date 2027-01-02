@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import CloseIcon from "@mui/icons-material/Close";
-import SearchIcon from "@mui/icons-material/Search";
+import CloseIcon from "../../icons/Close";
+import SearchIcon from "../../icons/Search";
 import { createBarcodeReader } from "../../lib/barcodeReader";
 import { expandShortCode, isBarcode } from "../../lib/products";
 

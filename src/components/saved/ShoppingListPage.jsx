@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import DeleteIcon from "@mui/icons-material/DeleteOutline";
-import { listFindings, scanLabel, summarise } from "../../lib/additives";
+import DeleteIcon from "../../icons/DeleteOutline";
+import { listFindings, scanLabel, summarise } from "../../lib/labelScan";
 import { checkDate, checkName, getShopping, removeFromShopping, restoreShopping, setInBasket, useShopping } from "../../lib/checks";
 import { PAGES } from "../../lib/pageMeta";
 import { useAdditives } from "../../lib/useAdditives";

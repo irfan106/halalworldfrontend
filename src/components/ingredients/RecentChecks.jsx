@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { listFindings, scanLabel, summarise } from "../../lib/additives";
+import { listFindings, scanLabel, summarise } from "../../lib/labelScan";
 import { checkName, clearChecks, useChecks } from "../../lib/checks";
 import ProductPicture from "./ProductPicture";
 

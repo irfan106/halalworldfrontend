@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import RefreshIcon from "@mui/icons-material/Refresh";
+import RefreshIcon from "../../icons/Refresh";
 import { EXAMPLE_LABELS } from "../../data/exampleLabels";
-import { listFindings, scanLabel, summarise } from "../../lib/additives";
+import { listFindings, scanLabel, summarise } from "../../lib/labelScan";
 import { useAdditives } from "../../lib/useAdditives";
 import { useIsNear } from "../../lib/useIsNear";
 import "../ingredients/packet.css";

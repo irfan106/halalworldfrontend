@@ -1,8 +1,9 @@
 import React from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import BackIcon from "@mui/icons-material/ArrowBack";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import { additivePath, findByNumber, similarAdditives } from "../../lib/additives";
+import BackIcon from "../../icons/ArrowBack";
+import RefreshIcon from "../../icons/Refresh";
+import { additivePath, similarAdditives } from "../../lib/additives";
+import { findByNumber } from "../../lib/additiveIndex";
 import { readPageData } from "../../lib/pageData";
 import { additiveTitle } from "../../lib/pageMeta";
 import { useAdditives } from "../../lib/useAdditives";

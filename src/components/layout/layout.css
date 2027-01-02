@@ -359,7 +359,7 @@ button.mobile-menu__install {
   color: var(--green);
 }
 
-.mobile-menu section :is(.hw-icon, .MuiSvgIcon-root) {
+.mobile-menu section :is(.hw-icon, .material-icon) {
   flex: none;
   color: var(--green);
   font-size: 1.5rem;

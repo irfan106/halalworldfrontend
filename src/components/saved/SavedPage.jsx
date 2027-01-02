@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import CheckIcon from "@mui/icons-material/Check";
-import CloseIcon from "@mui/icons-material/Close";
-import CompareIcon from "@mui/icons-material/CompareArrows";
+import CheckIcon from "../../icons/Check";
+import CloseIcon from "../../icons/Close";
+import CompareIcon from "../../icons/CompareArrows";
 import { PAGES } from "../../lib/pageMeta";
 import { COUNTRY_LIST } from "../../lib/countries";
 import { placePath } from "../../lib/places";

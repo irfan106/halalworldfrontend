@@ -1,5 +1,5 @@
 import React from "react";
-import DeleteIcon from "@mui/icons-material/DeleteOutline";
+import DeleteIcon from "../../icons/DeleteOutline";
 import PrayerArt from "../explore/PrayerArt";
 
 const KINDS = [

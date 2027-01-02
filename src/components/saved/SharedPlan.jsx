@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import RefreshIcon from "@mui/icons-material/Refresh";
+import RefreshIcon from "../../icons/Refresh";
 import { dateOfDay, listsFor } from "../../lib/tripPlan";
 import { usePlaces } from "../../lib/usePlaces";
 import LoadingRows from "../explore/LoadingRows";

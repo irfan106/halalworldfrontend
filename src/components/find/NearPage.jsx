@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import CloseIcon from "@mui/icons-material/Close";
-import DirectionsIcon from "@mui/icons-material/DirectionsOutlined";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import NearMeIcon from "@mui/icons-material/NearMeOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import OpenIcon from "@mui/icons-material/Schedule";
+import CloseIcon from "../../icons/Close";
+import DirectionsIcon from "../../icons/DirectionsOutlined";
+import ExpandMoreIcon from "../../icons/ExpandMore";
+import NearMeIcon from "../../icons/NearMeOutlined";
+import RefreshIcon from "../../icons/Refresh";
+import OpenIcon from "../../icons/Schedule";
 import { CITIES } from "../../data/cities";
 import { CITY_OPTIONS } from "../../data/cityOptions";
 import { COUNTRIES } from "../../lib/countries";

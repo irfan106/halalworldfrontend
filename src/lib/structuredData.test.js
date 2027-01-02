@@ -1,4 +1,4 @@
-import { toPlace } from "./places";
+import { toPlace } from "./readPlace";
 import { toBreadcrumbs, toOpeningHours, toStructuredData } from "./structuredData";
 
 const read = (value) => JSON.parse(JSON.stringify(value));

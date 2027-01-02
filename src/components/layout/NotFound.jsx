@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import HomeIcon from "@mui/icons-material/HomeOutlined";
+import HomeIcon from "../../icons/HomeOutlined";
 import usePageTitle from "../../lib/usePageTitle";
 import { t } from "../../lib/i18n";
 

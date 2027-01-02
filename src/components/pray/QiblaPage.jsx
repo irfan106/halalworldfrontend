@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import MapIcon from "@mui/icons-material/MapOutlined";
-import NearMeIcon from "@mui/icons-material/NearMeOutlined";
+import MapIcon from "../../icons/MapOutlined";
+import NearMeIcon from "../../icons/NearMeOutlined";
 import { CITIES } from "../../data/cities";
 import { CITY_OPTIONS } from "../../data/cityOptions";
 import { canHaveCompass, loadDeclination, toCircle, turnTo, useCompass } from "../../lib/compass";

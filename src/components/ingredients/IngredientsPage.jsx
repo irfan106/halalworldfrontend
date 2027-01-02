@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
-import RefreshIcon from "@mui/icons-material/Refresh";
+import RefreshIcon from "../../icons/Refresh";
 import { PAGES } from "../../lib/pageMeta";
 import { useAdditives } from "../../lib/useAdditives";
 import usePageTitle from "../../lib/usePageTitle";

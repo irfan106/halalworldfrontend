@@ -1,4 +1,5 @@
-import { checkQuery, filterPlaces, toPlace } from "./places";
+import { checkQuery, filterPlaces } from "./places";
+import { toPlace } from "./readPlace";
 import { fromIndexRow, toIndexRow } from "./placeIndex";
 import { countTypos, normalize, toWords } from "./search";
 import { buildCorpus, searchAll } from "./searchAll";

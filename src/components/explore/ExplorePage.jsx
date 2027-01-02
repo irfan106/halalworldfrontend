@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Drawer, useMediaQuery } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import MapIcon from "@mui/icons-material/MapOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import OpenIcon from "@mui/icons-material/Schedule";
+import SidePanel from "../layout/SidePanel";
+import { useMediaQuery } from "../../lib/useMediaQuery";
+import CloseIcon from "../../icons/Close";
+import ExpandMoreIcon from "../../icons/ExpandMore";
+import MapIcon from "../../icons/MapOutlined";
+import RefreshIcon from "../../icons/Refresh";
+import OpenIcon from "../../icons/Schedule";
 import { findArea, findTown, isInArea, listPath } from "../../lib/areas";
 import { COUNTRIES } from "../../lib/countries";
 import { distanceKm, POSITION_MESSAGES, requestPosition, usePosition } from "../../lib/geo";
@@ -77,7 +78,7 @@ const Explore = ({ type, country, pathArea }) => {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const isWide = useMediaQuery("(min-width: 1080px)", { noSsr: true });
+  const isWide = useMediaQuery("(min-width: 1080px)");
   const [shown, setShown] = useState(PAGE_SIZE);
 
   const query = params.get("q") || "";
@@ -421,17 +422,18 @@ const Explore = ({ type, country, pathArea }) => {
 
         <AreaLinks type={type} country={country} areas={areas} towns={towns} area={area} />
 
-        <Drawer
-          anchor={!isWide ? "bottom" : LANGUAGE.isRightToLeft ? "left" : "right"}
+        <SidePanel
+          from={isWide ? "end" : "below"}
           open={Boolean(openPlace)}
           onClose={closePlace}
-          PaperProps={{ role: "dialog", "aria-modal": true, className: isWide ? "detail-sheet detail-sheet--side" : "detail-sheet", "aria-label": openPlace?.name }}
+          className={isWide ? "detail-sheet detail-sheet--side" : "detail-sheet"}
+          label={openPlace?.name}
         >
           <button type="button" className="detail-sheet__close" aria-label={t("Close")} onClick={closePlace}>
             <CloseIcon />
           </button>
           {openPlace && <PlaceDetail key={openPlace.id} place={openPlace} />}
-        </Drawer>
+        </SidePanel>
       </div>
     </>
   );

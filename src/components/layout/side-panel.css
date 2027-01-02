@@ -1,0 +1,99 @@
+/* ":where" keeps these weak, so each panel's own styles come first. */
+.side-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--ink);
+  animation: panel-fade 0.225s ease both;
+}
+
+.side-panel::backdrop {
+  background: none;
+}
+
+.side-panel.is-leaving {
+  display: block;
+  pointer-events: none;
+  animation: panel-out 0.2s ease both;
+}
+
+:where(.side-panel__sheet) {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 100%;
+  overflow-y: auto;
+  background: var(--page);
+  box-shadow: 0 8px 10px -5px rgba(0, 0, 0, 0.2), 0 16px 24px 2px rgba(0, 0, 0, 0.14), 0 6px 30px 5px rgba(0, 0, 0, 0.12);
+  animation: panel-slide 0.225s cubic-bezier(0, 0, 0.2, 1) both;
+}
+
+:where(.side-panel--right) > :where(.side-panel__sheet) {
+  right: 0;
+}
+
+:where(.side-panel--left) > :where(.side-panel__sheet) {
+  left: 0;
+  --panel-from: translateX(-100%);
+}
+
+:where(.side-panel--below) > :where(.side-panel__sheet) {
+  top: auto;
+  left: 0;
+  right: 0;
+  height: auto;
+  max-height: 100%;
+  --panel-from: translateY(100%);
+}
+
+.side-panel.is-leaving > .side-panel__sheet {
+  animation: panel-leave 0.2s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+
+@keyframes panel-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes panel-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes panel-slide {
+  from {
+    transform: var(--panel-from, translateX(100%));
+  }
+}
+
+@keyframes panel-leave {
+  to {
+    transform: var(--panel-from, translateX(100%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-panel,
+  .side-panel .side-panel__sheet {
+    animation: none;
+  }
+
+  .side-panel.is-leaving {
+    display: none;
+  }
+}

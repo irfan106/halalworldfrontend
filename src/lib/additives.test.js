@@ -1,18 +1,6 @@
-import {
-  additivePath,
-  buildAdditiveIndex,
-  describeNames,
-  findByNumber as lookUp,
-  GROUPS,
-  groupOf,
-  listFindings,
-  mergeAdditives,
-  scanLabel,
-  searchAdditives,
-  similarAdditives,
-  summarise,
-  toAdditive,
-} from "./additives";
+import { additivePath, describeNames, GROUPS, groupOf, mergeAdditives, searchAdditives, similarAdditives, toAdditive } from "./additives";
+import { buildAdditiveIndex, findByNumber as lookUp } from "./additiveIndex";
+import { listFindings, scanLabel, summarise } from "./labelScan";
 
 const additives = [
   { _id: "1", Number: "E120", Name: "Cochineal/Carmines (C.I. 75470)", HalalStatusFirst: "Haraam according to Hanafi Fiqqah", Tag: "Haram" },

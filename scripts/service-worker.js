@@ -4,19 +4,18 @@
 // - Pages come from the internet when there is some. Without it, every address
 //   opens the same empty page (/app-shell), and the app draws the rest.
 // - The site's own files are kept the first time the site is opened.
-// - Lists from our API are kept after they have been opened once.
+// - Lists of places are kept after they have been opened once.
 // Nothing a visitor typed, photographed or searched for is kept here.
 /* eslint-disable no-restricted-globals */
-const BUILD = { needed: [], files: [], api: "" };
+const BUILD = { needed: [], files: [], lists: [] };
 
 const FILES = "halal-world-files";
-const DATA = "halal-world-data";
+const DATA = "halal-world-lists";
+// Until January 2027 lists came from our API and were kept here.
+const OLD_DATA = "halal-world-data";
 const SHELL = "/app-shell";
-const E_NUMBERS = "/offline/e-numbers.json";
 const PAGE_WAIT = 6000;
 const LIST_WAIT = 8000;
-// Each list can be close to 1 MB, so only the newest few stay.
-const MAX_LISTS = 24;
 
 const isHashed = (path) => path.startsWith("/static/");
 
@@ -41,11 +40,20 @@ const dropOldFiles = async () => {
   await Promise.all(kept.filter(({ url }) => !current.has(new URL(url).pathname)).map((request) => cache.delete(request)));
 };
 
+// Someone who kept lists the old way still has them on the next trip without
+// internet. If that fails, the old ones are tried again next time.
+const moveOldLists = async () => {
+  if (!(await caches.has(OLD_DATA))) return;
+  const cache = await caches.open(DATA);
+  await cache.addAll(BUILD.lists);
+  await caches.delete(OLD_DATA);
+};
+
 self.addEventListener("install", (event) => event.waitUntil(keepNeeded()));
 
 self.addEventListener("activate", (event) =>
   event.waitUntil(
-    Promise.all([dropOldFiles(), self.registration.navigationPreload?.enable(), self.clients.claim()])
+    Promise.all([dropOldFiles(), moveOldLists().catch(() => {}), self.registration.navigationPreload?.enable(), self.clients.claim()])
   )
 );
 
@@ -89,58 +97,16 @@ const openFile = async (request, path) => {
 // Logos and other files that keep their name when they change.
 const openNamedFile = (request, path) => freshOr(() => fetch(request), () => caches.match(path), LIST_WAIT);
 
-const openIndex = async (request, event) => {
+// Lists of places and the search index: the newest, or the one opened last.
+const openList = async (request, path, event) => {
   const cache = await caches.open(DATA);
   return freshOr(
     async () => {
       const response = await fetch(request);
-      if (response.ok) event.waitUntil(cache.put("/places-index.json", response.clone()));
+      if (response.ok) event.waitUntil(cache.put(path, response.clone()));
       return response;
     },
-    () => cache.match("/places-index.json"),
-    LIST_WAIT
-  );
-};
-
-const openFont = async (url) => {
-  const cache = await caches.open(DATA);
-  const kept = await cache.match(url);
-  if (kept) return kept;
-  const response = await fetch(url, { mode: "cors", credentials: "omit" });
-  if (response.ok) await cache.put(url, response.clone());
-  return response;
-};
-
-// A question to the API as an address, so its answer can be kept under it.
-const toKey = async (text) => {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  const name = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  return `${self.location.origin}/offline/list/${name}`;
-};
-
-const keepList = async (key, response) => {
-  const { data } = await response.clone().json();
-  // A few broken records are normal. An answer with nothing in it isn't kept.
-  if (!data || !Object.values(data).every((rows) => rows?.length > 0)) return;
-  const cache = await caches.open(DATA);
-  // Taken out first, so the newest answers are last.
-  await cache.delete(key);
-  await cache.put(key, response);
-  const lists = (await cache.keys()).filter(({ url }) => url.includes("/offline/list/"));
-  await Promise.all(lists.slice(0, -MAX_LISTS).map((request) => cache.delete(request)));
-};
-
-const askApi = async (event) => {
-  const text = await event.request.clone().text();
-  const key = await toKey(text);
-  const isENumbers = JSON.parse(text).operationName === "GetENumbers";
-  return freshOr(
-    async () => {
-      const response = await fetch(event.request);
-      if (response.ok) event.waitUntil(keepList(key, response.clone()).catch(() => {}));
-      return response;
-    },
-    async () => (await caches.match(key)) || (isENumbers ? caches.match(E_NUMBERS) : undefined),
+    () => cache.match(path),
     LIST_WAIT
   );
 };
@@ -148,18 +114,9 @@ const askApi = async (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method === "POST") {
-    if (request.url === BUILD.api) event.respondWith(askApi(event));
-    return;
-  }
-  if (request.method !== "GET") return;
-  if (["fonts.googleapis.com", "fonts.gstatic.com"].includes(url.hostname)) {
-    event.respondWith(openFont(request.url));
-    return;
-  }
-  if (url.origin !== self.location.origin) return;
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (request.mode === "navigate") event.respondWith(openPage(event));
   else if (isHashed(url.pathname)) event.respondWith(openFile(request, url.pathname));
-  else if (url.pathname === "/places-index.json") event.respondWith(openIndex(request, event));
   else if (BUILD.needed.includes(url.pathname)) event.respondWith(openNamedFile(request, url.pathname));
+  else if (BUILD.lists.includes(url.pathname)) event.respondWith(openList(request, url.pathname, event));
 });

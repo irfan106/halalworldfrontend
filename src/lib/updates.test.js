@@ -1,4 +1,4 @@
-import { toPlace } from "./places";
+import { toPlace } from "./readPlace";
 import { applyUpdates, describeChecked, NO_UPDATES, updatePlace } from "./updates";
 
 const ID = "66093f53f0ba9b88a9b69588";

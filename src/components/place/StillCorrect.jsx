@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import RightIcon from "@mui/icons-material/CheckCircleOutlined";
-import ClosedIcon from "@mui/icons-material/EventBusyOutlined";
-import MovedIcon from "@mui/icons-material/MoveDownOutlined";
-import NotHalalIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
-import ReportIcon from "@mui/icons-material/FlagOutlined";
+import RightIcon from "../../icons/CheckCircleOutlined";
+import ClosedIcon from "../../icons/EventBusyOutlined";
+import MovedIcon from "../../icons/MoveDownOutlined";
+import NotHalalIcon from "../../icons/DoNotDisturbOnOutlined";
+import ReportIcon from "../../icons/FlagOutlined";
 import { describeProblem, sendAnswer, useAnswer } from "../../lib/listingReports";
 import { describeChecked } from "../../lib/updates";
 import "./still-correct.css";

@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import NearMeIcon from "@mui/icons-material/NearMeOutlined";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import SearchIcon from "@mui/icons-material/Search";
+import ExpandMoreIcon from "../../icons/ExpandMore";
+import NearMeIcon from "../../icons/NearMeOutlined";
+import RefreshIcon from "../../icons/Refresh";
+import SearchIcon from "../../icons/Search";
 import { airportPath } from "../../data/airports";
 import { COUNTRIES, COUNTRY_LIST } from "../../lib/countries";
 import { requestPosition } from "../../lib/geo";

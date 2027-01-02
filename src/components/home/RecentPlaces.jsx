@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import ClearIcon from "@mui/icons-material/Close";
+import ClearIcon from "../../icons/Close";
 import { COUNTRIES } from "../../lib/countries";
 import { describeFact, FACTS, isMosque, placePath } from "../../lib/places";
 import { clearRecent, useRecentPlaces } from "../../lib/recentPlaces";

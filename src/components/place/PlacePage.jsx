@@ -1,20 +1,19 @@
 import React, { useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import BackIcon from "@mui/icons-material/ArrowBack";
-import RefreshIcon from "@mui/icons-material/Refresh";
-import { areaLabel, findArea, listPath } from "../../lib/areas";
+import BackIcon from "../../icons/ArrowBack";
+import RefreshIcon from "../../icons/Refresh";
+import { areaLabel, listPath } from "../../lib/areas";
 import { COUNTRIES } from "../../lib/countries";
 import { placeTitle } from "../../lib/pageMeta";
 import { useKeptPlace } from "../../lib/keptPlace";
 import { readPageData } from "../../lib/pageData";
-import { copyOf } from "../../lib/placeExtras";
+import { copyOf } from "../../lib/copies";
 import { placePath } from "../../lib/places";
 import { addRecent } from "../../lib/recentPlaces";
 import usePageTitle from "../../lib/usePageTitle";
 import { usePlaces } from "../../lib/usePlaces";
 import { useUpdated } from "../../lib/useUpdates";
 import LoadingRows from "../explore/LoadingRows";
-import ExplorePage from "../explore/ExplorePage";
 import PlaceDetail from "../explore/PlaceDetail";
 import NotFound from "../layout/NotFound";
 import "../explore/explore.css";
@@ -95,13 +94,6 @@ const PlacePage = ({ type }) => {
   if (!country) return <NotFound />;
   if (copyOf(slug)) return <Navigate to={`/${type}/${country.code}/${copyOf(slug)}`} replace />;
   return <PlaceContent type={type} country={country} placeId={slug} />;
-};
-
-// A country and an area show a list, anything longer is one place. They share a
-// route, so picking an area keeps the list and the search box as they are.
-export const ListOrPlace = ({ type }) => {
-  const { countryId, slug } = useParams();
-  return !slug || findArea(countryId, slug) ? <ExplorePage type={type} /> : <PlacePage type={type} />;
 };
 
 export default PlacePage;

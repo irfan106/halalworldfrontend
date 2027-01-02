@@ -1,8 +1,9 @@
 // Adds what the API doesn't hold: coordinates, local-language addresses, phone
 // numbers, websites and hours, from data/places-extra.json and data/placeDetails.js.
 import fixes from "../data/listing-fixes.json";
+import { copyOf } from "./copies";
 import { PLACE_DETAILS } from "../data/placeDetails";
-import { toPlace } from "./places";
+import { toPlace } from "./readPlace";
 
 export const isFromMap = ({ id }) => id.startsWith("osm-");
 
@@ -45,9 +46,6 @@ export const fromOpenStreetMap = (row, type, country) => {
     isWorship: type === "mosques",
   };
 };
-
-// Some restaurants are in the database twice, under slightly different names.
-export const copyOf = (id) => fixes.copies[id];
 
 // Says so in the description, or their own website does (listing-fixes.json).
 export const isClosed = ({ id, description }) => id in fixes.closed || /permanently\s+closed/i.test(description);

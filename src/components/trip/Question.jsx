@@ -1,8 +1,8 @@
 import React, { useRef } from "react";
-import CloseIcon from "@mui/icons-material/Close";
-import FullScreenIcon from "@mui/icons-material/Fullscreen";
-import StopIcon from "@mui/icons-material/StopCircleOutlined";
-import SoundIcon from "@mui/icons-material/VolumeUpOutlined";
+import CloseIcon from "../../icons/Close";
+import FullScreenIcon from "../../icons/Fullscreen";
+import StopIcon from "../../icons/StopCircleOutlined";
+import SoundIcon from "../../icons/VolumeUpOutlined";
 import { useSpeech } from "../../lib/speech";
 import "./question.css";
 

@@ -1,6 +1,6 @@
 import React from "react";
-import WorksIcon from "@mui/icons-material/Check";
-import NeedsIcon from "@mui/icons-material/Wifi";
+import WorksIcon from "../../icons/Check";
+import NeedsIcon from "../../icons/Wifi";
 import { OFFLINE, PHONE_STEPS } from "../../data/phoneApp";
 import { isOpenedAsApp, useInstall } from "../../lib/install";
 import { PAGES } from "../../lib/pageMeta";

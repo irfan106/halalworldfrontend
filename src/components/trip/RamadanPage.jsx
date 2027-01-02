@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import NearMeIcon from "@mui/icons-material/NearMeOutlined";
+import NearMeIcon from "../../icons/NearMeOutlined";
 import { CITIES } from "../../data/cities";
 import { CITY_OPTIONS } from "../../data/cityOptions";
 import { listPath } from "../../lib/areas";

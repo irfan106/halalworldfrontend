@@ -1,6 +1,8 @@
 import CHECKED from "../data/additives.json";
 import { listAdditives } from "./additiveList";
-import { ANSWERS, buildAdditiveIndex, findByNumber as lookUp, scanLabel, VERDICTS } from "./additives";
+import { ANSWERS, VERDICTS } from "./additives";
+import { buildAdditiveIndex, findByNumber as lookUp } from "./additiveIndex";
+import { scanLabel } from "./labelScan";
 
 const rows = [
   { _id: "1", Number: "E469", Name: "Sodium Caseinate", HalalStatusSecond: "Emulsifier: Derived from the protein of cow's milk", Tag: "Halal" },

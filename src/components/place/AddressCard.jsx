@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
-import CopyIcon from "@mui/icons-material/ContentCopyOutlined";
-import TaxiIcon from "@mui/icons-material/LocalTaxiOutlined";
-import CloseIcon from "@mui/icons-material/Close";
+import CopyIcon from "../../icons/ContentCopyOutlined";
+import TaxiIcon from "../../icons/LocalTaxiOutlined";
+import CloseIcon from "../../icons/Close";
 import { t } from "../../lib/i18n";
 
 const PHRASES = {

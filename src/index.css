@@ -97,6 +97,18 @@
   color-scheme: dark;
 }
 
+/* The icons in src/icons. */
+.material-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  font-size: 1.5rem;
+  user-select: none;
+  transition: fill 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 /* Bright all over, and not ours to recolour. */
 :root[data-theme="dark"] :is(iframe, .maplibregl-canvas) {
   filter: brightness(0.82);

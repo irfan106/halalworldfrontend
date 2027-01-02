@@ -2,7 +2,8 @@ import prefectures from "../data/prefectures.json";
 import { TOWNS } from "../data/towns";
 import { findArea, findTowns, isInArea, listPath } from "./areas";
 import { describeList, fullTitle, listPageTitle, listTitle, placeTitle } from "./pageMeta";
-import { countTowns, filterPlaces, toPlace } from "./places";
+import { countTowns, filterPlaces } from "./places";
+import { toPlace } from "./readPlace";
 
 test("areas have their own address, and it leads back to the area", () => {
   expect(listPath("restaurants", "jp", "Kyoto")).toBe("/restaurants/jp/kyoto");

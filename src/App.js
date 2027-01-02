@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useRef } from "react";
+import React, { Suspense, useEffect, useRef } from "react";
 import {
   BrowserRouter as Router,
   Navigate,
@@ -6,29 +6,21 @@ import {
   Routes,
   useLocation,
 } from "react-router-dom";
-import { ThemeProvider } from "@mui/material";
-import theme from "./theme";
 import SiteHeader from "./components/layout/SiteHeader";
 import SiteFooter from "./components/layout/SiteFooter";
 import NotFound from "./components/layout/NotFound";
 import OfflineNote from "./components/layout/OfflineNote";
 import PageBoundary from "./components/layout/PageBoundary";
-import Home from "./components/home/Home";
-import AdditivePage from "./components/ingredients/AdditivePage";
-import IngredientsPage from "./components/ingredients/IngredientsPage";
-import SavedPage from "./components/saved/SavedPage";
-import About from "./components/about/About";
-import { Contact } from "./components/contact";
-import { ListOrPlace } from "./components/place/PlacePage";
 import LoadingRows from "./components/explore/LoadingRows";
-import "./components/explore/explore.css";
 import { COUNTRIES } from "./lib/countries";
 import { hasLanguagePages } from "./lib/languagePages";
 import { SITE } from "./lib/pageMeta";
+import { pageNameOf } from "./lib/pageNames";
 import { readJson } from "./lib/storage";
 import { useVisitCount } from "./lib/visits";
 import { LanguageOffer } from "./components/settings/LanguageChoice";
 import { LANGUAGE, LANGUAGE_BASE, pathIn, t } from "./lib/i18n";
+import { PAGES } from "./pages";
 
 // Reopens the country viewed last, or Japan the first time.
 const LastCountry = ({ section }) => {
@@ -36,26 +28,17 @@ const LastCountry = ({ section }) => {
   return <Navigate to={`/${section}/${COUNTRIES[last] ? last : "jp"}`} replace />;
 };
 
-// Pages that most visits don't open are loaded when they're needed.
-const TripPlanPage = lazy(() => import("./components/saved/TripPlanPage"));
-const ShoppingListPage = lazy(() => import("./components/saved/ShoppingListPage"));
-const SwapsPage = lazy(() => import("./components/swaps/SwapsPage"));
-const ComparePage = lazy(() => import("./components/saved/ComparePage"));
-const ShopsPage = lazy(() => import("./components/shops/ShopsPage"));
-const SearchPage = lazy(() => import("./components/find/SearchPage"));
-const NearPage = lazy(() => import("./components/find/NearPage"));
-const QiblaPage = lazy(() => import("./components/pray/QiblaPage"));
-const TravelPrayersPage = lazy(() => import("./components/pray/TravelPrayersPage"));
-const PrayerCalendarPage = lazy(() => import("./components/pray/PrayerCalendarPage"));
-const TripPage = lazy(() => import("./components/trip/TripPage"));
-const RoutePlanner = lazy(() => import("./components/trip/RoutePlanner"));
-const GuidePage = lazy(() => import("./components/trip/GuidePage"));
-const RamadanPage = lazy(() => import("./components/trip/RamadanPage"));
-const AirportsPage = lazy(() => import("./components/trip/AirportsPage"));
-const StoreGuidePage = lazy(() => import("./components/trip/StoreGuidePage"));
-const QuestionsPage = lazy(() => import("./components/trip/QuestionsPage"));
-const AdminPage = lazy(() => import(/* webpackChunkName: "admin" */ "./components/admin/AdminPage"));
-const PhoneAppPage = lazy(() => import("./components/app/PhoneAppPage"));
+const Open = ({ page, ...props }) => {
+  const Page = PAGES[page];
+  return <Page {...props} />;
+};
+
+// A country and an area show a list, anything longer is one place. They share a
+// route, so picking an area keeps the list and the search box as they are.
+const ListOrPlace = ({ type }) => {
+  const page = pageNameOf(useLocation().pathname);
+  return page ? <Open key={page} page={page} type={type} /> : <NotFound />;
+};
 
 // Long texts about religious rules and labels, which wait for a native speaker.
 const ENGLISH_ONLY = /^\/(trip|travel-prayers|prayer-calendar|numbers|swaps|about|contact|app|admin|saved\/.+)(\/|$)/;
@@ -113,54 +96,52 @@ const Main = ({ children }) => {
 };
 
 const App = () => (
-  <ThemeProvider theme={theme}>
-    <Router basename={LANGUAGE_BASE || "/"}>
-      <a className="skip-link" href="#main">
-        {t("Skip to content")}
-      </a>
-      <SiteHeader />
-      <OfflineNote />
-      <LanguageOffer />
-      <Main>
-        <Suspense fallback={<div className="wrap place-page page-loading"><LoadingRows count={3} label={t("Loading page")} /></div>}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/restaurants" element={<LastCountry section="restaurants" />} />
-          <Route path="/restaurants/:countryId/:slug?" element={<ListOrPlace type="restaurants" />} />
-          <Route path="/mosques" element={<LastCountry section="mosques" />} />
-          <Route path="/mosques/:countryId/:slug?" element={<ListOrPlace type="mosques" />} />
-          <Route path="/shops" element={<LastCountry section="shops" />} />
-          <Route path="/shops/:countryId" element={<ShopsPage />} />
-          <Route path="/search" element={<SearchPage />} />
-          <Route path="/near" element={<NearPage />} />
-          <Route path="/qibla" element={<QiblaPage />} />
-          <Route path="/travel-prayers" element={<TravelPrayersPage />} />
-          <Route path="/prayer-calendar" element={<PrayerCalendarPage />} />
-          <Route path="/trip" element={<TripPage />} />
-          <Route path="/trip/route" element={<RoutePlanner />} />
-          <Route path="/trip/guides/:cityId" element={<GuidePage />} />
-          <Route path="/trip/ramadan/:cityId?" element={<RamadanPage />} />
-          <Route path="/trip/airports/:slug?" element={<AirportsPage />} />
-          <Route path="/trip/convenience-stores" element={<StoreGuidePage />} />
-          <Route path="/trip/questions" element={<QuestionsPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          <Route path="/app" element={<PhoneAppPage />} />
-          <Route path="/numbers" element={<IngredientsPage />} />
-          <Route path="/numbers/:slug" element={<AdditivePage />} />
-          <Route path="/saved" element={<SavedPage />} />
-          <Route path="/saved/compare" element={<ComparePage />} />
-          <Route path="/saved/trip-plan" element={<TripPlanPage />} />
-          <Route path="/saved/shopping-list" element={<ShoppingListPage />} />
-          <Route path="/swaps" element={<SwapsPage />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        </Suspense>
-      </Main>
-      <SiteFooter />
-    </Router>
-  </ThemeProvider>
+  <Router basename={LANGUAGE_BASE || "/"}>
+    <a className="skip-link" href="#main">
+      {t("Skip to content")}
+    </a>
+    <SiteHeader />
+    <OfflineNote />
+    <LanguageOffer />
+    <Main>
+      <Suspense fallback={<div className="wrap place-page page-loading"><LoadingRows count={3} label={t("Loading page")} /></div>}>
+      <Routes>
+        <Route path="/" element={<Open page="home" />} />
+        <Route path="/restaurants" element={<LastCountry section="restaurants" />} />
+        <Route path="/restaurants/:countryId/:slug?" element={<ListOrPlace type="restaurants" />} />
+        <Route path="/mosques" element={<LastCountry section="mosques" />} />
+        <Route path="/mosques/:countryId/:slug?" element={<ListOrPlace type="mosques" />} />
+        <Route path="/shops" element={<LastCountry section="shops" />} />
+        <Route path="/shops/:countryId" element={<Open page="shops" />} />
+        <Route path="/search" element={<Open page="search" />} />
+        <Route path="/near" element={<Open page="near" />} />
+        <Route path="/qibla" element={<Open page="qibla" />} />
+        <Route path="/travel-prayers" element={<Open page="travel-prayers" />} />
+        <Route path="/prayer-calendar" element={<Open page="prayer-calendar" />} />
+        <Route path="/trip" element={<Open page="trip" />} />
+        <Route path="/trip/route" element={<Open page="route" />} />
+        <Route path="/trip/guides/:cityId" element={<Open page="guide" />} />
+        <Route path="/trip/ramadan/:cityId?" element={<Open page="ramadan" />} />
+        <Route path="/trip/airports/:slug?" element={<Open page="airports" />} />
+        <Route path="/trip/convenience-stores" element={<Open page="convenience-stores" />} />
+        <Route path="/trip/questions" element={<Open page="questions" />} />
+        <Route path="/admin" element={<Open page="admin" />} />
+        <Route path="/app" element={<Open page="app" />} />
+        <Route path="/numbers" element={<Open page="numbers" />} />
+        <Route path="/numbers/:slug" element={<Open page="number" />} />
+        <Route path="/saved" element={<Open page="saved" />} />
+        <Route path="/saved/compare" element={<Open page="compare" />} />
+        <Route path="/saved/trip-plan" element={<Open page="trip-plan" />} />
+        <Route path="/saved/shopping-list" element={<Open page="shopping-list" />} />
+        <Route path="/swaps" element={<Open page="swaps" />} />
+        <Route path="/about" element={<Open page="about" />} />
+        <Route path="/contact" element={<Open page="contact" />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      </Suspense>
+    </Main>
+    <SiteFooter />
+  </Router>
 );
 
 export default App;
