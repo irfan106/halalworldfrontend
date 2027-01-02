@@ -199,7 +199,9 @@ results on the site and in Google follow after the next build and deploy.
 Signing in uses a Google account. To set it up once:
 
 1. In the [Firebase console](https://console.firebase.google.com/project/halal-world-dc9dd/settings/general), add a web app
-   and copy its `apiKey` and `appId` into [`src/lib/firebaseConfig.js`](src/lib/firebaseConfig.js). They aren't secrets.
+   and copy its `appId` into [`src/lib/firebaseConfig.js`](src/lib/firebaseConfig.js). Put its `apiKey` in a file named
+   `.env.production.local`, which git ignores, as `REACT_APP_FIREBASE_API_KEY=...`. Without it the build still works, but
+   nobody can sign in. `firebase apps:sdkconfig WEB` shows both values again.
 2. Under Authentication, turn on Google sign-in and add `halal-world.co.in` to the authorised domains.
 3. In the backend, put the email addresses that may sign in to `functions/.env.halal-world-dc9dd` as `ADMIN_EMAILS=...`, separated by commas,
    then deploy the functions.

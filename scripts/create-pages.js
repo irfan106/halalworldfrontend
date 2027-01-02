@@ -464,6 +464,10 @@ const main = async () => {
       .join("\n")}\n</urlset>\n`
   );
   console.log(`Created ${written.size} pages for ${SITE}, ${sitemap.length} of them in sitemap.xml`);
+
+  const scripts = path.join(BUILD, "static/js");
+  const hasKey = fs.readdirSync(scripts).some((file) => file.endsWith(".js") && /apiKey:"AIza/.test(fs.readFileSync(path.join(scripts, file), "utf8")));
+  if (!hasKey) console.warn("Nobody can sign in on /admin in this build: .env.production.local has no REACT_APP_FIREBASE_API_KEY. See the README.");
 };
 
 main().catch((error) => {
